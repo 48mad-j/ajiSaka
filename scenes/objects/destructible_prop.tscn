@@ -1,0 +1,66 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/destructible_prop.gd" id="1_script"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 20.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interact"]
+radius = 52.0
+
+[node name="DestructibleProp" type="StaticBody2D"]
+z_index = 1
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Shadow" type="Polygon2D" parent="Visual"]
+position = Vector2(0, 16)
+color = Color(0, 0, 0, 0.3)
+polygon = PackedVector2Array(-20, 0, -14, -6, 0, -9, 14, -6, 20, 0, 14, 6, 0, 9, -14, 6)
+
+[node name="GuciVisual" type="Node2D" parent="Visual"]
+
+[node name="JarBody" type="Polygon2D" parent="Visual/GuciVisual"]
+color = Color(0.68, 0.36, 0.18, 1)
+polygon = PackedVector2Array(-14, 15, -19, 3, -17, -9, -10, -16, 10, -16, 17, -9, 19, 3, 14, 15)
+
+[node name="JarBand" type="Polygon2D" parent="Visual/GuciVisual"]
+color = Color(0.92, 0.72, 0.3, 0.92)
+polygon = PackedVector2Array(-17, -2, 17, -2, 16, 3, -16, 3)
+
+[node name="JarNeck" type="Polygon2D" parent="Visual/GuciVisual"]
+color = Color(0.56, 0.28, 0.14, 1)
+polygon = PackedVector2Array(-11, -15, -13, -22, 13, -22, 11, -15)
+
+[node name="JarHighlight" type="Polygon2D" parent="Visual/GuciVisual"]
+color = Color(0.88, 0.56, 0.34, 0.75)
+polygon = PackedVector2Array(-11, -9, -5, -11, -6, 7, -12, 5)
+
+[node name="SemakKeringVisual" type="Node2D" parent="Visual"]
+visible = false
+
+[node name="BushOuter" type="Polygon2D" parent="Visual/SemakKeringVisual"]
+color = Color(0.48, 0.4, 0.18, 1)
+polygon = PackedVector2Array(-24, 10, -22, -8, -10, -20, 4, -18, 18, -20, 24, -4, 22, 14, -18, 15)
+
+[node name="BushInner" type="Polygon2D" parent="Visual/SemakKeringVisual"]
+color = Color(0.68, 0.56, 0.24, 1)
+polygon = PackedVector2Array(-16, 6, -12, -10, 0, -14, 14, -8, 14, 8, -10, 10)
+
+[node name="TwigAccent" type="Polygon2D" parent="Visual/SemakKeringVisual"]
+color = Color(0.86, 0.72, 0.36, 0.9)
+polygon = PackedVector2Array(-8, -2, 0, -10, 8, -2, 2, 4, -6, 2)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 2)
+shape = SubResource("CircleShape2D_body")
+
+[node name="InteractZone" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractZone"]
+shape = SubResource("CircleShape2D_interact")

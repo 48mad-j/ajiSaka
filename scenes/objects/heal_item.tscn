@@ -1,0 +1,43 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/heal_item.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/heart_full.png" id="2_heart"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_heal"]
+radius = 30.0
+
+[node name="HealItem" type="Area2D"]
+z_index = 1
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="GroundGlow" type="Polygon2D" parent="."]
+color = Color(0.32, 0.96, 0.54, 0.28)
+polygon = PackedVector2Array(-26, 0, -18, -18, 0, -26, 18, -18, 26, 0, 18, 18, 0, 26, -18, 18)
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="BottleBase" type="Polygon2D" parent="Visual"]
+color = Color(0.16, 0.62, 0.34, 0.95)
+polygon = PackedVector2Array(-14, -4, -8, -14, 8, -14, 14, -4, 14, 12, 8, 18, -8, 18, -14, 12)
+
+[node name="HeartBadge" type="Sprite2D" parent="Visual"]
+position = Vector2(0, 2)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("2_heart")
+
+[node name="NameLabel" type="Label" parent="Visual"]
+offset_left = -74.0
+offset_top = -42.0
+offset_right = 74.0
+offset_bottom = -20.0
+theme_override_colors/font_color = Color(0.64, 1, 0.74, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.12, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Ramuan Pemulih"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_heal")

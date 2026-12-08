@@ -1,0 +1,1014 @@
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_3_udheng.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/player/aji_saka.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/aksara_panel.tscn" id="4_aksara_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over_panel.tscn" id="5_game_over"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/udheng_tile.png" id="6_udheng_tile"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/dewata_cengkar_spritesheet.png" id="7_boss_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/dewata_cengkar_portrait.png" id="8_boss_portrait"]
+[ext_resource type="PackedScene" path="res://scenes/objects/guard_patrol.tscn" id="9_guard"]
+[ext_resource type="PackedScene" path="res://scenes/objects/stealth_bush.tscn" id="10_bush"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="11_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/heal_item.tscn" id="12_heal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/clue_sign.tscn" id="13_clue"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/checkpoint_obor.png" id="14_torch"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_dialog_box.png" id="15_dialog_box"]
+[ext_resource type="PackedScene" path="res://scenes/objects/emote_bubble.tscn" id="16_emote"]
+[ext_resource type="PackedScene" path="res://scenes/effects/torch_light.tscn" id="17_torch_light"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_map_h"]
+size = Vector2(2200, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_map_w"]
+size = Vector2(64, 1400)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_east_sea"]
+size = Vector2(320, 1400)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_div_half"]
+size = Vector2(44, 580)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pillar"]
+size = Vector2(56, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hedge"]
+size = Vector2(520, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_back_gate"]
+size = Vector2(44, 240)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_boss_trigger"]
+size = Vector2(100, 240)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_arena_h"]
+size = Vector2(1240, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_arena_east"]
+size = Vector2(32, 560)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phase_banner"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(0.12, 0.08, 0.07, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.78, 0.36, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_timer_panel"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.14, 0.08, 0.09, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.64, 0.34, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+bg_color = Color(0.92, 0.34, 0.24, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_intro"]
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+texture = ExtResource("15_dialog_box")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+modulate_color = Color(1, 1, 1, 0.97)
+
+[node name="Level3Udheng" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="WorldModulate" type="CanvasModulate" parent="."]
+color = Color(0.768627, 0.713726, 0.788235, 1)
+
+[node name="ArenaTileMapLayer" type="TileMapLayer" parent="."]
+
+[node name="MapBoundaries" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="NorthWall" type="CollisionShape2D" parent="MapBoundaries"]
+position = Vector2(1100, 32)
+shape = SubResource("RectangleShape2D_map_h")
+
+[node name="SouthWall" type="CollisionShape2D" parent="MapBoundaries"]
+position = Vector2(1100, 1368)
+shape = SubResource("RectangleShape2D_map_h")
+
+[node name="WestWall" type="CollisionShape2D" parent="MapBoundaries"]
+position = Vector2(32, 700)
+shape = SubResource("RectangleShape2D_map_w")
+
+[node name="EastSeaWall" type="CollisionShape2D" parent="MapBoundaries"]
+position = Vector2(2040, 700)
+shape = SubResource("RectangleShape2D_east_sea")
+
+[node name="DividerNorth" type="CollisionShape2D" parent="MapBoundaries"]
+position = Vector2(964, 290)
+shape = SubResource("RectangleShape2D_div_half")
+
+[node name="DividerSouth" type="CollisionShape2D" parent="MapBoundaries"]
+position = Vector2(964, 1110)
+shape = SubResource("RectangleShape2D_div_half")
+
+[node name="Zone1Palace" type="Node2D" parent="."]
+
+[node name="Zone1Label" type="Label" parent="Zone1Palace"]
+z_index = -2
+offset_left = 100.0
+offset_top = 90.0
+offset_right = 660.0
+offset_bottom = 124.0
+theme_override_colors/font_color = Color(1, 0.92, 0.64, 0.95)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "ZONA 1: Halaman Depan & Pendopo Istana Medangkamulan"
+
+[node name="SecretPathLabel" type="Label" parent="Zone1Palace"]
+z_index = -2
+offset_left = 480.0
+offset_top = 128.0
+offset_right = 860.0
+offset_bottom = 156.0
+theme_override_colors/font_color = Color(0.76, 0.98, 0.8, 0.85)
+theme_override_colors/font_outline_color = Color(0.05, 0.1, 0.06, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14
+text = "Taman Utara Istana (Jalur Samping)"
+horizontal_alignment = 1
+
+[node name="DividerWallVisualNorth" type="ColorRect" parent="Zone1Palace"]
+z_index = -1
+offset_left = 942.0
+offset_top = 64.0
+offset_right = 986.0
+offset_bottom = 580.0
+color = Color(0.32, 0.24, 0.18, 1)
+
+[node name="DividerWallVisualSouth" type="ColorRect" parent="Zone1Palace"]
+z_index = -1
+offset_left = 942.0
+offset_top = 820.0
+offset_right = 986.0
+offset_bottom = 1336.0
+color = Color(0.32, 0.24, 0.18, 1)
+
+[node name="NorthGardenWall" type="StaticBody2D" parent="Zone1Palace"]
+position = Vector2(620, 320)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="ColorRect" parent="Zone1Palace/NorthGardenWall"]
+offset_left = -260.0
+offset_top = -18.0
+offset_right = 260.0
+offset_bottom = 18.0
+color = Color(0.34, 0.28, 0.22, 1)
+
+[node name="Trim" type="ColorRect" parent="Zone1Palace/NorthGardenWall"]
+offset_left = -260.0
+offset_top = -18.0
+offset_right = 260.0
+offset_bottom = -12.0
+color = Color(0.84, 0.68, 0.32, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zone1Palace/NorthGardenWall"]
+shape = SubResource("RectangleShape2D_hedge")
+
+[node name="PendopoPillars" type="Node2D" parent="Zone1Palace"]
+
+[node name="PillarN1" type="StaticBody2D" parent="Zone1Palace/PendopoPillars"]
+position = Vector2(360, 520)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Base" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarN1"]
+offset_left = -28.0
+offset_top = -28.0
+offset_right = 28.0
+offset_bottom = 28.0
+color = Color(0.45, 0.3, 0.16, 1)
+
+[node name="GoldCap" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarN1"]
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+color = Color(0.86, 0.68, 0.28, 1)
+
+[node name="Core" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarN1"]
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+color = Color(0.32, 0.18, 0.1, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zone1Palace/PendopoPillars/PillarN1"]
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="PillarN2" type="StaticBody2D" parent="Zone1Palace/PendopoPillars"]
+position = Vector2(560, 520)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Base" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarN2"]
+offset_left = -28.0
+offset_top = -28.0
+offset_right = 28.0
+offset_bottom = 28.0
+color = Color(0.45, 0.3, 0.16, 1)
+
+[node name="GoldCap" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarN2"]
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+color = Color(0.86, 0.68, 0.28, 1)
+
+[node name="Core" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarN2"]
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+color = Color(0.32, 0.18, 0.1, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zone1Palace/PendopoPillars/PillarN2"]
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="PillarN3" type="StaticBody2D" parent="Zone1Palace/PendopoPillars"]
+position = Vector2(760, 520)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Base" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarN3"]
+offset_left = -28.0
+offset_top = -28.0
+offset_right = 28.0
+offset_bottom = 28.0
+color = Color(0.45, 0.3, 0.16, 1)
+
+[node name="GoldCap" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarN3"]
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+color = Color(0.86, 0.68, 0.28, 1)
+
+[node name="Core" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarN3"]
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+color = Color(0.32, 0.18, 0.1, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zone1Palace/PendopoPillars/PillarN3"]
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="PillarS1" type="StaticBody2D" parent="Zone1Palace/PendopoPillars"]
+position = Vector2(360, 880)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Base" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarS1"]
+offset_left = -28.0
+offset_top = -28.0
+offset_right = 28.0
+offset_bottom = 28.0
+color = Color(0.45, 0.3, 0.16, 1)
+
+[node name="GoldCap" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarS1"]
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+color = Color(0.86, 0.68, 0.28, 1)
+
+[node name="Core" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarS1"]
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+color = Color(0.32, 0.18, 0.1, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zone1Palace/PendopoPillars/PillarS1"]
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="PillarS2" type="StaticBody2D" parent="Zone1Palace/PendopoPillars"]
+position = Vector2(560, 880)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Base" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarS2"]
+offset_left = -28.0
+offset_top = -28.0
+offset_right = 28.0
+offset_bottom = 28.0
+color = Color(0.45, 0.3, 0.16, 1)
+
+[node name="GoldCap" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarS2"]
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+color = Color(0.86, 0.68, 0.28, 1)
+
+[node name="Core" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarS2"]
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+color = Color(0.32, 0.18, 0.1, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zone1Palace/PendopoPillars/PillarS2"]
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="PillarS3" type="StaticBody2D" parent="Zone1Palace/PendopoPillars"]
+position = Vector2(760, 880)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Base" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarS3"]
+offset_left = -28.0
+offset_top = -28.0
+offset_right = 28.0
+offset_bottom = 28.0
+color = Color(0.45, 0.3, 0.16, 1)
+
+[node name="GoldCap" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarS3"]
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+color = Color(0.86, 0.68, 0.28, 1)
+
+[node name="Core" type="ColorRect" parent="Zone1Palace/PendopoPillars/PillarS3"]
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+color = Color(0.32, 0.18, 0.1, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zone1Palace/PendopoPillars/PillarS3"]
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="PalaceTorches" type="Node2D" parent="Zone1Palace"]
+
+[node name="Torch1" type="Sprite2D" parent="Zone1Palace/PalaceTorches"]
+position = Vector2(220, 590)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("14_torch")
+
+[node name="TorchLight" parent="Zone1Palace/PalaceTorches/Torch1" instance=ExtResource("17_torch_light")]
+position = Vector2(0, -14)
+texture_scale = 2.0
+
+[node name="Torch2" type="Sprite2D" parent="Zone1Palace/PalaceTorches"]
+position = Vector2(220, 810)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("14_torch")
+
+[node name="TorchLight" parent="Zone1Palace/PalaceTorches/Torch2" instance=ExtResource("17_torch_light")]
+position = Vector2(0, -14)
+texture_scale = 2.0
+
+[node name="Torch3" type="Sprite2D" parent="Zone1Palace/PalaceTorches"]
+position = Vector2(910, 560)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("14_torch")
+
+[node name="TorchLight" parent="Zone1Palace/PalaceTorches/Torch3" instance=ExtResource("17_torch_light")]
+position = Vector2(0, -14)
+texture_scale = 2.0
+
+[node name="Torch4" type="Sprite2D" parent="Zone1Palace/PalaceTorches"]
+position = Vector2(910, 840)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("14_torch")
+
+[node name="TorchLight" parent="Zone1Palace/PalaceTorches/Torch4" instance=ExtResource("17_torch_light")]
+position = Vector2(0, -14)
+texture_scale = 2.0
+
+[node name="StartCheckpoint" parent="Zone1Palace" instance=ExtResource("11_checkpoint")]
+position = Vector2(150, 700)
+checkpoint_name = "Gerbang Istana"
+
+[node name="CheckpointPendopo" parent="Zone1Palace" instance=ExtResource("11_checkpoint")]
+position = Vector2(860, 700)
+checkpoint_name = "Checkpoint Gerbang Pendopo"
+
+[node name="PalaceGuards" type="Node2D" parent="Zone1Palace"]
+
+[node name="PalaceGuard1" parent="Zone1Palace/PalaceGuards" instance=ExtResource("9_guard")]
+position = Vector2(460, 430)
+patrol_offset = Vector2(0, 540)
+speed = 110.0
+
+[node name="PalaceGuard2" parent="Zone1Palace/PalaceGuards" instance=ExtResource("9_guard")]
+position = Vector2(660, 970)
+patrol_offset = Vector2(0, -540)
+speed = 115.0
+
+[node name="PalaceBushes" type="Node2D" parent="Zone1Palace"]
+
+[node name="PalaceBush1" parent="Zone1Palace/PalaceBushes" instance=ExtResource("10_bush")]
+position = Vector2(320, 420)
+
+[node name="PalaceBush2" parent="Zone1Palace/PalaceBushes" instance=ExtResource("10_bush")]
+position = Vector2(560, 620)
+
+[node name="PalaceBush3" parent="Zone1Palace/PalaceBushes" instance=ExtResource("10_bush")]
+position = Vector2(560, 980)
+
+[node name="HealItemPalace" parent="Zone1Palace" instance=ExtResource("12_heal")]
+position = Vector2(740, 195)
+item_label = "Ramuan Taman Istana"
+
+[node name="ClueSignPalace" parent="Zone1Palace" instance=ExtResource("13_clue")]
+position = Vector2(480, 1140)
+title = "Prasasti Peringatan Istana"
+clue_text = "Peringatan bagi Penantang Prabu Dewata Cengkar:
+
+1. FASE DODGE (Pola 1-2-3): Perhatikan penanda bahaya merah di lantai! Hindari Gelombang 1 (2 jalur api), Gelombang 2 (lingkaran ledakan), dan Gelombang 3 (3 jalur menyebar) menggunakan WASD/D-Pad + DASH!
+2. FASE COUNTER (20 Detik): Setelah Gelombang 3, Raja akan kelelahan! Susun 4 baris Aksara Jawa (Ha-Ka, Da-La, Pa-Nya, Ma-Nga) untuk membentangkan Kain Udheng hingga Raja jatuh ke Laut Selatan!
+
+Tips: Cek Taman Utara untuk Ramuan Pemulih sebelum memasuki arena!"
+
+[node name="Zone2BossArena" type="Node2D" parent="."]
+
+[node name="ArenaBounds" type="StaticBody2D" parent="Zone2BossArena"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="ArenaNorthWall" type="CollisionShape2D" parent="Zone2BossArena/ArenaBounds"]
+position = Vector2(1580, 466)
+shape = SubResource("RectangleShape2D_arena_h")
+
+[node name="ArenaSouthWall" type="CollisionShape2D" parent="Zone2BossArena/ArenaBounds"]
+position = Vector2(1580, 1054)
+shape = SubResource("RectangleShape2D_arena_h")
+
+[node name="ArenaDodgeEastWall" type="CollisionShape2D" parent="Zone2BossArena/ArenaBounds"]
+position = Vector2(1684, 760)
+shape = SubResource("RectangleShape2D_arena_east")
+
+[node name="BossBackGate" type="StaticBody2D" parent="Zone2BossArena"]
+visible = false
+position = Vector2(964, 700)
+z_index = 2
+collision_layer = 1
+collision_mask = 0
+
+[node name="GateVisual" type="ColorRect" parent="Zone2BossArena/BossBackGate"]
+offset_left = -20.0
+offset_top = -120.0
+offset_right = 20.0
+offset_bottom = 120.0
+color = Color(0.68, 0.24, 0.16, 0.96)
+
+[node name="GoldBar" type="ColorRect" parent="Zone2BossArena/BossBackGate"]
+offset_left = -6.0
+offset_top = -112.0
+offset_right = 6.0
+offset_bottom = 112.0
+color = Color(0.96, 0.8, 0.34, 0.9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zone2BossArena/BossBackGate"]
+shape = SubResource("RectangleShape2D_back_gate")
+disabled = true
+
+[node name="BossTrigger" type="Area2D" parent="Zone2BossArena"]
+position = Vector2(1060, 700)
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zone2BossArena/BossTrigger"]
+shape = SubResource("RectangleShape2D_boss_trigger")
+
+[node name="SkyAndPalaceBackdrop" type="Node2D" parent="Zone2BossArena"]
+z_index = -4
+
+[node name="SkyGrad" type="ColorRect" parent="Zone2BossArena/SkyAndPalaceBackdrop"]
+offset_left = 680.0
+offset_top = 160.0
+offset_right = 2720.0
+offset_bottom = 488.0
+color = Color(0.22, 0.13, 0.18, 1)
+
+[node name="HorizonWarm" type="ColorRect" parent="Zone2BossArena/SkyAndPalaceBackdrop"]
+offset_left = 680.0
+offset_top = 420.0
+offset_right = 2720.0
+offset_bottom = 488.0
+color = Color(0.54, 0.28, 0.2, 0.72)
+
+[node name="PalaceRoofSilhouette" type="Polygon2D" parent="Zone2BossArena/SkyAndPalaceBackdrop"]
+color = Color(0.16, 0.1, 0.12, 1)
+polygon = PackedVector2Array(940, 488, 940, 412, 1020, 368, 1100, 412, 1160, 412, 1230, 358, 1300, 412, 1380, 412, 1380, 488)
+
+[node name="WarmAlunAlunFloor" type="Node2D" parent="Zone2BossArena"]
+z_index = -3
+
+[node name="SandstoneInlay" type="ColorRect" parent="Zone2BossArena/WarmAlunAlunFloor"]
+offset_left = 986.0
+offset_top = 488.0
+offset_right = 1808.0
+offset_bottom = 1032.0
+color = Color(0.56, 0.44, 0.26, 0.28)
+
+[node name="GoldBorderTop" type="ColorRect" parent="Zone2BossArena/WarmAlunAlunFloor"]
+offset_left = 986.0
+offset_top = 488.0
+offset_right = 1808.0
+offset_bottom = 496.0
+color = Color(0.92, 0.76, 0.34, 0.85)
+
+[node name="GoldBorderBottom" type="ColorRect" parent="Zone2BossArena/WarmAlunAlunFloor"]
+offset_left = 986.0
+offset_top = 1024.0
+offset_right = 1808.0
+offset_bottom = 1032.0
+color = Color(0.92, 0.76, 0.34, 0.85)
+
+[node name="RockyCliff" type="Node2D" parent="Zone2BossArena"]
+z_index = -2
+
+[node name="CliffBase" type="Polygon2D" parent="Zone2BossArena/RockyCliff"]
+color = Color(0.36, 0.24, 0.16, 1)
+polygon = PackedVector2Array(1798, 488, 1898, 496, 1934, 570, 1914, 670, 1940, 790, 1916, 920, 1936, 1036, 1798, 1036)
+
+[node name="CliffMidStrata" type="Polygon2D" parent="Zone2BossArena/RockyCliff"]
+color = Color(0.5, 0.34, 0.22, 1)
+polygon = PackedVector2Array(1802, 488, 1882, 494, 1908, 575, 1892, 680, 1912, 795, 1890, 925, 1906, 1032, 1802, 1032)
+
+[node name="CliffTopRidge" type="Polygon2D" parent="Zone2BossArena/RockyCliff"]
+color = Color(0.66, 0.49, 0.32, 1)
+polygon = PackedVector2Array(1800, 488, 1852, 492, 1868, 585, 1854, 710, 1866, 845, 1852, 1032, 1800, 1032)
+
+[node name="CliffLabel" type="Label" parent="Zone2BossArena/RockyCliff"]
+offset_left = 1790.0
+offset_top = 446.0
+offset_right = 1948.0
+offset_bottom = 474.0
+theme_override_colors/font_color = Color(1, 0.88, 0.66, 0.95)
+theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "Tebing Karang"
+horizontal_alignment = 1
+
+[node name="SouthSeaLayer" type="Node2D" parent="Zone2BossArena"]
+z_index = -3
+
+[node name="DeepOcean" type="ColorRect" parent="Zone2BossArena/SouthSeaLayer"]
+offset_left = 1906.0
+offset_top = 488.0
+offset_right = 2720.0
+offset_bottom = 1380.0
+color = Color(0.05, 0.23, 0.4, 0.95)
+
+[node name="MidOceanBand" type="ColorRect" parent="Zone2BossArena/SouthSeaLayer"]
+offset_left = 1910.0
+offset_top = 488.0
+offset_right = 2010.0
+offset_bottom = 1380.0
+color = Color(0.12, 0.42, 0.6, 0.55)
+
+[node name="SeaLabel" type="Label" parent="Zone2BossArena/SouthSeaLayer"]
+offset_left = 1945.0
+offset_top = 446.0
+offset_right = 2200.0
+offset_bottom = 474.0
+theme_override_colors/font_color = Color(0.76, 0.94, 1, 0.96)
+theme_override_colors/font_outline_color = Color(0.03, 0.09, 0.16, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "Laut Selatan"
+horizontal_alignment = 1
+
+[node name="Waves" type="Node2D" parent="Zone2BossArena/SouthSeaLayer"]
+z_index = 1
+
+[node name="Wave1" type="ColorRect" parent="Zone2BossArena/SouthSeaLayer/Waves"]
+offset_left = 1946.0
+offset_top = 540.0
+offset_right = 2070.0
+offset_bottom = 548.0
+color = Color(0.76, 0.94, 1, 0.65)
+
+[node name="Wave2" type="ColorRect" parent="Zone2BossArena/SouthSeaLayer/Waves"]
+offset_left = 2020.0
+offset_top = 626.0
+offset_right = 2168.0
+offset_bottom = 634.0
+color = Color(0.68, 0.9, 1, 0.6)
+
+[node name="Wave3" type="ColorRect" parent="Zone2BossArena/SouthSeaLayer/Waves"]
+offset_left = 1938.0
+offset_top = 710.0
+offset_right = 2088.0
+offset_bottom = 718.0
+color = Color(0.84, 0.96, 1, 0.72)
+
+[node name="Wave4" type="ColorRect" parent="Zone2BossArena/SouthSeaLayer/Waves"]
+offset_left = 2036.0
+offset_top = 796.0
+offset_right = 2180.0
+offset_bottom = 804.0
+color = Color(0.68, 0.9, 1, 0.58)
+
+[node name="Wave5" type="ColorRect" parent="Zone2BossArena/SouthSeaLayer/Waves"]
+offset_left = 1952.0
+offset_top = 886.0
+offset_right = 2104.0
+offset_bottom = 894.0
+color = Color(0.76, 0.94, 1, 0.65)
+
+[node name="Wave6" type="ColorRect" parent="Zone2BossArena/SouthSeaLayer/Waves"]
+offset_left = 2012.0
+offset_top = 968.0
+offset_right = 2170.0
+offset_bottom = 976.0
+color = Color(0.84, 0.96, 1, 0.6)
+
+[node name="RoyalUdhengCarpet" type="Node2D" parent="Zone2BossArena"]
+z_index = -1
+
+[node name="GoldFrame" type="ColorRect" parent="Zone2BossArena/RoyalUdhengCarpet"]
+offset_left = 1146.0
+offset_top = 550.0
+offset_right = 1800.0
+offset_bottom = 670.0
+color = Color(0.95, 0.78, 0.3, 0.95)
+
+[node name="RedCarpetBase" type="ColorRect" parent="Zone2BossArena/RoyalUdhengCarpet"]
+offset_left = 1154.0
+offset_top = 558.0
+offset_right = 1792.0
+offset_bottom = 662.0
+color = Color(0.54, 0.09, 0.13, 0.96)
+
+[node name="UdhengGrid" type="Node2D" parent="Zone2BossArena/RoyalUdhengCarpet"]
+
+[node name="Col1" type="ColorRect" parent="Zone2BossArena/RoyalUdhengCarpet/UdhengGrid"]
+offset_left = 1166.0
+offset_top = 568.0
+offset_right = 1314.0
+offset_bottom = 652.0
+color = Color(0.24, 0.06, 0.08, 0.42)
+
+[node name="Label" type="Label" parent="Zone2BossArena/RoyalUdhengCarpet/UdhengGrid/Col1"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 14.0
+offset_bottom = 36.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.78, 0.95)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "Kolom 1 (Ha-Ka)"
+horizontal_alignment = 1
+
+[node name="Col2" type="ColorRect" parent="Zone2BossArena/RoyalUdhengCarpet/UdhengGrid"]
+offset_left = 1322.0
+offset_top = 568.0
+offset_right = 1470.0
+offset_bottom = 652.0
+color = Color(0.24, 0.06, 0.08, 0.42)
+
+[node name="Label" type="Label" parent="Zone2BossArena/RoyalUdhengCarpet/UdhengGrid/Col2"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 14.0
+offset_bottom = 36.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.78, 0.95)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "Kolom 2 (Da-La)"
+horizontal_alignment = 1
+
+[node name="Col3" type="ColorRect" parent="Zone2BossArena/RoyalUdhengCarpet/UdhengGrid"]
+offset_left = 1478.0
+offset_top = 568.0
+offset_right = 1626.0
+offset_bottom = 652.0
+color = Color(0.24, 0.06, 0.08, 0.42)
+
+[node name="Label" type="Label" parent="Zone2BossArena/RoyalUdhengCarpet/UdhengGrid/Col3"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 14.0
+offset_bottom = 36.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.78, 0.95)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "Kolom 3 (Pa-Nya)"
+horizontal_alignment = 1
+
+[node name="Col4" type="ColorRect" parent="Zone2BossArena/RoyalUdhengCarpet/UdhengGrid"]
+offset_left = 1634.0
+offset_top = 568.0
+offset_right = 1782.0
+offset_bottom = 652.0
+color = Color(0.24, 0.06, 0.08, 0.42)
+
+[node name="Label" type="Label" parent="Zone2BossArena/RoyalUdhengCarpet/UdhengGrid/Col4"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 14.0
+offset_bottom = 36.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.78, 0.95)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "Kolom 4 (Ma-Nga)"
+horizontal_alignment = 1
+
+[node name="DodgeZoneBorder" type="ColorRect" parent="Zone2BossArena"]
+visible = false
+z_index = -2
+offset_left = 988.0
+offset_top = 492.0
+offset_right = 1666.0
+offset_bottom = 1028.0
+color = Color(1, 0.88, 0.42, 0.08)
+
+[node name="ZoneHint" type="Label" parent="Zone2BossArena/DodgeZoneBorder"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -30.0
+offset_bottom = -6.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.68, 0.85)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "Area Gerak & Dash Lega (WASD + Shift)"
+horizontal_alignment = 1
+
+[node name="UdhengCloth" type="TextureRect" parent="Zone2BossArena"]
+z_index = 0
+offset_left = 1154.0
+offset_top = 578.0
+offset_right = 1172.0
+offset_bottom = 642.0
+texture = ExtResource("6_udheng_tile")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="BossDewataCengkar" type="Node2D" parent="Zone2BossArena"]
+z_index = 3
+position = Vector2(1675, 602)
+
+[node name="Shadow" type="Polygon2D" parent="Zone2BossArena/BossDewataCengkar"]
+position = Vector2(0, 48)
+color = Color(0, 0, 0, 0.42)
+polygon = PackedVector2Array(-36, 0, -24, -10, 0, -14, 24, -10, 36, 0, 24, 10, 0, 14, -24, 10)
+
+[node name="Sprite2D" type="Sprite2D" parent="Zone2BossArena/BossDewataCengkar"]
+scale = Vector2(0.48, 0.48)
+texture = ExtResource("7_boss_sheet")
+hframes = 4
+vframes = 4
+frame_coords = Vector2i(0, 1)
+
+[node name="BossLabel" type="Label" parent="Zone2BossArena/BossDewataCengkar"]
+offset_left = -96.0
+offset_top = -84.0
+offset_right = 96.0
+offset_bottom = -60.0
+theme_override_colors/font_color = Color(1, 0.74, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0.14, 0.04, 0.04, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "Prabu Dewata Cengkar"
+horizontal_alignment = 1
+
+[node name="BossEmote" parent="Zone2BossArena/BossDewataCengkar" instance=ExtResource("16_emote")]
+position = Vector2(0, -108)
+
+[node name="SplashEffect" type="Polygon2D" parent="Zone2BossArena"]
+visible = false
+z_index = 4
+position = Vector2(2065, 735)
+color = Color(0.84, 0.96, 1, 0.92)
+polygon = PackedVector2Array(-48, 8, -32, -26, -12, -8, 0, -40, 14, -10, 34, -28, 48, 8, 22, 18, -22, 18)
+
+[node name="Projectiles" type="Node2D" parent="."]
+z_index = 0
+
+[node name="AjiSaka" parent="." instance=ExtResource("2_player")]
+z_index = 1
+position = Vector2(150, 700)
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="BossUILayer" type="CanvasLayer" parent="."]
+layer = 8
+
+[node name="PhaseBannerPanel" type="PanelContainer" parent="BossUILayer"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 124.0
+offset_right = 360.0
+offset_bottom = 166.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_phase_banner")
+
+[node name="PhaseBannerLabel" type="Label" parent="BossUILayer/PhaseBannerPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.44, 1)
+theme_override_font_sizes/font_size = 16
+text = "FASE DODGE! Hindari serangan dengan WASD + Shift (Dash)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BossTimerPanel" type="PanelContainer" parent="BossUILayer"]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -708.0
+offset_top = 28.0
+offset_right = -168.0
+offset_bottom = 118.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_timer_panel")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="BossUILayer/BossTimerPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BossPortrait" type="TextureRect" parent="BossUILayer/BossTimerPanel/HBoxContainer"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("8_boss_portrait")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BossUILayer/BossTimerPanel/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="HeaderRow" type="HBoxContainer" parent="BossUILayer/BossTimerPanel/HBoxContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StageBadgeLabel" type="Label" parent="BossUILayer/BossTimerPanel/HBoxContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.78, 0.56, 1)
+theme_override_font_sizes/font_size = 14
+text = "Prabu Dewata Cengkar — Ronde 1/4"
+
+[node name="TimerLabel" type="Label" parent="BossUILayer/BossTimerPanel/HBoxContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.46, 1)
+theme_override_font_sizes/font_size = 14
+text = "Bertahan Fase Dodge: 7.0 dtk"
+
+[node name="TimerProgressBar" type="ProgressBar" parent="BossUILayer/BossTimerPanel/HBoxContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+max_value = 7.0
+value = 7.0
+show_percentage = false
+
+[node name="BossIntroPanel" type="Control" parent="BossUILayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="BossUILayer/BossIntroPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="CenterContainer" type="CenterContainer" parent="BossUILayer/BossIntroPanel"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -270.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="PanelContainer" type="PanelContainer" parent="BossUILayer/BossIntroPanel/CenterContainer"]
+custom_minimum_size = Vector2(820, 210)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_intro")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BossUILayer/BossIntroPanel/CenterContainer/PanelContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="IntroRow" type="HBoxContainer" parent="BossUILayer/BossIntroPanel/CenterContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Portrait" type="TextureRect" parent="BossUILayer/BossIntroPanel/CenterContainer/PanelContainer/VBoxContainer/IntroRow"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+texture = ExtResource("8_boss_portrait")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextVBox" type="VBoxContainer" parent="BossUILayer/BossIntroPanel/CenterContainer/PanelContainer/VBoxContainer/IntroRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="SpeakerLabel" type="Label" parent="BossUILayer/BossIntroPanel/CenterContainer/PanelContainer/VBoxContainer/IntroRow/TextVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.56, 1)
+theme_override_font_sizes/font_size = 20
+text = "Prabu Dewata Cengkar"
+
+[node name="DialogueLabel" type="Label" parent="BossUILayer/BossIntroPanel/CenterContainer/PanelContainer/VBoxContainer/IntroRow/TextVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.95, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+text = "\"Berani sekali kau menantangku di Alun-Alun Medangkamulan, Aji Saka! Jika kau hanya meminta tanah selebar ikat kepalamu, hadapilah murka apiku terlebih dahulu!\""
+autowrap_mode = 3
+
+[node name="ContinueButton" type="Button" parent="BossUILayer/BossIntroPanel/CenterContainer/PanelContainer/VBoxContainer"]
+custom_minimum_size = Vector2(240, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 16
+text = "Hadapi Raja! [E / Spasi]"
+
+[node name="AksaraPanel" parent="BossUILayer" instance=ExtResource("4_aksara_panel")]
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -324.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="GameOverPanel" parent="." instance=ExtResource("5_game_over")]

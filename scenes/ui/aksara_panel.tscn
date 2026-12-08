@@ -1,0 +1,389 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/aksara_panel.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_dialog_box.png" id="2_panel_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/aksara/tile_stone_blank.png" id="3_slot_blank"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_main_panel"]
+content_margin_left = 34.0
+content_margin_top = 26.0
+content_margin_right = 34.0
+content_margin_bottom = 26.0
+texture = ExtResource("2_panel_tex")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+modulate_color = Color(1, 1, 1, 0.96)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot"]
+content_margin_left = 6.0
+content_margin_top = 5.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.08, 0.06, 0.05, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.74, 0.62, 0.34, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tile_normal"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.24, 0.17, 0.11, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.76, 0.38, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tile_hover"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.38, 0.28, 0.16, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.54, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tile_disabled"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.14, 0.13, 0.12, 0.72)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38, 0.35, 0.3, 0.55)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="AksaraPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.72)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(800, 520)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_main_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="HeaderLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.5, 1)
+theme_override_font_sizes/font_size = 26
+text = "Segel Prasasti Aksara Jawa"
+horizontal_alignment = 1
+
+[node name="InstructionLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.96, 0.9, 1)
+theme_override_font_sizes/font_size = 19
+text = "Susun baris pertama Aksara Jawa: Ha - Na - Ca - Ra - Ka"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SlotTitle" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.78, 1)
+theme_override_font_sizes/font_size = 14
+text = "Urutan Jawaban:"
+horizontal_alignment = 1
+
+[node name="SlotContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Slot1" type="PanelContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer"]
+custom_minimum_size = Vector2(104, 86)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot1"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="SlotIcon" type="TextureRect" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot1/VBox"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("3_slot_blank")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SlotLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot1/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "_"
+horizontal_alignment = 1
+
+[node name="Slot2" type="PanelContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer"]
+custom_minimum_size = Vector2(104, 86)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot2"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="SlotIcon" type="TextureRect" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot2/VBox"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("3_slot_blank")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SlotLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot2/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "_"
+horizontal_alignment = 1
+
+[node name="Slot3" type="PanelContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer"]
+custom_minimum_size = Vector2(104, 86)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot3"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="SlotIcon" type="TextureRect" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot3/VBox"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("3_slot_blank")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SlotLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot3/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "_"
+horizontal_alignment = 1
+
+[node name="Slot4" type="PanelContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer"]
+custom_minimum_size = Vector2(104, 86)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot4"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="SlotIcon" type="TextureRect" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot4/VBox"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("3_slot_blank")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SlotLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot4/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "_"
+horizontal_alignment = 1
+
+[node name="Slot5" type="PanelContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer"]
+custom_minimum_size = Vector2(104, 86)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot5"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="SlotIcon" type="TextureRect" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot5/VBox"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("3_slot_blank")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SlotLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SlotContainer/Slot5/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "_"
+horizontal_alignment = 1
+
+[node name="TileTitle" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.78, 1)
+theme_override_font_sizes/font_size = 14
+text = "Pilih Ubin Aksara:"
+horizontal_alignment = 1
+
+[node name="TileContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TileButton1" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TileContainer"]
+custom_minimum_size = Vector2(108, 92)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_tile_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tile_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tile_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_tile_disabled")
+theme_override_styles/focus = SubResource("StyleBoxFlat_tile_hover")
+text = "Ha"
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="TileButton2" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TileContainer"]
+custom_minimum_size = Vector2(108, 92)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_tile_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tile_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tile_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_tile_disabled")
+theme_override_styles/focus = SubResource("StyleBoxFlat_tile_hover")
+text = "Na"
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="TileButton3" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TileContainer"]
+custom_minimum_size = Vector2(108, 92)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_tile_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tile_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tile_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_tile_disabled")
+theme_override_styles/focus = SubResource("StyleBoxFlat_tile_hover")
+text = "Ca"
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="TileButton4" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TileContainer"]
+custom_minimum_size = Vector2(108, 92)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_tile_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tile_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tile_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_tile_disabled")
+theme_override_styles/focus = SubResource("StyleBoxFlat_tile_hover")
+text = "Ra"
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="TileButton5" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TileContainer"]
+custom_minimum_size = Vector2(108, 92)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_tile_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tile_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tile_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_tile_disabled")
+theme_override_styles/focus = SubResource("StyleBoxFlat_tile_hover")
+text = "Ka"
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="FeedbackLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 0.84, 1)
+theme_override_font_sizes/font_size = 16
+text = "Klik 5 ubin aksara secara berurutan dari kiri ke kanan."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ActionContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ResetButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ActionContainer"]
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Reset"
+
+[node name="CloseButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ActionContainer"]
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Tutup"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"

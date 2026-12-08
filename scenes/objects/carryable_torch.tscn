@@ -1,0 +1,55 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/carryable_torch.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/checkpoint_obor.png" id="2_obor_tex"]
+[ext_resource type="PackedScene" path="res://scenes/effects/torch_light.tscn" id="3_torch_light"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
+radius = 44.0
+
+[node name="CarryableTorch" type="Area2D"]
+z_index = 2
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="GlowHalo" type="Polygon2D" parent="Visual"]
+position = Vector2(0, -14)
+color = Color(1, 0.66, 0.2, 0.28)
+polygon = PackedVector2Array(-28, 0, -20, -20, 0, -28, 20, -20, 28, 0, 20, 20, 0, 28, -20, 20)
+
+[node name="TorchSprite" type="Sprite2D" parent="Visual"]
+position = Vector2(0, -2)
+scale = Vector2(0.56, 0.56)
+texture = ExtResource("2_obor_tex")
+
+[node name="FlameOuter" type="Polygon2D" parent="Visual"]
+position = Vector2(0, -18)
+color = Color(1, 0.48, 0.1, 0.94)
+polygon = PackedVector2Array(-9, 4, -10, -4, -3, -15, 0, -20, 5, -13, 10, -4, 8, 4, 0, 7)
+
+[node name="FlameInner" type="Polygon2D" parent="Visual"]
+position = Vector2(0, -17)
+color = Color(1, 0.92, 0.42, 0.98)
+polygon = PackedVector2Array(-5, 3, -5, -3, 0, -13, 5, -3, 4, 3)
+
+[node name="TorchLight" parent="Visual" instance=ExtResource("3_torch_light")]
+position = Vector2(0, -16)
+texture_scale = 1.65
+
+[node name="StatusLabel" type="Label" parent="."]
+offset_left = -64.0
+offset_top = -54.0
+offset_right = 64.0
+offset_bottom = -32.0
+theme_override_colors/font_color = Color(1, 0.88, 0.48, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.06, 0.02, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Obor Pusaka"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_pickup")

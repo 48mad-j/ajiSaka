@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/clue_sign.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prasasti_active.png" id="2_tablet"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_clue"]
+radius = 66.0
+
+[node name="ClueSign" type="Area2D"]
+z_index = 1
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="Glow" type="Polygon2D" parent="."]
+color = Color(1, 0.84, 0.34, 0.24)
+polygon = PackedVector2Array(-36, 0, -25, -25, 0, -36, 25, -25, 36, 0, 25, 25, 0, 36, -25, 25)
+
+[node name="TabletSprite" type="Sprite2D" parent="."]
+position = Vector2(0, -8)
+scale = Vector2(0.48, 0.48)
+texture = ExtResource("2_tablet")
+
+[node name="SignLabel" type="Label" parent="."]
+offset_left = -96.0
+offset_top = -66.0
+offset_right = 96.0
+offset_bottom = -42.0
+theme_override_colors/font_color = Color(1, 0.92, 0.64, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "Mural Kuno"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_clue")

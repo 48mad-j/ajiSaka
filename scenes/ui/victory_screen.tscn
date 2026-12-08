@@ -1,0 +1,221 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/victory_screen.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_main_menu.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_dialog_box.png" id="3_panel_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_panel_lontar.png" id="4_lontar_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/star_full.png" id="5_star"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_button_normal.png" id="6_btn_norm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_button_pressed.png" id="7_btn_press"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_victory_panel"]
+content_margin_left = 30.0
+content_margin_top = 18.0
+content_margin_right = 30.0
+content_margin_bottom = 18.0
+texture = ExtResource("3_panel_tex")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+modulate_color = Color(1, 1, 1, 0.96)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lontar_panel"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("4_lontar_tex")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+texture = ExtResource("6_btn_norm")
+texture_margin_left = 14.0
+texture_margin_top = 10.0
+texture_margin_right = 14.0
+texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_hover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+texture = ExtResource("7_btn_press")
+texture_margin_left = 14.0
+texture_margin_top = 10.0
+texture_margin_right = 14.0
+texture_margin_bottom = 10.0
+modulate_color = Color(1.12, 1.08, 0.95, 1)
+
+[node name="VictoryScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DarkTint" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.06, 0.45)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VictoryPanel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(1000, 650)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_victory_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/VictoryPanel"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/VictoryPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.89, 0.48, 1)
+theme_override_font_sizes/font_size = 32
+text = "Selamat! Medangkamulan Kembali Damai"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 16
+text = "Gulungan Lontar 20 Aksara Jawa (Hanacaraka) & Makna Legenda Aji Saka"
+horizontal_alignment = 1
+
+[node name="LontarPanel" type="PanelContainer" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_lontar_panel")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/LontarPanel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="AksaraGrid" type="GridContainer" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/LontarPanel/HBoxContainer"]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 5
+
+[node name="MeaningsVBox" type="VBoxContainer" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/LontarPanel/HBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SummaryBox" type="PanelContainer" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_victory_panel")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/SummaryBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="StarsRow" type="HBoxContainer" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/SummaryBox/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Star1" type="TextureRect" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/SummaryBox/VBoxContainer/StarsRow"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+texture = ExtResource("5_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Star2" type="TextureRect" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/SummaryBox/VBoxContainer/StarsRow"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+texture = ExtResource("5_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Star3" type="TextureRect" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/SummaryBox/VBoxContainer/StarsRow"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+texture = ExtResource("5_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StarsLabel" type="Label" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/SummaryBox/VBoxContainer/StarsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.36, 1)
+theme_override_font_sizes/font_size = 22
+text = "(3/3 Bintang)"
+vertical_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/SummaryBox/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.88, 1)
+theme_override_font_sizes/font_size = 21
+text = "Total Skor Akhir: 0"
+horizontal_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/SummaryBox/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.92, 0.8, 1)
+theme_override_font_sizes/font_size = 15
+text = "Gulungan Lontar: 20/20 Aksara Jawa Terbuka  |  Sisa HP: 3/3"
+horizontal_alignment = 1
+
+[node name="ButtonRow" type="HBoxContainer" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="PlayAgainButton" type="Button" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/ButtonRow"]
+custom_minimum_size = Vector2(240, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.97, 0.88, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
+text = "Main Lagi"
+
+[node name="MainMenuButton" type="Button" parent="CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/ButtonRow"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.97, 0.88, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
+text = "Kembali ke Menu Utama"

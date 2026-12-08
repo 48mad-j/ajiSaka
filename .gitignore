@@ -1,0 +1,13 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Build & signing artifacts
+*.apk
+*.aab
+*.keystore
+*.jks
+export_credentials.cfg
+
+# Temporary plugin update cache
+addons/.godot_ai_update/

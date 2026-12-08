@@ -1,0 +1,250 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue_panel.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_dialog_box.png" id="2_panel_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/dora_portrait.png" id="3_dora"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/pusaka_keris.png" id="4_keris"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/sembada_portrait.png" id="5_sembada"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+content_margin_left = 30.0
+content_margin_top = 20.0
+content_margin_right = 30.0
+content_margin_bottom = 20.0
+texture = ExtResource("2_panel_tex")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+modulate_color = Color(1, 1, 1, 0.97)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_story_box"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.08, 0.06, 0.05, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.66, 0.55, 0.32, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_choice_normal"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.24, 0.19, 0.13, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.88, 0.72, 0.36, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_choice_hover"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.36, 0.28, 0.17, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.88, 0.5, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_emotion_fill"]
+bg_color = Color(0.9, 0.24, 0.22, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="DialoguePanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.74)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(860, 620)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.86, 0.48, 1)
+theme_override_font_sizes/font_size = 24
+text = "Perselisihan Dora & Sembada — Amanah Pusaka"
+horizontal_alignment = 1
+
+[node name="PortraitRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="DoraPortrait" type="TextureRect" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/PortraitRow"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+texture = ExtResource("3_dora")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="KerisIcon" type="TextureRect" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/PortraitRow"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_keris")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SembadaPortrait" type="TextureRect" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/PortraitRow"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+texture = ExtResource("5_sembada")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NpcPortrait" type="TextureRect" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/PortraitRow"]
+visible = false
+custom_minimum_size = Vector2(76, 76)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EmotionBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="EmotionHeader" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/EmotionBox"]
+layout_mode = 2
+
+[node name="EmotionLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/EmotionBox/EmotionHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.72, 0.62, 1)
+theme_override_font_sizes/font_size = 15
+text = "Meteran Emosi Dora & Sembada: 100 / 100"
+
+[node name="StageLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/EmotionBox/EmotionHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.94, 0.84, 1)
+theme_override_font_sizes/font_size = 15
+text = "Tahap Dialog 1/2"
+
+[node name="EmotionProgressBar" type="ProgressBar" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/EmotionBox"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_emotion_fill")
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="StoryPanel" type="PanelContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_story_box")
+
+[node name="DialogueText" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StoryPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+text = "Dialog Dora dan Sembada..."
+autowrap_mode = 3
+
+[node name="FeedbackLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.84, 1)
+theme_override_font_sizes/font_size = 15
+text = "Turunkan Meteran Emosi hingga 0 dengan pilihan komunikasi yang empatik!"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ChoiceContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="WiseChoiceButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ChoiceContainer"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_choice_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_choice_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_choice_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_choice_hover")
+text = "1) Pilihan Empatik"
+autowrap_mode = 3
+
+[node name="HastyChoiceButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ChoiceContainer"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_choice_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_choice_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_choice_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_choice_hover")
+text = "2) Pilihan Menyalahkan"
+autowrap_mode = 3
+
+[node name="ThirdChoiceButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ChoiceContainer"]
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_choice_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_choice_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_choice_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_choice_hover")
+text = "3) Pilihan Ketiga"
+autowrap_mode = 3
+
+[node name="CloseButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(140, 34)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 14
+text = "Tutup"

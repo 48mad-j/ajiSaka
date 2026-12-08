@@ -1,0 +1,258 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/reflection_quiz.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 38.0
+content_margin_top = 30.0
+content_margin_right = 38.0
+content_margin_bottom = 30.0
+bg_color = Color(0.11, 0.15, 0.13, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.92, 0.76, 0.38, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
+content_margin_left = 20.0
+content_margin_top = 18.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
+bg_color = Color(0.07, 0.1, 0.09, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.56, 0.48, 0.3, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_opt_normal"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.2, 0.3, 0.23, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.84, 0.7, 0.36, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_opt_hover"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.3, 0.44, 0.33, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.88, 0.5, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="ReflectionQuiz" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.12, 0.1, 1)
+
+[node name="AccentTop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 8.0
+grow_horizontal = 2
+color = Color(0.88, 0.72, 0.34, 1)
+
+[node name="AccentBottom" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.88, 0.72, 0.34, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="QuizPanel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(880, 560)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/QuizPanel"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/QuizPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.87, 0.5, 1)
+theme_override_font_sizes/font_size = 30
+text = "Kuis Refleksi — Hikmah Kisah Aji Saka"
+horizontal_alignment = 1
+
+[node name="ProgressLabel" type="Label" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 17
+text = "Kuis Refleksi — Pertanyaan 1 dari 3"
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.56, 1)
+theme_override_font_sizes/font_size = 16
+text = "Total Skor Saat Ini: 0"
+horizontal_alignment = 1
+
+[node name="QuestionView" type="VBoxContainer" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="QuestionBox" type="PanelContainer" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer/QuestionView"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_box")
+
+[node name="QuestionLabel" type="Label" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer/QuestionView/QuestionBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.96, 0.92, 1)
+theme_override_font_sizes/font_size = 20
+text = "Pertanyaan kuis"
+autowrap_mode = 3
+
+[node name="OptionsContainer" type="VBoxContainer" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer/QuestionView"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="OptionButton1" type="Button" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer/QuestionView/OptionsContainer"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_opt_hover")
+text = "A. Pilihan 1"
+alignment = 0
+autowrap_mode = 3
+
+[node name="OptionButton2" type="Button" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer/QuestionView/OptionsContainer"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_opt_hover")
+text = "B. Pilihan 2"
+alignment = 0
+autowrap_mode = 3
+
+[node name="OptionButton3" type="Button" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer/QuestionView/OptionsContainer"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_opt_hover")
+text = "C. Pilihan 3"
+alignment = 0
+autowrap_mode = 3
+
+[node name="FeedbackLabel" type="Label" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer/QuestionView"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.84, 1)
+theme_override_font_sizes/font_size = 16
+text = "Pilih jawaban yang paling tepat."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="NextButton" type="Button" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer/QuestionView"]
+visible = false
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_opt_hover")
+text = "Pertanyaan Berikutnya"
+
+[node name="RecapView" type="VBoxContainer" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="RecapBox" type="PanelContainer" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer/RecapView"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_box")
+
+[node name="RecapSummaryLabel" type="Label" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer/RecapView/RecapBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.96, 0.9, 1)
+theme_override_font_sizes/font_size = 20
+text = "Rekap Kuis"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="VictoryButton" type="Button" parent="CenterContainer/QuizPanel/MarginContainer/VBoxContainer/RecapView"]
+custom_minimum_size = Vector2(390, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_opt_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_opt_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_opt_hover")
+text = "Lihat Lontar 20 Aksara & Skor Akhir"

@@ -1,0 +1,50 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/prasasti.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prasasti_inactive.png" id="2_prasasti"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interact"]
+radius = 92.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_stone"]
+size = Vector2(64, 48)
+
+[node name="Prasasti" type="Area2D"]
+z_index = 1
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="AuraCircle" type="Polygon2D" parent="."]
+color = Color(0.95, 0.82, 0.38, 0.16)
+polygon = PackedVector2Array(-72, 0, -52, -52, 0, -72, 52, -52, 72, 0, 52, 52, 0, 72, -52, 52)
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="PrasastiSprite" type="Sprite2D" parent="Visual"]
+position = Vector2(0, -14)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("2_prasasti")
+
+[node name="StatusLabel" type="Label" parent="Visual"]
+offset_left = -90.0
+offset_top = -108.0
+offset_right = 90.0
+offset_bottom = -66.0
+theme_override_colors/font_color = Color(0.92, 0.92, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.09, 0.08, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "Prasasti Majethi"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_interact")
+
+[node name="StoneBody" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StoneBody"]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_stone")

@@ -1,0 +1,86 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/stone_bridge.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/jembatan_batu.png" id="2_bridge"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_blocker"]
+size = Vector2(240, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
+size = Vector2(340, 180)
+
+[node name="StoneBridge" type="StaticBody2D"]
+z_index = 0
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="BlockerCollision" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_blocker")
+
+[node name="BrokenVisual" type="Node2D" parent="."]
+
+[node name="BridgeDimmedLeft" type="Sprite2D" parent="BrokenVisual"]
+modulate = Color(0.55, 0.52, 0.5, 0.85)
+position = Vector2(-92, 0)
+scale = Vector2(0.65, 2.2)
+texture = ExtResource("2_bridge")
+
+[node name="BridgeDimmedRight" type="Sprite2D" parent="BrokenVisual"]
+modulate = Color(0.55, 0.52, 0.5, 0.85)
+position = Vector2(92, 0)
+scale = Vector2(0.65, 2.2)
+texture = ExtResource("2_bridge")
+
+[node name="SealBarrier" type="Polygon2D" parent="BrokenVisual"]
+color = Color(0.95, 0.36, 0.28, 0.45)
+polygon = PackedVector2Array(-54, -68, 54, -68, 54, 68, -54, 68)
+
+[node name="SealGem" type="Polygon2D" parent="BrokenVisual"]
+color = Color(1, 0.78, 0.32, 0.95)
+polygon = PackedVector2Array(0, -24, 18, 0, 0, 24, -18, 0)
+
+[node name="LockedLabel" type="Label" parent="BrokenVisual"]
+offset_left = -130.0
+offset_top = -114.0
+offset_right = 130.0
+offset_bottom = -74.0
+theme_override_colors/font_color = Color(1, 0.82, 0.66, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "Jembatan Batu Terkunci
+(Cari 2 Mural Sandi!)"
+horizontal_alignment = 1
+
+[node name="RepairedVisual" type="Node2D" parent="."]
+visible = false
+
+[node name="BridgeLeft" type="Sprite2D" parent="RepairedVisual"]
+position = Vector2(-64, 0)
+scale = Vector2(1.04, 2.25)
+texture = ExtResource("2_bridge")
+
+[node name="BridgeRight" type="Sprite2D" parent="RepairedVisual"]
+position = Vector2(64, 0)
+scale = Vector2(1.04, 2.25)
+texture = ExtResource("2_bridge")
+
+[node name="UnlockedLabel" type="Label" parent="RepairedVisual"]
+offset_left = -110.0
+offset_top = -104.0
+offset_right = 110.0
+offset_bottom = -78.0
+theme_override_colors/font_color = Color(0.62, 1, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.12, 0.08, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "Jembatan Batu Terbuka"
+horizontal_alignment = 1
+
+[node name="InteractZone" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractZone"]
+shape = SubResource("RectangleShape2D_interact")

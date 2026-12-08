@@ -1,0 +1,447 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_dialog_box.png" id="2_box"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/heart_full.png" id="3_heart"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/coin_gold.png" id="4_coin"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/scroll_icon.png" id="5_scroll"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="6_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/mobile_controls.tscn" id="7_mobile_controls"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_stats"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+texture = ExtResource("2_box")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+modulate_color = Color(1, 1, 1, 0.92)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_info"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+texture = ExtResource("2_box")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+modulate_color = Color(1, 1, 1, 0.97)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.14, 0.09, 0.06, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.98, 0.84, 0.44, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_notif"]
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+bg_color = Color(0.18, 0.12, 0.07, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.8, 0.36, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_btn"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.24, 0.36, 0.26, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.8, 0.38, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_audio_btn"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.2, 0.13, 0.08, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.94, 0.78, 0.36, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_audio_btn_hover"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.32, 0.22, 0.12, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.52, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="HUD" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_script")
+
+[node name="RootControl" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="StatsPanel" type="PanelContainer" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 32.0
+offset_top = 28.0
+offset_right = 408.0
+offset_bottom = 164.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_stats")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="RootControl/StatsPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="HpRow" type="HBoxContainer" parent="RootControl/StatsPanel/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Heart1" type="TextureRect" parent="RootControl/StatsPanel/VBoxContainer/HpRow"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart2" type="TextureRect" parent="RootControl/StatsPanel/VBoxContainer/HpRow"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart3" type="TextureRect" parent="RootControl/StatsPanel/VBoxContainer/HpRow"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HpLabel" type="Label" parent="RootControl/StatsPanel/VBoxContainer/HpRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.68, 1)
+theme_override_font_sizes/font_size = 17
+text = "(3/3) [Tutorial]"
+
+[node name="ScoreRow" type="HBoxContainer" parent="RootControl/StatsPanel/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="CoinIcon" type="TextureRect" parent="RootControl/StatsPanel/VBoxContainer/ScoreRow"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ScoreLabel" type="Label" parent="RootControl/StatsPanel/VBoxContainer/ScoreRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.54, 1)
+theme_override_font_sizes/font_size = 17
+text = "Skor: 0"
+
+[node name="LontarRow" type="HBoxContainer" parent="RootControl/StatsPanel/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ScrollIcon" type="TextureRect" parent="RootControl/StatsPanel/VBoxContainer/LontarRow"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5_scroll")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LontarLabel" type="Label" parent="RootControl/StatsPanel/VBoxContainer/LontarRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.96, 0.84, 1)
+theme_override_font_sizes/font_size = 16
+text = "Lontar: 0/3"
+
+[node name="ExplorationRow" type="HBoxContainer" parent="RootControl/StatsPanel/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="ExplorationLabel" type="Label" parent="RootControl/StatsPanel/VBoxContainer/ExplorationRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "Eksplorasi: 0/5 (Mural/Rahasia)"
+
+[node name="AudioButton" type="Button" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -156.0
+offset_top = 28.0
+offset_right = -32.0
+offset_bottom = 66.0
+grow_horizontal = 0
+focus_mode = 0
+tooltip_text = "Buka Pengaturan Audio"
+theme_override_colors/font_color = Color(1, 0.92, 0.64, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_audio_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_audio_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_audio_btn_hover")
+text = "Suara: Aktif"
+
+[node name="CompassPanel" type="PanelContainer" parent="RootControl"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -402.0
+offset_top = 74.0
+offset_right = -32.0
+offset_bottom = 178.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_stats")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="RootControl/CompassPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ArrowHolder" type="Control" parent="RootControl/CompassPanel/HBoxContainer"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="CompassRing" type="Polygon2D" parent="RootControl/CompassPanel/HBoxContainer/ArrowHolder"]
+position = Vector2(28, 28)
+color = Color(0.16, 0.13, 0.09, 0.92)
+polygon = PackedVector2Array(-26, 0, -18, -18, 0, -26, 18, -18, 26, 0, 18, 18, 0, 26, -18, 18)
+
+[node name="CompassInner" type="Polygon2D" parent="RootControl/CompassPanel/HBoxContainer/ArrowHolder"]
+position = Vector2(28, 28)
+color = Color(0.74, 0.6, 0.3, 0.38)
+polygon = PackedVector2Array(-22, 0, -15, -15, 0, -22, 15, -15, 22, 0, 15, 15, 0, 22, -15, 15)
+
+[node name="ArrowPivot" type="Node2D" parent="RootControl/CompassPanel/HBoxContainer/ArrowHolder"]
+position = Vector2(28, 28)
+
+[node name="ArrowPointer" type="Polygon2D" parent="RootControl/CompassPanel/HBoxContainer/ArrowHolder/ArrowPivot"]
+color = Color(1, 0.86, 0.32, 1)
+polygon = PackedVector2Array(20, 0, -10, -11, -4, 0, -10, 11)
+
+[node name="ArrowTip" type="Polygon2D" parent="RootControl/CompassPanel/HBoxContainer/ArrowHolder/ArrowPivot"]
+color = Color(0.98, 0.36, 0.24, 1)
+polygon = PackedVector2Array(20, 0, 4, -6, 8, 0, 4, 6)
+
+[node name="TextVBox" type="VBoxContainer" parent="RootControl/CompassPanel/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="CompassHeader" type="Label" parent="RootControl/CompassPanel/HBoxContainer/TextVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.8, 0.42, 1)
+theme_override_font_sizes/font_size = 12
+text = "KOMPAS MISI"
+
+[node name="ObjectiveLabel" type="Label" parent="RootControl/CompassPanel/HBoxContainer/TextVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+text = "Jelajahi area..."
+autowrap_mode = 3
+
+[node name="DistanceLabel" type="Label" parent="RootControl/CompassPanel/HBoxContainer/TextVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.94, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+text = "Jarak ~10 m (Timur)"
+
+[node name="NotificationPanel" type="PanelContainer" parent="RootControl"]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 28.0
+offset_right = 240.0
+offset_bottom = 88.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_notif")
+
+[node name="NotificationLabel" type="Label" parent="RootControl/NotificationPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.72, 1)
+theme_override_font_sizes/font_size = 17
+text = "Notifikasi"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="InteractPanel" type="PanelContainer" parent="RootControl"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -84.0
+offset_right = 210.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_prompt")
+
+[node name="InteractLabel" type="Label" parent="RootControl/InteractPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.96, 0.85, 1)
+theme_override_font_sizes/font_size = 18
+text = "[E] Berinteraksi"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InfoOverlay" type="ColorRect" parent="RootControl"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="CenterContainer" type="CenterContainer" parent="RootControl/InfoOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="InfoPanel" type="PanelContainer" parent="RootControl/InfoOverlay/CenterContainer"]
+custom_minimum_size = Vector2(660, 290)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_info")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="RootControl/InfoOverlay/CenterContainer/InfoPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderRow" type="HBoxContainer" parent="RootControl/InfoOverlay/CenterContainer/InfoPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="InfoPortrait" type="TextureRect" parent="RootControl/InfoOverlay/CenterContainer/InfoPanel/VBoxContainer/HeaderRow"]
+visible = false
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InfoTitleLabel" type="Label" parent="RootControl/InfoOverlay/CenterContainer/InfoPanel/VBoxContainer/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.48, 1)
+theme_override_font_sizes/font_size = 24
+text = "Petunjuk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InfoBodyLabel" type="Label" parent="RootControl/InfoOverlay/CenterContainer/InfoPanel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.95, 0.96, 0.9, 1)
+theme_override_font_sizes/font_size = 17
+text = "Isi petunjuk..."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="InfoCloseButton" type="Button" parent="RootControl/InfoOverlay/CenterContainer/InfoPanel/VBoxContainer"]
+custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 0.97, 0.88, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_close_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_close_btn")
+theme_override_styles/focus = SubResource("StyleBoxFlat_close_btn")
+text = "Tutup [E]"
+
+[node name="NotificationTimer" type="Timer" parent="."]
+wait_time = 2.8
+one_shot = true
+
+[node name="MobileControls" parent="." instance=ExtResource("7_mobile_controls")]
+
+[node name="SettingsLayer" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 25
+
+[node name="SettingsPanel" parent="SettingsLayer" instance=ExtResource("6_settings")]
+visible = false
+pause_tree_when_open = true

@@ -1,0 +1,41 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/pressure_plate.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_plate"]
+size = Vector2(44, 44)
+
+[node name="PressurePlate" type="Area2D"]
+z_index = -1
+collision_layer = 4
+collision_mask = 16
+script = ExtResource("1_script")
+
+[node name="PadBg" type="ColorRect" parent="."]
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+color = Color(0.32, 0.3, 0.26, 0.92)
+
+[node name="PadInner" type="ColorRect" parent="."]
+offset_left = -24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = 24.0
+color = Color(0.52, 0.45, 0.32, 0.8)
+
+[node name="PlateLabel" type="Label" parent="."]
+offset_left = -64.0
+offset_top = 34.0
+offset_right = 64.0
+offset_bottom = 56.0
+theme_override_colors/font_color = Color(1, 0.92, 0.68, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "Plate: Ra"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_plate")

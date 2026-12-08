@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/torch_light.gd" id="1_script"]
+
+[node name="TorchLight" type="PointLight2D"]
+color = Color(1, 0.721569, 0.360784, 1)
+energy = 1.1
+texture_scale = 1.5
+script = ExtResource("1_script")

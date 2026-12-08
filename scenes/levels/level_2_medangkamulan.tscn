@@ -1,0 +1,969 @@
+[gd_scene load_steps=46 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_2_medangkamulan.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/player/aji_saka.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/objects/guard_patrol.tscn" id="3_guard"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="4_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/stone_bridge.tscn" id="5_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/aksara_panel.tscn" id="7_aksara_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_panel.tscn" id="8_dialogue_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over_panel.tscn" id="9_game_over"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/rumah_joglo.png" id="10_joglo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/penduduk_pria_spritesheet.png" id="11_villager"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/dora_spritesheet.png" id="12_dora"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/sembada_spritesheet.png" id="13_sembada"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/pusaka_keris.png" id="14_keris"]
+[ext_resource type="PackedScene" path="res://scenes/objects/stealth_bush.tscn" id="15_stealth_bush"]
+[ext_resource type="PackedScene" path="res://scenes/objects/living_npc.tscn" id="16_living_npc"]
+[ext_resource type="PackedScene" path="res://scenes/objects/clue_sign.tscn" id="17_clue_sign"]
+[ext_resource type="PackedScene" path="res://scenes/objects/heal_item.tscn" id="18_heal_item"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/pohon_tropis.png" id="19_tree"]
+[ext_resource type="PackedScene" path="res://scenes/objects/carryable_torch.tscn" id="20_carry_torch"]
+[ext_resource type="PackedScene" path="res://scenes/objects/burnable_bush.tscn" id="21_burn_bush"]
+[ext_resource type="PackedScene" path="res://scenes/objects/ancient_brazier.tscn" id="22_brazier"]
+[ext_resource type="PackedScene" path="res://scenes/objects/destructible_prop.tscn" id="23_destructible"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/penduduk_wanita_spritesheet.png" id="24_wanita_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/penduduk_wanita_portrait.png" id="25_wanita_portrait"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/penduduk_pria_portrait.png" id="26_pria_portrait"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/prajurit_spritesheet.png" id="27_prajurit_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/prajurit_portrait.png" id="28_prajurit_portrait"]
+[ext_resource type="PackedScene" path="res://scenes/effects/torch_light.tscn" id="29_torch_light"]
+[ext_resource type="PackedScene" path="res://scenes/effects/firefly_cue.tscn" id="30_firefly"]
+[ext_resource type="PackedScene" path="res://scenes/effects/falling_leaves.tscn" id="31_leaves"]
+[ext_resource type="PackedScene" path="res://scenes/effects/chimney_smoke.tscn" id="32_smoke"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(2800, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(64, 2000)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_half"]
+size = Vector2(210, 880)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_house"]
+size = Vector2(144, 100)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_tree"]
+radius = 28.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_well"]
+radius = 30.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_villager"]
+radius = 84.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_dora_sembada"]
+radius = 128.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_pillar"]
+size = Vector2(56, 540)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_final_trigger"]
+radius = 78.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_complete_panel"]
+content_margin_left = 36.0
+content_margin_top = 30.0
+content_margin_right = 36.0
+content_margin_bottom = 30.0
+bg_color = Color(0.1, 0.15, 0.12, 0.97)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.8, 0.36, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.24, 0.4, 0.28, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.98, 0.84, 0.42, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.2, 0.28, 0.23, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.84, 0.7, 0.36, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Level2Medangkamulan" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="WorldModulate" type="CanvasModulate" parent="."]
+color = Color(0.713726, 0.752941, 0.839216, 1)
+
+[node name="GroundTileMapLayer" type="TileMapLayer" parent="."]
+
+[node name="ZoneLabels" type="Node2D" parent="."]
+z_index = -2
+
+[node name="ZoneLabelWest" type="Label" parent="ZoneLabels"]
+offset_left = 90.0
+offset_top = 82.0
+offset_right = 560.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(1, 0.94, 0.72, 0.95)
+theme_override_colors/font_outline_color = Color(0.06, 0.1, 0.06, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "ZONA BARAT: Pemukiman & Kebun"
+
+[node name="ZoneLabelNorth" type="Label" parent="ZoneLabels"]
+offset_left = 960.0
+offset_top = 82.0
+offset_right = 1520.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(0.84, 0.98, 0.86, 0.95)
+theme_override_colors/font_outline_color = Color(0.05, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 17
+text = "RUTE UTARA: Kebun Stealth & Sumur Kuno"
+horizontal_alignment = 1
+
+[node name="ZoneLabelMarket" type="Label" parent="ZoneLabels"]
+offset_left = 1020.0
+offset_top = 808.0
+offset_right = 1380.0
+offset_bottom = 840.0
+theme_override_colors/font_color = Color(1, 0.92, 0.64, 0.95)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 17
+text = "Alun-Alun Pasar Desa"
+horizontal_alignment = 1
+
+[node name="ZoneLabelSouth" type="Label" parent="ZoneLabels"]
+offset_left = 960.0
+offset_top = 1880.0
+offset_right = 1560.0
+offset_bottom = 1912.0
+theme_override_colors/font_color = Color(0.88, 0.98, 0.86, 0.95)
+theme_override_colors/font_outline_color = Color(0.05, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 17
+text = "RUTE SELATAN: Tepi Hutan & Jalur Rahasia"
+horizontal_alignment = 1
+
+[node name="ZoneLabelEast" type="Label" parent="ZoneLabels"]
+offset_left = 2160.0
+offset_top = 260.0
+offset_right = 2700.0
+offset_bottom = 294.0
+theme_override_colors/font_color = Color(1, 0.92, 0.62, 0.95)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.06, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "ZONA TIMUR: Halaman Gerbang Medangkamulan"
+horizontal_alignment = 1
+
+[node name="Boundaries" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="NorthWall" type="CollisionShape2D" parent="Boundaries"]
+position = Vector2(1400, 32)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="SouthWall" type="CollisionShape2D" parent="Boundaries"]
+position = Vector2(1400, 1968)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="WestWall" type="CollisionShape2D" parent="Boundaries"]
+position = Vector2(32, 1000)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="EastWall" type="CollisionShape2D" parent="Boundaries"]
+position = Vector2(2768, 1000)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="RiverNorthWall" type="CollisionShape2D" parent="Boundaries"]
+position = Vector2(1952, 480)
+shape = SubResource("RectangleShape2D_river_half")
+
+[node name="RiverSouthWall" type="CollisionShape2D" parent="Boundaries"]
+position = Vector2(1952, 1520)
+shape = SubResource("RectangleShape2D_river_half")
+
+[node name="VillageHouses" type="Node2D" parent="."]
+
+[node name="House1" type="StaticBody2D" parent="VillageHouses"]
+position = Vector2(250, 620)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageHouses/House1"]
+texture = ExtResource("10_joglo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageHouses/House1"]
+position = Vector2(0, 14)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House2" type="StaticBody2D" parent="VillageHouses"]
+position = Vector2(520, 720)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageHouses/House2"]
+texture = ExtResource("10_joglo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageHouses/House2"]
+position = Vector2(0, 14)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House3" type="StaticBody2D" parent="VillageHouses"]
+position = Vector2(250, 1380)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageHouses/House3"]
+texture = ExtResource("10_joglo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageHouses/House3"]
+position = Vector2(0, 14)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House4" type="StaticBody2D" parent="VillageHouses"]
+position = Vector2(520, 1340)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageHouses/House4"]
+texture = ExtResource("10_joglo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageHouses/House4"]
+position = Vector2(0, 14)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House5" type="StaticBody2D" parent="VillageHouses"]
+position = Vector2(1240, 1450)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageHouses/House5"]
+texture = ExtResource("10_joglo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageHouses/House5"]
+position = Vector2(0, 14)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House6" type="StaticBody2D" parent="VillageHouses"]
+position = Vector2(1540, 620)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageHouses/House6"]
+texture = ExtResource("10_joglo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageHouses/House6"]
+position = Vector2(0, 14)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="VillageDecor" type="Node2D" parent="."]
+
+[node name="NorthWell" type="StaticBody2D" parent="VillageDecor"]
+position = Vector2(1610, 260)
+collision_layer = 1
+collision_mask = 0
+
+[node name="OuterRing" type="Polygon2D" parent="VillageDecor/NorthWell"]
+color = Color(0.45, 0.44, 0.42, 1)
+polygon = PackedVector2Array(-30, 0, -21, -21, 0, -30, 21, -21, 30, 0, 21, 21, 0, 30, -21, 21)
+
+[node name="WaterCenter" type="Polygon2D" parent="VillageDecor/NorthWell"]
+color = Color(0.14, 0.48, 0.66, 1)
+polygon = PackedVector2Array(-20, 0, -14, -14, 0, -20, 14, -14, 20, 0, 14, 14, 0, 20, -14, 14)
+
+[node name="WellLabel" type="Label" parent="VillageDecor/NorthWell"]
+offset_left = -56.0
+offset_top = -54.0
+offset_right = 56.0
+offset_bottom = -32.0
+theme_override_colors/font_color = Color(0.84, 0.94, 1, 0.9)
+theme_override_colors/font_outline_color = Color(0.04, 0.08, 0.12, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "Sumur Utara"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/NorthWell"]
+shape = SubResource("CircleShape2D_well")
+
+[node name="TreeNW1" type="StaticBody2D" parent="VillageDecor"]
+position = Vector2(200, 220)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeNW1"]
+position = Vector2(0, -24)
+texture = ExtResource("19_tree")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeNW1"]
+position = Vector2(0, 14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="TreeNW2" type="StaticBody2D" parent="VillageDecor"]
+position = Vector2(560, 220)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeNW2"]
+position = Vector2(0, -24)
+texture = ExtResource("19_tree")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeNW2"]
+position = Vector2(0, 14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="TreeN1" type="StaticBody2D" parent="VillageDecor"]
+position = Vector2(940, 180)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeN1"]
+position = Vector2(0, -24)
+texture = ExtResource("19_tree")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeN1"]
+position = Vector2(0, 14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="TreeN2" type="StaticBody2D" parent="VillageDecor"]
+position = Vector2(1740, 210)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeN2"]
+position = Vector2(0, -24)
+texture = ExtResource("19_tree")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeN2"]
+position = Vector2(0, 14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="TreeSW1" type="StaticBody2D" parent="VillageDecor"]
+position = Vector2(200, 1780)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeSW1"]
+position = Vector2(0, -24)
+texture = ExtResource("19_tree")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeSW1"]
+position = Vector2(0, 14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="TreeSW2" type="StaticBody2D" parent="VillageDecor"]
+position = Vector2(540, 1780)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeSW2"]
+position = Vector2(0, -24)
+texture = ExtResource("19_tree")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeSW2"]
+position = Vector2(0, 14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="TreeS1" type="StaticBody2D" parent="VillageDecor"]
+position = Vector2(960, 1840)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeS1"]
+position = Vector2(0, -24)
+texture = ExtResource("19_tree")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeS1"]
+position = Vector2(0, 14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="TreeS2" type="StaticBody2D" parent="VillageDecor"]
+position = Vector2(1740, 1800)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeS2"]
+position = Vector2(0, -24)
+texture = ExtResource("19_tree")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeS2"]
+position = Vector2(0, 14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="StartCheckpoint" parent="." instance=ExtResource("4_checkpoint")]
+position = Vector2(210, 1000)
+checkpoint_name = "Checkpoint Awal"
+
+[node name="CheckpointZona2" parent="." instance=ExtResource("4_checkpoint")]
+position = Vector2(1730, 1000)
+checkpoint_name = "Checkpoint Sungai"
+
+[node name="LivingNPCs" type="Node2D" parent="."]
+
+[node name="MbokRandaNpc" parent="LivingNPCs" instance=ExtResource("16_living_npc")]
+position = Vector2(520, 845)
+npc_id = "mbok_randa"
+npc_name = "Mbok Randa"
+sprite_texture = ExtResource("24_wanita_sheet")
+portrait_texture = ExtResource("25_wanita_portrait")
+facing_row = 0
+initial_emote = "!"
+ambient_text_before = "Singgahlah nak Aji Saka, mari berteduh di depan rumah Mbok!"
+ambient_text_after = "Hati-hati menghadapi Prabu Dewata Cengkar ya, nak!"
+dialogue_before = "Mbok Randa: \"Selamat datang di Desa Medangkamulan, nak Aji Saka! Rakyat di sini hidup penuh ketakutan karena kekejaman Prabu Dewata Cengkar. Ada yang ingin kamu tanyakan sebelum melangkah lebih jauh?\""
+dialogue_after = "Mbok Randa: \"Semoga keselamatan selalu menyertaimu, nak Aji Saka! Mbok mendoakan agar Medangkamulan segera kembali damai.\""
+
+[node name="WargaPetani1" parent="LivingNPCs" instance=ExtResource("16_living_npc")]
+position = Vector2(390, 1220)
+npc_id = "warga_petani_1"
+npc_name = "Pak Tani"
+sprite_texture = ExtResource("11_villager")
+portrait_texture = ExtResource("26_pria_portrait")
+facing_row = 2
+initial_emote = "!"
+ambient_text_before = "Aduh gelap... prajurit Dewata Cengkar berkeliaran di mana-mana!"
+ambient_text_after = "Terima kasih, Aji Saka! Pedupaan desa menyala, kami merasa lega!"
+dialogue_before = "Pak Tani: \"Tuan Aji Saka, kami ketakutan karena prajurit raja sering berpatroli! Maukah Tuan mengangkat Obor Pusaka di dekat sini dan menyalakan Pedupaan Penjaga Desa agar warga merasa lebih aman?\""
+dialogue_after = "Pak Tani: \"Cahaya Pedupaan Penjaga Desa sudah menyala terang! Terima kasih banyak atas kebaikanmu, Aji Saka!\""
+
+[node name="WargaDesa2" parent="LivingNPCs" instance=ExtResource("16_living_npc")]
+position = Vector2(660, 1120)
+npc_id = "warga_desa_2"
+npc_name = "Warga Desa"
+sprite_texture = ExtResource("24_wanita_sheet")
+portrait_texture = ExtResource("25_wanita_portrait")
+facing_row = 1
+ambient_text_before = "Ssst... prajurit raja lewat di tengah! Pakai Semak Stealth ya!"
+ambient_text_after = "Syukurlah pedupaan sudah menyala, hati kami jadi lebih tenang!"
+dialogue_before = "Warga Desa: \"Hati-hati, Tuan! Prajurit raja sangat galak. Jika pedupaan di selatan rumah menyala dengan Obor Pusaka, kami semua pasti akan merasa jauh lebih lega!\""
+dialogue_after = "Warga Desa: \"Terima kasih telah menyalakan pedupaan desa dan menolong warga kami, Tuan Aji Saka!\""
+
+[node name="PenjagaGerbangNpc" parent="LivingNPCs" instance=ExtResource("16_living_npc")]
+position = Vector2(2540, 880)
+npc_id = "penjaga_gerbang"
+npc_name = "Penjaga Gerbang"
+sprite_texture = ExtResource("27_prajurit_sheet")
+portrait_texture = ExtResource("28_prajurit_portrait")
+facing_row = 1
+initial_emote = "?"
+ambient_text_before = "H-hei... jangan bilang siapa-siapa soal semak berduri di selatan desa!"
+ambient_text_after = "Silakan lewat, Tuan Aji Saka... semoga tirani raja segera berakhir."
+dialogue_before = "Penjaga Gerbang: \"G-gawat... aku sebenarnya tidak tega melihat rakyat menderita, tapi aku takut dimarahi raja! Psst... dengar-dengar di balik Semak Berduri di selatan desa ada jalan pintas menuju ramuan rahasia, dan beberapa Guci di desa menyimpan petunjuk penting!\""
+dialogue_after = "Penjaga Gerbang: \"Gerbang Keraton sudah terbuka! Hati-hati terhadap Prabu Dewata Cengkar di dalam istana, Tuan Aji Saka!\""
+
+[node name="CarryableTorchDesa" parent="." instance=ExtResource("20_carry_torch")]
+position = Vector2(470, 1120)
+torch_label = "Obor Pusaka Desa"
+
+[node name="AncientBrazierDesa" parent="." instance=ExtResource("22_brazier")]
+position = Vector2(610, 1240)
+brazier_name = "Pedupaan Penjaga Desa"
+reward_score = 50
+
+[node name="BurnableBushDesa" parent="." instance=ExtResource("21_burn_bush")]
+position = Vector2(660, 1660)
+bush_label = "Semak Berduri Selatan"
+bonus_score = 30
+
+[node name="DestructibleProps" type="Node2D" parent="."]
+
+[node name="PropGuciRumah1" parent="DestructibleProps" instance=ExtResource("23_destructible")]
+position = Vector2(340, 820)
+prop_type = "Guci"
+drop_type = "Koin"
+
+[node name="PropGuciRumah2" parent="DestructibleProps" instance=ExtResource("23_destructible")]
+position = Vector2(620, 740)
+prop_type = "Guci"
+drop_type = "Koin"
+
+[node name="PropSemakUtara" parent="DestructibleProps" instance=ExtResource("23_destructible")]
+position = Vector2(1280, 260)
+prop_type = "SemakKering"
+drop_type = "Petunjuk"
+clue_text = "Petunjuk Semak Utara: Sandi Jembatan Batu berawal dari Pa - Dha - Ja..."
+
+[node name="PropGuciPasar" parent="DestructibleProps" instance=ExtResource("23_destructible")]
+position = Vector2(1260, 1140)
+prop_type = "Guci"
+drop_type = "Koin"
+
+[node name="PropSemakSelatan" parent="DestructibleProps" instance=ExtResource("23_destructible")]
+position = Vector2(740, 1740)
+prop_type = "SemakKering"
+drop_type = "Koin"
+
+[node name="PropGuciGerbang" parent="DestructibleProps" instance=ExtResource("23_destructible")]
+position = Vector2(2480, 1160)
+prop_type = "Guci"
+drop_type = "Petunjuk"
+clue_text = "Petunjuk Guci Keraton: Di Istana nanti, perhatikan penanda merah Pola 1-2-3 Dewata Cengkar sebelum melakukan Dash!"
+
+[node name="AmbientEffects" type="Node2D" parent="."]
+
+[node name="VillageEntryTorchLight" parent="AmbientEffects" instance=ExtResource("29_torch_light")]
+position = Vector2(210, 978)
+texture_scale = 1.6
+
+[node name="RiverGateTorchLight" parent="AmbientEffects" instance=ExtResource("29_torch_light")]
+position = Vector2(1730, 978)
+texture_scale = 1.6
+
+[node name="VillageGateTorchLight1" parent="AmbientEffects" instance=ExtResource("29_torch_light")]
+position = Vector2(2615, 880)
+texture_scale = 1.8
+
+[node name="VillageGateTorchLight2" parent="AmbientEffects" instance=ExtResource("29_torch_light")]
+position = Vector2(2615, 1120)
+texture_scale = 1.8
+
+[node name="FireflyMuralNorth" parent="AmbientEffects" instance=ExtResource("30_firefly")]
+position = Vector2(1490, 280)
+
+[node name="FireflyMuralSouth" parent="AmbientEffects" instance=ExtResource("30_firefly")]
+position = Vector2(1520, 1740)
+
+[node name="FireflyBushSouth" parent="AmbientEffects" instance=ExtResource("30_firefly")]
+position = Vector2(660, 1660)
+
+[node name="FireflyHealSouth" parent="AmbientEffects" instance=ExtResource("30_firefly")]
+position = Vector2(740, 1840)
+
+[node name="LeavesNorthGarden" parent="AmbientEffects" instance=ExtResource("31_leaves")]
+position = Vector2(1180, 290)
+
+[node name="LeavesSouthForest" parent="AmbientEffects" instance=ExtResource("31_leaves")]
+position = Vector2(1140, 1680)
+
+[node name="MbokRandaChimneySmoke" parent="AmbientEffects" instance=ExtResource("32_smoke")]
+position = Vector2(556, 668)
+
+[node name="ClueSigns" type="Node2D" parent="."]
+
+[node name="ClueSignNorth" parent="ClueSigns" instance=ExtResource("17_clue_sign")]
+position = Vector2(1490, 280)
+title = "Mural Kuno Utara (1/2)"
+clue_text = "Potongan Sandi Jembatan Batu — Bagian 1:
+
+Awal sandi Jembatan: Pa -> Dha -> Ja...
+
+Temukan Mural Kuno kedua di belakang rumah / tepi hutan Selatan untuk melengkapi seluruh urutan!"
+
+[node name="ClueSignSouth" parent="ClueSigns" instance=ExtResource("17_clue_sign")]
+position = Vector2(1520, 1740)
+title = "Mural Kuno Selatan (2/2)"
+clue_text = "Potongan Sandi Jembatan Batu — Bagian 2:
+
+...lanjutkan dengan: Ya -> Nya,
+bermakna \"Sama-sama sakti\"!
+
+Gabungan sandi lengkap: Pa - Dha - Ja - Ya - Nya."
+
+[node name="HealItemSouth" parent="." instance=ExtResource("18_heal_item")]
+position = Vector2(740, 1840)
+item_label = "Ramuan Rahasia Selatan"
+
+[node name="Guards" type="Node2D" parent="."]
+
+[node name="GuardPatrol1" parent="Guards" instance=ExtResource("3_guard")]
+position = Vector2(840, 700)
+patrol_offset = Vector2(0, 580)
+speed = 105.0
+
+[node name="GuardPatrol2" parent="Guards" instance=ExtResource("3_guard")]
+position = Vector2(1000, 410)
+patrol_offset = Vector2(460, 0)
+speed = 100.0
+
+[node name="GuardPatrol3" parent="Guards" instance=ExtResource("3_guard")]
+position = Vector2(1500, 1280)
+patrol_offset = Vector2(0, -560)
+speed = 110.0
+
+[node name="GuardPatrol4" parent="Guards" instance=ExtResource("3_guard")]
+position = Vector2(960, 1620)
+patrol_offset = Vector2(480, 0)
+speed = 105.0
+
+[node name="StealthBushes" type="Node2D" parent="."]
+
+[node name="StealthBush1" parent="StealthBushes" instance=ExtResource("15_stealth_bush")]
+position = Vector2(740, 420)
+
+[node name="StealthBush2" parent="StealthBushes" instance=ExtResource("15_stealth_bush")]
+position = Vector2(1140, 320)
+
+[node name="StealthBush3" parent="StealthBushes" instance=ExtResource("15_stealth_bush")]
+position = Vector2(1380, 480)
+
+[node name="StealthBush4" parent="StealthBushes" instance=ExtResource("15_stealth_bush")]
+position = Vector2(980, 960)
+
+[node name="StealthBush5" parent="StealthBushes" instance=ExtResource("15_stealth_bush")]
+position = Vector2(1360, 1140)
+
+[node name="StealthBush6" parent="StealthBushes" instance=ExtResource("15_stealth_bush")]
+position = Vector2(1160, 1700)
+
+[node name="TrappedVillager" type="Area2D" parent="."]
+position = Vector2(1200, 980)
+z_index = 1
+collision_layer = 4
+collision_mask = 2
+
+[node name="Aura" type="Polygon2D" parent="TrappedVillager"]
+color = Color(1, 0.78, 0.3, 0.2)
+polygon = PackedVector2Array(-48, 0, -34, -34, 0, -48, 34, -34, 48, 0, 34, 34, 0, 48, -34, 34)
+
+[node name="VillagerSprite" type="Sprite2D" parent="TrappedVillager"]
+position = Vector2(0, -4)
+scale = Vector2(0.28, 0.28)
+texture = ExtResource("11_villager")
+hframes = 4
+vframes = 4
+
+[node name="CageVisual" type="Node2D" parent="TrappedVillager"]
+
+[node name="BarLeft" type="ColorRect" parent="TrappedVillager/CageVisual"]
+offset_left = -32.0
+offset_top = -36.0
+offset_right = -26.0
+offset_bottom = 30.0
+color = Color(0.88, 0.34, 0.24, 0.9)
+
+[node name="BarRight" type="ColorRect" parent="TrappedVillager/CageVisual"]
+offset_left = 26.0
+offset_top = -36.0
+offset_right = 32.0
+offset_bottom = 30.0
+color = Color(0.88, 0.34, 0.24, 0.9)
+
+[node name="BarTop" type="ColorRect" parent="TrappedVillager/CageVisual"]
+offset_left = -32.0
+offset_top = -36.0
+offset_right = 32.0
+offset_bottom = -30.0
+color = Color(0.88, 0.34, 0.24, 0.9)
+
+[node name="BarBottom" type="ColorRect" parent="TrappedVillager/CageVisual"]
+offset_left = -32.0
+offset_top = 24.0
+offset_right = 32.0
+offset_bottom = 30.0
+color = Color(0.88, 0.34, 0.24, 0.9)
+
+[node name="StatusLabel" type="Label" parent="TrappedVillager"]
+offset_left = -105.0
+offset_top = -90.0
+offset_right = 105.0
+offset_bottom = -48.0
+theme_override_colors/font_color = Color(1, 0.88, 0.56, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.06, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "Warga Terjebak
+(Da - Ta - Sa - Wa - La)"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TrappedVillager"]
+shape = SubResource("CircleShape2D_villager")
+
+[node name="StoneBridge" parent="." instance=ExtResource("5_bridge")]
+position = Vector2(1952, 1000)
+
+[node name="DoraSembadaZone" type="Area2D" parent="."]
+position = Vector2(2340, 1000)
+z_index = 1
+collision_layer = 4
+collision_mask = 2
+
+[node name="Aura" type="Polygon2D" parent="DoraSembadaZone"]
+color = Color(0.95, 0.8, 0.36, 0.2)
+polygon = PackedVector2Array(-96, 0, -68, -68, 0, -96, 68, -68, 96, 0, 68, 68, 0, 96, -68, 68)
+
+[node name="DoraSprite" type="Sprite2D" parent="DoraSembadaZone"]
+position = Vector2(-50, -4)
+scale = Vector2(0.28, 0.28)
+texture = ExtResource("12_dora")
+hframes = 4
+vframes = 4
+frame_coords = Vector2i(0, 2)
+
+[node name="SembadaSprite" type="Sprite2D" parent="DoraSembadaZone"]
+position = Vector2(50, -4)
+scale = Vector2(0.28, 0.28)
+texture = ExtResource("13_sembada")
+hframes = 4
+vframes = 4
+frame_coords = Vector2i(0, 1)
+
+[node name="KerisSprite" type="Sprite2D" parent="DoraSembadaZone"]
+position = Vector2(0, -6)
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("14_keris")
+
+[node name="StatusLabel" type="Label" parent="DoraSembadaZone"]
+offset_left = -130.0
+offset_top = -114.0
+offset_right = 130.0
+offset_bottom = -68.0
+theme_override_colors/font_color = Color(1, 0.9, 0.56, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.06, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "Dora & Sembada
+(Tengahi Perselisihan)"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DoraSembadaZone"]
+shape = SubResource("CircleShape2D_dora_sembada")
+
+[node name="FinalGate" type="Node2D" parent="."]
+position = Vector2(2650, 1000)
+
+[node name="NorthPillar" type="StaticBody2D" parent="FinalGate"]
+position = Vector2(0, -370)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="ColorRect" parent="FinalGate/NorthPillar"]
+offset_left = -28.0
+offset_top = -270.0
+offset_right = 28.0
+offset_bottom = 270.0
+color = Color(0.42, 0.38, 0.32, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FinalGate/NorthPillar"]
+shape = SubResource("RectangleShape2D_gate_pillar")
+
+[node name="SouthPillar" type="StaticBody2D" parent="FinalGate"]
+position = Vector2(0, 370)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="ColorRect" parent="FinalGate/SouthPillar"]
+offset_left = -28.0
+offset_top = -270.0
+offset_right = 28.0
+offset_bottom = 270.0
+color = Color(0.42, 0.38, 0.32, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FinalGate/SouthPillar"]
+shape = SubResource("RectangleShape2D_gate_pillar")
+
+[node name="ClosedVisual" type="Node2D" parent="FinalGate"]
+
+[node name="Door" type="ColorRect" parent="FinalGate/ClosedVisual"]
+offset_left = -16.0
+offset_top = -100.0
+offset_right = 16.0
+offset_bottom = 100.0
+color = Color(0.64, 0.28, 0.2, 1)
+
+[node name="Label" type="Label" parent="FinalGate/ClosedVisual"]
+offset_left = -125.0
+offset_top = -146.0
+offset_right = 125.0
+offset_bottom = -108.0
+theme_override_colors/font_color = Color(1, 0.8, 0.64, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "Gerbang Medangkamulan
+[Terkunci]"
+horizontal_alignment = 1
+
+[node name="OpenVisual" type="Node2D" parent="FinalGate"]
+visible = false
+
+[node name="Glow" type="ColorRect" parent="FinalGate/OpenVisual"]
+offset_left = -22.0
+offset_top = -100.0
+offset_right = 22.0
+offset_bottom = 100.0
+color = Color(0.42, 0.96, 0.58, 0.5)
+
+[node name="Label" type="Label" parent="FinalGate/OpenVisual"]
+offset_left = -125.0
+offset_top = -146.0
+offset_right = 125.0
+offset_bottom = -108.0
+theme_override_colors/font_color = Color(0.58, 1, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.12, 0.08, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "Gerbang Medangkamulan
+[Terbuka!]"
+horizontal_alignment = 1
+
+[node name="OpenTrigger" type="Area2D" parent="FinalGate"]
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FinalGate/OpenTrigger"]
+shape = SubResource("CircleShape2D_final_trigger")
+
+[node name="AjiSaka" parent="." instance=ExtResource("2_player")]
+position = Vector2(210, 1000)
+
+[node name="HUD" parent="." instance=ExtResource("6_hud")]
+
+[node name="OverlayLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="AksaraPanel" parent="OverlayLayer" instance=ExtResource("7_aksara_panel")]
+visible = false
+
+[node name="DialoguePanel" parent="OverlayLayer" instance=ExtResource("8_dialogue_panel")]
+visible = false
+
+[node name="LevelCompletePanel" type="Control" parent="OverlayLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="OverlayLayer/LevelCompletePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.76)
+
+[node name="CenterContainer" type="CenterContainer" parent="OverlayLayer/LevelCompletePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="OverlayLayer/LevelCompletePanel/CenterContainer"]
+custom_minimum_size = Vector2(740, 420)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_complete_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.88, 0.46, 1)
+theme_override_font_sizes/font_size = 36
+text = "Level 2 Selesai!"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.95, 0.86, 1)
+theme_override_font_sizes/font_size = 18
+text = "Warga selamat, Jembatan Batu terbuka, serta Dora & Sembada telah berdamai!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StarsLabel" type="Label" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.3, 1)
+theme_override_font_sizes/font_size = 32
+text = "★ ★ ★  (3/3 Bintang)"
+horizontal_alignment = 1
+
+[node name="ScoreSummaryLabel" type="Label" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.88, 1)
+theme_override_font_sizes/font_size = 24
+text = "Skor Akhir: 0"
+horizontal_alignment = 1
+
+[node name="DetailLabel" type="Label" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.84, 0.78, 1)
+theme_override_font_sizes/font_size = 16
+text = "Sisa HP: 3/3  |  Mural Dibaca: 2/2  |  Kesalahan: 0  |  Lontar: 3/3"
+horizontal_alignment = 1
+
+[node name="Level3StatusLabel" type="Label" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.48, 1)
+theme_override_font_sizes/font_size = 15
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ButtonRow" type="HBoxContainer" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="NextLevel3Button" type="Button" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ButtonRow"]
+custom_minimum_size = Vector2(210, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.88, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_primary")
+text = "Lanjut ke Level 3"
+
+[node name="MainMenuButton" type="Button" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ButtonRow"]
+custom_minimum_size = Vector2(230, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.88, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_secondary")
+text = "Kembali ke Menu Utama"
+
+[node name="ReplayButton" type="Button" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ButtonRow"]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.88, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_secondary")
+text = "Ulangi Level"
+
+[node name="GameOverPanel" parent="." instance=ExtResource("9_game_over")]

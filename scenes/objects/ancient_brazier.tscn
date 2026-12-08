@@ -1,0 +1,82 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ancient_brazier.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/effects/torch_light.tscn" id="2_torch_light"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_trigger"]
+radius = 56.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pedestal"]
+radius = 22.0
+
+[node name="AncientBrazier" type="Area2D"]
+z_index = 1
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Shadow" type="Polygon2D" parent="Visual"]
+position = Vector2(0, 18)
+color = Color(0, 0, 0, 0.34)
+polygon = PackedVector2Array(-26, 0, -18, -8, 0, -12, 18, -8, 26, 0, 18, 8, 0, 12, -18, 8)
+
+[node name="PedestalBase" type="Polygon2D" parent="Visual"]
+color = Color(0.38, 0.36, 0.34, 1)
+polygon = PackedVector2Array(-22, 16, -18, -4, 18, -4, 22, 16)
+
+[node name="BowlRim" type="Polygon2D" parent="Visual"]
+color = Color(0.56, 0.52, 0.44, 1)
+polygon = PackedVector2Array(-26, -6, -20, -16, 20, -16, 26, -6, 18, 2, -18, 2)
+
+[node name="AshCenter" type="Polygon2D" parent="Visual"]
+color = Color(0.18, 0.16, 0.16, 1)
+polygon = PackedVector2Array(-16, -10, -10, -14, 10, -14, 16, -10, 10, -6, -10, -6)
+
+[node name="FlameGroup" type="Node2D" parent="Visual"]
+visible = false
+position = Vector2(0, -14)
+
+[node name="WarmAura" type="Polygon2D" parent="Visual/FlameGroup"]
+color = Color(1, 0.68, 0.22, 0.28)
+polygon = PackedVector2Array(-44, 0, -31, -31, 0, -44, 31, -31, 44, 0, 31, 31, 0, 44, -31, 31)
+
+[node name="FlameOuter" type="Polygon2D" parent="Visual/FlameGroup"]
+color = Color(1, 0.44, 0.1, 0.95)
+polygon = PackedVector2Array(-14, 4, -15, -8, -5, -24, 0, -30, 7, -21, 15, -8, 13, 4, 0, 9)
+
+[node name="FlameInner" type="Polygon2D" parent="Visual/FlameGroup"]
+color = Color(1, 0.94, 0.44, 0.98)
+polygon = PackedVector2Array(-7, 3, -7, -6, 0, -20, 7, -6, 6, 3)
+
+[node name="TorchLight" parent="Visual" instance=ExtResource("2_torch_light")]
+visible = false
+position = Vector2(0, -16)
+enabled = false
+texture_scale = 2.0
+start_lit = false
+
+[node name="StatusLabel" type="Label" parent="Visual"]
+offset_left = -74.0
+offset_top = -72.0
+offset_right = 74.0
+offset_bottom = -34.0
+theme_override_colors/font_color = Color(0.84, 0.82, 0.78, 0.94)
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.06, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Pedupaan Kuno
+[Padam]"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_trigger")
+
+[node name="PedestalBody" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PedestalBody"]
+position = Vector2(0, 4)
+shape = SubResource("CircleShape2D_pedestal")

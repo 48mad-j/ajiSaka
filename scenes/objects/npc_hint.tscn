@@ -1,0 +1,52 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/npc_hint.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/penduduk_wanita_spritesheet.png" id="2_sheet"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_npc"]
+radius = 74.0
+
+[node name="NpcHint" type="Area2D"]
+z_index = 1
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="Shadow" type="Polygon2D" parent="."]
+position = Vector2(0, 22)
+color = Color(0, 0, 0, 0.3)
+polygon = PackedVector2Array(-18, 0, -12, -5, 0, -7, 12, -5, 18, 0, 12, 5, 0, 7, -12, 5)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -4)
+scale = Vector2(0.28, 0.28)
+texture = ExtResource("2_sheet")
+hframes = 4
+vframes = 4
+
+[node name="BadgeLabel" type="Label" parent="."]
+offset_left = -20.0
+offset_top = -76.0
+offset_right = 20.0
+offset_bottom = -52.0
+theme_override_colors/font_color = Color(1, 0.9, 0.32, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "?"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -74.0
+offset_top = -54.0
+offset_right = 74.0
+offset_bottom = -34.0
+theme_override_colors/font_color = Color(0.88, 0.98, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.1, 0.06, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Warga Desa"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_npc")

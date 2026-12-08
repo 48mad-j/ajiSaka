@@ -1,0 +1,226 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/settings_panel.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_dialog_box.png" id="2_panel_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_button_normal.png" id="3_btn_norm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_button_pressed.png" id="4_btn_press"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_settings_panel"]
+content_margin_left = 34.0
+content_margin_top = 26.0
+content_margin_right = 34.0
+content_margin_bottom = 26.0
+texture = ExtResource("2_panel_tex")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+modulate_color = Color(1, 1, 1, 0.97)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+texture = ExtResource("3_btn_norm")
+texture_margin_left = 14.0
+texture_margin_top = 10.0
+texture_margin_right = 14.0
+texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_hover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+texture = ExtResource("4_btn_press")
+texture_margin_left = 14.0
+texture_margin_top = 10.0
+texture_margin_right = 14.0
+texture_margin_bottom = 10.0
+modulate_color = Color(1.12, 1.08, 0.95, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_bg"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.14, 0.1, 0.07, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.68, 0.54, 0.28, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_fill"]
+bg_color = Color(0.92, 0.72, 0.28, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
+bg_color = Color(0.76, 0.6, 0.3, 0.45)
+
+[node name="SettingsPanel" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.72)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SettingsBox" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(580, 440)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_settings_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/SettingsBox"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/SettingsBox/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.89, 0.5, 1)
+theme_override_font_sizes/font_size = 28
+text = "Pengaturan Audio"
+horizontal_alignment = 1
+
+[node name="Divider" type="Panel" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_divider")
+
+[node name="BgmSection" type="VBoxContainer" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BgmHeader" type="HBoxContainer" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/BgmSection"]
+layout_mode = 2
+
+[node name="BgmLabel" type="Label" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/BgmSection/BgmHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.94, 0.86, 1)
+theme_override_font_sizes/font_size = 18
+text = "Volume Musik (BGM)"
+
+[node name="BgmPercentLabel" type="Label" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/BgmSection/BgmHeader"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.48, 1)
+theme_override_font_sizes/font_size = 18
+text = "80%"
+horizontal_alignment = 2
+
+[node name="BgmSlider" type="HSlider" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/BgmSection"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_slider_bg")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_fill")
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="SfxSection" type="VBoxContainer" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SfxHeader" type="HBoxContainer" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/SfxSection"]
+layout_mode = 2
+
+[node name="SfxLabel" type="Label" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/SfxSection/SfxHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.94, 0.86, 1)
+theme_override_font_sizes/font_size = 18
+text = "Volume Efek & Pelafalan (SFX)"
+
+[node name="SfxPercentLabel" type="Label" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/SfxSection/SfxHeader"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.48, 1)
+theme_override_font_sizes/font_size = 18
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SfxSlider" type="HSlider" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/SfxSection"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_slider_bg")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_fill")
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MuteCheckButton" type="CheckButton" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.78, 1)
+theme_override_colors/font_hover_color = Color(1, 0.96, 0.84, 1)
+theme_override_font_sizes/font_size = 18
+text = "Bisukan Semua Suara (Mute)"
+
+[node name="MobileControlsCheckButton" type="CheckButton" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.78, 1)
+theme_override_colors/font_hover_color = Color(1, 0.96, 0.84, 1)
+theme_override_font_sizes/font_size = 18
+text = "Tampilkan Kontrol Sentuh (Mobile)"
+
+[node name="Spacer" type="Control" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="ButtonRow" type="HBoxContainer" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="TestSoundButton" type="Button" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/ButtonRow"]
+custom_minimum_size = Vector2(190, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
+text = "Tes Suara"
+
+[node name="CloseSaveButton" type="Button" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/ButtonRow"]
+custom_minimum_size = Vector2(210, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
+text = "Tutup & Simpan"
