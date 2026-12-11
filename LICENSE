@@ -1,0 +1,40 @@
+Copyright (c) 2026 Kelompok 2 — Aji Saka Dev Team
+All Rights Reserved.
+
+LISENSI KHUSUS EDUKASI & NON-KOMERSIAL
+(Educational & Non-Commercial Use Only — All Rights Reserved)
+
+Hak cipta atas seluruh kode sumber, skrip, scene, aset visual, desain level,
+narasi, dan konfigurasi proyek "Aji Saka: Misteri Aksara Medangkamulan"
+sepenuhnya dimiliki oleh Kelompok 2 — Aji Saka Dev Team.
+
+1. PENGGUNAAN YANG DIIZINKAN (PERMITTED USE)
+   - Mengunduh, memasang, dan memainkan aplikasi secara gratis untuk keperluan
+     pribadi maupun pembelajaran (sekolah, kampus, dan edukasi aksara Jawa).
+   - Melihat, membaca, dan mempelajari kode sumber di repositori ini semata-mata
+     untuk tujuan edukasi, riset akademis, atau referensi belajar pribadi.
+
+2. LARANGAN (RESTRICTIONS)
+   Tanpa izin tertulis terlebih dahulu dari pemegang hak cipta, Anda DILARANG:
+   - Menggunakan kode sumber, aset, atau hasil build (.apk/.aab) untuk tujuan
+     komersial, monetisasi, atau penjualan dalam bentuk apa pun.
+   - Mendistribusikan ulang, menerbitkan ulang (re-upload) ke toko aplikasi
+     atau situs lain, maupun mempublikasikan karya turunan/modifikasi dari
+     proyek ini sebagai karya sendiri.
+   - Menghapus atau mengubah pemberitahuan hak cipta dan atribusi asli
+     Kelompok 2 — Aji Saka Dev Team.
+
+3. KOMPONEN PIHAK KETIGA (THIRD-PARTY COMPONENTS)
+   - Proyek ini dibangun menggunakan Godot Engine (lisensi MIT).
+   - Plugin pihak ketiga di dalam folder `addons/` tetap tunduk pada ketentuan
+     lisensi masing-masing pemilik aslinya.
+
+4. PENAFIAN (DISCLAIMER)
+   Perangkat lunak ini disediakan "SEBAGAIMANA ADANYA" ("AS IS"), tanpa jaminan
+   dalam bentuk apa pun, baik tersurat maupun tersirat. Pemegang hak cipta tidak
+   bertanggung jawab atas segala klaim, kerugian, atau tanggung jawab lain yang
+   timbul dari penggunaan perangkat lunak ini.
+
+Untuk permohonan izin penggunaan khusus, kerja sama edukasi, atau pertanyaan
+terkait lisensi, silakan hubungi pengelola repositori melalui GitHub:
+https://github.com/48mad-j/ajiSaka

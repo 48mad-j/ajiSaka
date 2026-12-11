@@ -1,5 +1,9 @@
 # Aji Saka: Misteri Aksara Medangkamulan
 
+[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved%20(Edukasi%20%2F%20Non--Komersial)-d9952b.svg)](LICENSE)
+[![Godot](https://img.shields.io/badge/Godot-4.7.2-478cbf.svg)](https://godotengine.org/)
+[![Platform](https://img.shields.io/badge/Platform-Android%20APK%20%7C%20PC-3ddc84.svg)](https://48mad-j.github.io/ajiSaka/)
+
 **Game Edukasi 2D Action-Puzzle Adventure untuk Mengenal & Menguasai 20 Aksara Jawa Nglegena (Ha–Nga)** — dibuat dengan **Godot Engine 4.7.2** untuk Android & PC.
 
 🌐 **Halaman Resmi & Unduh APK:** [https://48mad-j.github.io/ajiSaka/](https://48mad-j.github.io/ajiSaka/)  
@@ -25,3 +29,16 @@
 2. Buka file `.apk` dari notifikasi unduhan atau *File Manager*.
 3. Izinkan *Install unknown apps / Sumber tidak dikenal*, lalu ketuk **Install**.
 4. Mainkan dalam orientasi **Landscape** (100% gratis & offline, minimum Android 8.0 ARM64).
+
+---
+
+## Lisensi
+
+**Copyright © 2026 Kelompok 2 — Aji Saka Dev Team. All Rights Reserved.**
+
+Proyek ini dirilis khusus untuk keperluan **edukasi dan non-komersial**:
+- ✅ **Diizinkan:** Mengunduh dan memainkan aplikasi secara gratis, serta membaca/mempelajari kode sumber untuk tujuan belajar dan penelitian non-komersial.
+- ❌ **Dilarang tanpa izin tertulis:** Penggunaan komersial, penjualan ulang, redistribusi/re-upload aplikasi atau karya modifikasi, serta penghapusan atribusi hak cipta.
+
+Lihat ketentuan lengkap pada berkas [LICENSE](LICENSE).
+
