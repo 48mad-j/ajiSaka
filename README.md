@@ -1,6 +1,5 @@
 # Aji Saka: Misteri Aksara Medangkamulan
 
-[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved%20(Edukasi%20%2F%20Non--Komersial)-d9952b.svg)](LICENSE)
 [![Godot](https://img.shields.io/badge/Godot-4.7.2-478cbf.svg)](https://godotengine.org/)
 [![Platform](https://img.shields.io/badge/Platform-Android%20APK%20%7C%20PC-3ddc84.svg)](https://48mad-j.github.io/ajiSaka/)
 
@@ -32,13 +31,5 @@
 
 ---
 
-## Lisensi
-
-**Copyright © 2026 Kelompok 2 — Aji Saka Dev Team. All Rights Reserved.**
-
-Proyek ini dirilis khusus untuk keperluan **edukasi dan non-komersial**:
-- ✅ **Diizinkan:** Mengunduh dan memainkan aplikasi secara gratis, serta membaca/mempelajari kode sumber untuk tujuan belajar dan penelitian non-komersial.
-- ❌ **Dilarang tanpa izin tertulis:** Penggunaan komersial, penjualan ulang, redistribusi/re-upload aplikasi atau karya modifikasi, serta penghapusan atribusi hak cipta.
-
-Lihat ketentuan lengkap pada berkas [LICENSE](LICENSE).
+© 2026 Kelompok 2 — All Rights Reserved.
 
