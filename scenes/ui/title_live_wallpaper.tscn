@@ -1,0 +1,301 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/title_live_wallpaper.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/shaders/title_sky_sunset.gdshader" id="2_sky_shader"]
+[ext_resource type="Shader" path="res://assets/shaders/title_cloud_scroll.gdshader" id="3_cloud_shader"]
+[ext_resource type="Shader" path="res://assets/shaders/title_sea_shimmer.gdshader" id="4_sea_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("2_sky_shader")
+shader_parameter/pixel_rows = 96.0
+shader_parameter/aspect_ratio = 2.75
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_clouds_far"]
+shader = ExtResource("3_cloud_shader")
+shader_parameter/scroll_speed = 0.0085
+shader_parameter/repeat_x = 1.4
+shader_parameter/cloud_tint = Color(0.94, 0.68, 0.72, 0.38)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_clouds_near"]
+shader = ExtResource("3_cloud_shader")
+shader_parameter/scroll_speed = 0.0165
+shader_parameter/repeat_x = 1.65
+shader_parameter/cloud_tint = Color(1, 0.84, 0.62, 0.52)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sea"]
+shader = ExtResource("4_sea_shader")
+shader_parameter/pixel_rows = 64.0
+shader_parameter/aspect_ratio = 4.9
+
+[node name="TitleLiveWallpaper" type="Control"]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="SkyRect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_sky")
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.648
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SunAnchor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.64
+anchor_right = 0.5
+anchor_bottom = 0.64
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SunHalo" type="TextureRect" parent="SunAnchor"]
+layout_mode = 0
+offset_left = -190.0
+offset_top = -232.0
+offset_right = 190.0
+offset_bottom = 148.0
+pivot_offset = Vector2(190, 190)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SunDisc" type="TextureRect" parent="SunAnchor"]
+texture_filter = 1
+layout_mode = 0
+offset_left = -114.0
+offset_top = -152.0
+offset_right = 114.0
+offset_bottom = 76.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CloudsFarRect" type="TextureRect" parent="."]
+texture_filter = 1
+texture_repeat = 2
+material = SubResource("ShaderMaterial_clouds_far")
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.07
+anchor_right = 1.0
+anchor_bottom = 0.37
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="CloudsNearRect" type="TextureRect" parent="."]
+texture_filter = 1
+texture_repeat = 2
+material = SubResource("ShaderMaterial_clouds_near")
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.21
+anchor_right = 1.0
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="MountainAnchor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.64
+anchor_right = 0.5
+anchor_bottom = 0.64
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FarMountains" type="TextureRect" parent="MountainAnchor"]
+texture_filter = 1
+layout_mode = 0
+offset_left = -1200.0
+offset_top = -190.0
+offset_right = 1200.0
+offset_bottom = 2.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="MainMountains" type="TextureRect" parent="MountainAnchor"]
+texture_filter = 1
+layout_mode = 0
+offset_left = -1200.0
+offset_top = -214.0
+offset_right = 1200.0
+offset_bottom = 2.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="SeaRect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_sea")
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.64
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftIslandAnchor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="PalmSmallPivot" type="Control" parent="LeftIslandAnchor"]
+layout_mode = 0
+offset_left = 54.0
+offset_top = -126.0
+offset_right = 54.0
+offset_bottom = -126.0
+mouse_filter = 2
+
+[node name="PalmSmallSprite" type="TextureRect" parent="LeftIslandAnchor/PalmSmallPivot"]
+texture_filter = 1
+layout_mode = 0
+offset_left = -96.0
+offset_top = -226.0
+offset_right = 128.0
+offset_bottom = 18.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="PalmMainPivot" type="Control" parent="LeftIslandAnchor"]
+layout_mode = 0
+offset_left = 158.0
+offset_top = -108.0
+offset_right = 158.0
+offset_bottom = -108.0
+mouse_filter = 2
+
+[node name="PalmMainSprite" type="TextureRect" parent="LeftIslandAnchor/PalmMainPivot"]
+texture_filter = 1
+layout_mode = 0
+offset_left = -126.0
+offset_top = -318.0
+offset_right = 162.0
+offset_bottom = 18.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="LeftShore" type="TextureRect" parent="LeftIslandAnchor"]
+texture_filter = 1
+layout_mode = 0
+offset_left = -8.0
+offset_top = -182.0
+offset_right = 456.0
+offset_bottom = 8.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="RightIslandAnchor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="CandiSilhouette" type="TextureRect" parent="RightIslandAnchor"]
+texture_filter = 1
+layout_mode = 0
+offset_left = -356.0
+offset_top = -396.0
+offset_right = -76.0
+offset_bottom = -96.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="CandiDoorAura" type="TextureRect" parent="RightIslandAnchor"]
+layout_mode = 0
+offset_left = -296.0
+offset_top = -256.0
+offset_right = -136.0
+offset_bottom = -96.0
+pivot_offset = Vector2(80, 80)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CandiDoorCore" type="TextureRect" parent="RightIslandAnchor"]
+texture_filter = 1
+layout_mode = 0
+offset_left = -236.0
+offset_top = -208.0
+offset_right = -196.0
+offset_bottom = -144.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="CandiSparks" type="GPUParticles2D" parent="RightIslandAnchor"]
+position = Vector2(-216, -184)
+amount = 10
+lifetime = 2.2
+preprocess = 1.0
+
+[node name="RightShore" type="TextureRect" parent="RightIslandAnchor"]
+texture_filter = 1
+layout_mode = 0
+offset_left = -472.0
+offset_top = -176.0
+offset_right = 8.0
+offset_bottom = 8.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="FireflyCenterAnchor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.55
+anchor_right = 0.5
+anchor_bottom = 0.55
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FireflyParticles" type="GPUParticles2D" parent="FireflyCenterAnchor"]
+amount = 36
+lifetime = 5.4
+preprocess = 2.6
+
+[node name="EdgeContrastTop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.22
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="EdgeContrastBottom" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.78
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1

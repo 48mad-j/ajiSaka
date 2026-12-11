@@ -2,7 +2,7 @@ extends Area2D
 
 var velocity: Vector2 = Vector2(-300.0, 0.0)
 var arena_bounds: Rect2 = Rect2(-120.0, -120.0, 2600.0, 1700.0)
-var hit_invincibility_duration: float = 1.2
+var hit_invincibility_duration: float = 1.5
 
 var _pulse_time: float = 0.0
 
@@ -44,10 +44,12 @@ func _on_body_entered(body: Node2D) -> void:
 	if (inv_timer_val is float or inv_timer_val is int) and float(inv_timer_val) > 0.0:
 		return
 
-	GameManager.take_damage(1)
-	GameManager.play_sfx("wrong")
-
-	if GameManager.hp > 0 and body.has_method("start_invincibility"):
-		body.call("start_invincibility", hit_invincibility_duration)
+	if body.has_method("apply_physical_damage"):
+		body.call("apply_physical_damage", global_position, 1)
+	else:
+		GameManager.take_damage(1, global_position)
+		AudioManager.play_sfx("wrong")
+		if GameManager.hp > 0 and body.has_method("start_invincibility"):
+			body.call("start_invincibility", hit_invincibility_duration)
 
 	queue_free()

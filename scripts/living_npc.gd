@@ -13,6 +13,7 @@ signal dialogue_requested(npc_node: Node)
 @export_multiline var ambient_text_after: String = ""
 @export_multiline var dialogue_before: String = ""
 @export_multiline var dialogue_after: String = ""
+@export var completion_flag: String = ""
 
 var mission_completed: bool = false
 
@@ -43,6 +44,13 @@ func _ready() -> void:
 
 	if not initial_emote.is_empty():
 		set_emote(initial_emote)
+
+	if DialogueManager != null:
+		if not DialogueManager.flag_changed.is_connected(_on_dialogue_flag_changed):
+			DialogueManager.flag_changed.connect(_on_dialogue_flag_changed)
+		if not completion_flag.strip_edges().is_empty() and bool(DialogueManager.get_flag(completion_flag, false)):
+			set_mission_completed(true)
+			clear_emote()
 
 	interact_zone.body_entered.connect(_on_interact_body_entered)
 	interact_zone.body_exited.connect(_on_interact_body_exited)
@@ -99,6 +107,16 @@ func set_mission_completed(done: bool) -> void:
 			_show_ambient_bubble()
 		else:
 			_hide_ambient_bubble()
+
+
+func _on_dialogue_flag_changed(flag_name: String, value: Variant) -> void:
+	if completion_flag.strip_edges().is_empty():
+		return
+	if flag_name == completion_flag.strip_edges():
+		var is_done: bool = bool(value)
+		set_mission_completed(is_done)
+		if is_done:
+			clear_emote()
 
 
 func get_active_dialogue() -> String:

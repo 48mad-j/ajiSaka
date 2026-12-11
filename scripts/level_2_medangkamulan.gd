@@ -29,8 +29,6 @@ const PUZZLE_B_ID: String = "bridge"
 @onready var villager_cage_visual: Node2D = $TrappedVillager/CageVisual
 @onready var villager_status_label: Label = $TrappedVillager/StatusLabel
 @onready var stone_bridge: StaticBody2D = $StoneBridge
-@onready var dora_sembada_zone: Area2D = $DoraSembadaZone
-@onready var dora_sembada_label: Label = $DoraSembadaZone/StatusLabel
 @onready var final_gate: Node2D = $FinalGate
 @onready var final_gate_closed: Node2D = $FinalGate/ClosedVisual
 @onready var final_gate_open: Node2D = $FinalGate/OpenVisual
@@ -51,13 +49,12 @@ const PUZZLE_B_ID: String = "bridge"
 
 var _villager_rescued: bool = false
 var _bridge_unlocked: bool = false
-var _dialogue_completed: bool = false
+var _gate_unlocked: bool = false
 var _level_finished: bool = false
-var _mbok_randa_rest_used: bool = false
+var _nyai_rest_used: bool = false
 var _brazier_quest_completed: bool = false
 var _died_in_level: bool = false
 var _player_near_villager: bool = false
-var _player_near_dora_sembada: bool = false
 var _active_puzzle_id: String = ""
 var _total_mistakes: int = 0
 var _active_prompts: Dictionary = {}
@@ -66,25 +63,56 @@ var _compass_refresh_timer: float = 0.0
 
 func _ready() -> void:
 	_build_desa_tilemap()
-	GameManager.start_level(2)
-	GameManager.configure_level_collection(2, 3, 2, 3, true)
-	GameManager.play_bgm("gamelan_bgm")
+	var loaded_from_save: bool = GameManager.consume_pending_load_from_save()
+	if loaded_from_save:
+		GameManager.current_level = 2
+		GameManager.is_tutorial_mode = false
+		GameManager.set_state(GameManager.GameState.PLAYING)
+		GameManager.configure_level_collection(2, 3, 2, 3, false)
+		if GameManager.checkpoint_pos != Vector2.ZERO:
+			aji_saka.global_position = GameManager.checkpoint_pos
+			if GameManager.checkpoint_id.contains("2b") or GameManager.checkpoint_id.contains("zona_2"):
+				checkpoint_zona_2.set("is_activated", true)
+				checkpoint_zona_2.call("_refresh_visual")
+			else:
+				start_checkpoint.set("is_activated", true)
+				start_checkpoint.call("_refresh_visual")
+		else:
+			start_checkpoint.call("activate", true)
+		if bool(DialogueManager.get_flag("warga_obor_lit", false)):
+			_brazier_quest_completed = true
+		if bool(DialogueManager.get_flag("level2_gate_opened", false)):
+			_gate_unlocked = true
+	else:
+		GameManager.start_level(2)
+		GameManager.configure_level_collection(2, 3, 2, 3, true)
+		start_checkpoint.call("activate", true)
+		SaveManager.save_game()
+
+	AudioManager.play_bgm("gamelan_bgm")
 	if aji_saka.has_method("set_camera_limits"):
 		aji_saka.call("set_camera_limits", 0, 0, 2800, 2000)
 
-	start_checkpoint.call("activate", true)
+	warga_petani_1.set("completion_flag", "warga_obor_lit")
+	warga_desa_2.set("completion_flag", "warga_obor_lit")
+	penjaga_gerbang_npc.set("completion_flag", "level2_gate_opened")
+	if _brazier_quest_completed:
+		warga_petani_1.call("set_mission_completed", true)
+		warga_petani_1.call("clear_emote")
+		warga_desa_2.call("set_mission_completed", true)
+
 	hud.refresh_all()
 
 	aksara_panel.visible = false
 	dialogue_panel.visible = false
 	level_complete_panel.visible = false
-	final_gate_closed.visible = true
-	final_gate_open.visible = false
+	final_gate_closed.visible = not _gate_unlocked
+	final_gate_open.visible = _gate_unlocked
 	level_3_status_label.text = ""
 
 	_connect_signals()
 	_update_mission_compass()
-	hud.show_notification("Desa Medangkamulan: Sapa Mbok Randa, bantu warga menyalakan Pedupaan dengan Obor Pusaka, & ikuti Kompas Misi!", 5.0)
+	hud.show_notification("Desa Medangkamulan (2A–2B): Sapa Nyai Sengkeran (Mbok Randa), bebaskan warga (Da–La), lalu buka Jembatan Batu (Pa–Nya)!", 5.0)
 
 
 func _build_desa_tilemap() -> void:
@@ -195,20 +223,17 @@ func _connect_signals() -> void:
 	stone_bridge.connect("player_nearby_changed", _on_interactable_nearby_changed.bind(stone_bridge.get_instance_id()))
 	stone_bridge.connect("bridge_puzzle_requested", _on_bridge_puzzle_requested)
 
-	dora_sembada_zone.body_entered.connect(_on_dora_sembada_body_entered)
-	dora_sembada_zone.body_exited.connect(_on_dora_sembada_body_exited)
-
 	final_gate_trigger.body_entered.connect(_on_final_gate_trigger_entered)
 
 	aksara_panel.connect("puzzle_solved", _on_aksara_puzzle_solved)
 	aksara_panel.connect("panel_closed", _on_modal_closed)
 
-	dialogue_panel.connect("dialogue_resolved", _on_dialogue_resolved)
 	dialogue_panel.connect("branch_choice_selected", _on_npc_branch_choice_selected)
 	dialogue_panel.connect("panel_closed", _on_modal_closed)
 
 	hud.connect("info_popup_opened", _on_info_popup_opened)
 	hud.connect("info_popup_closed", _on_info_popup_closed)
+	hud.connect("checkpoint_retry_requested", _on_retry_requested)
 
 	game_over_panel.connect("retry_requested", _on_retry_requested)
 
@@ -235,11 +260,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		if aji_saka.has_method("mark_interact_consumed"):
 			aji_saka.call("mark_interact_consumed")
 		_open_villager_puzzle()
-	elif _player_near_dora_sembada and not _dialogue_completed:
-		get_viewport().set_input_as_handled()
-		if aji_saka.has_method("mark_interact_consumed"):
-			aji_saka.call("mark_interact_consumed")
-		_open_dora_sembada_dialogue()
 
 
 func _is_gameplay_active() -> bool:
@@ -293,11 +313,11 @@ func _update_mission_compass() -> void:
 			hud.call("set_objective", "Buka Jembatan Batu (Sungai Timur)", stone_bridge)
 		return
 
-	if not _dialogue_completed:
-		hud.call("set_objective", "Tengahi Dora & Sembada (Halaman Timur)", dora_sembada_zone)
+	if not _gate_unlocked:
+		hud.call("set_objective", "Temui Penjaga Gerbang Keraton (Halaman Timur)", penjaga_gerbang_npc)
 		return
 
-	hud.call("set_objective", "Masuki Gerbang Medangkamulan!", final_gate)
+	hud.call("set_objective", "Masuki Gerbang Keraton Medangkamulan!", final_gate)
 
 
 func _on_interactable_nearby_changed(is_nearby: bool, prompt_text: String, source_id: int) -> void:
@@ -332,11 +352,13 @@ func _on_desa_brazier_lit(_brazier: Node) -> void:
 	if _brazier_quest_completed:
 		return
 	_brazier_quest_completed = true
+	DialogueManager.set_flag("warga_obor_lit", true)
 	GameManager.register_secret_found("l2_brazier_desa")
 	warga_petani_1.call("set_mission_completed", true)
 	warga_petani_1.call("clear_emote")
 	warga_desa_2.call("set_mission_completed", true)
 	GameManager.add_score(75)
+	SaveManager.save_game()
 	hud.show_notification("Pedupaan Penjaga Desa menyala! Warga merasa lega & memberi bonus +75 Skor!", 4.4)
 
 
@@ -351,25 +373,30 @@ func _on_living_npc_dialogue_requested(npc: Node) -> void:
 	hud.call("set_mobile_controls_visible", false)
 
 	var npc_id: String = str(npc.get("npc_id"))
+	if not npc_id.is_empty():
+		AksaraLearningManager.register_npc_interaction(npc_id)
 	var npc_title: String = str(npc.get("npc_name"))
 	var portrait: Texture2D = npc.get("portrait_texture") as Texture2D
 	var body_text: String = str(npc.call("get_active_dialogue"))
 	var choices: Array[Dictionary] = []
 
 	match npc_id:
-		"mbok_randa":
+		"nyai_sengkeran", "mbok_randa":
 			npc.call("clear_emote")
+			DialogueManager.set_flag("nyai_sengkeran_met", true)
+			DialogueManager.set_flag("mbok_randa_met", true)
+			SaveManager.save_game()
 			choices = [
 				{
 					"id": "mbok_lore",
 					"label": "1) Ceritakan tentang Prabu Dewata Cengkar",
-					"reply": "Mbok Randa: \"Dahulu Medangkamulan adalah negeri yang makmur, nak. Namun Prabu Dewata Cengkar menjadi raja yang tamak dan kejam—setiap bulan rakyat dipaksa menyerahkan manusia sebagai upeti. Hanya orang bijaksana sepertimu yang sanggup menghentikan tiraninya!\"",
+					"reply": "Nyai Sengkeran (Mbok Randa): \"Dahulu Medangkamulan adalah negeri yang makmur, Nak. Namun Prabu Dewata Cengkar menjadi raja yang tamak dan kejam—rakyat dipaksa hidup dalam ketakutan. Hanya orang bijaksana sepertimu yang sanggup menghentikan tiraninya!\"",
 					"feedback": "Narasi Legenda: Tirani Prabu Dewata Cengkar membuat rakyat Medangkamulan menderita.",
 					"sfx": "correct"
 				},
 				{
 					"id": "mbok_rest",
-					"label": "2) Bolehkah saya beristirahat sejenak?",
+					"label": "2) Bolehkah saya beristirahat sejenak di gubuk Nyai?",
 					"reply": "",
 					"feedback": "",
 					"sfx": ""
@@ -377,7 +404,7 @@ func _on_living_npc_dialogue_requested(npc: Node) -> void:
 				{
 					"id": "mbok_clue",
 					"label": "3) Di mana saya bisa menemukan petunjuk sandi?",
-					"reply": "Mbok Randa: \"Untuk membuka Jembatan Batu di sungai timur, carilah 2 Mural Kuno: satu di dekat Sumur Utara dan satu lagi di tepi hutan Selatan. Coba juga bakar Semak Berduri di selatan dengan Obor Pusaka dan pecahkan Guci di sudut desa!\"",
+					"reply": "Nyai Sengkeran (Mbok Randa): \"Untuk membuka Jembatan Batu di sungai timur (Pa–Nya), carilah 2 Mural Kuno: satu di dekat Sumur Utara dan satu lagi di tepi hutan Selatan. Coba juga bakar Semak Berduri di selatan dengan Obor Pusaka!\"",
 					"feedback": "Petunjuk: Cek Sumur Utara, Hutan Selatan, serta jalur rahasia di balik Semak Berduri!",
 					"sfx": "correct"
 				}
@@ -404,17 +431,24 @@ func _on_living_npc_dialogue_requested(npc: Node) -> void:
 			npc.call("clear_emote")
 			choices = [
 				{
-					"id": "gate_secret",
-					"label": "1) Rahasia apa yang ada di selatan desa?",
-					"reply": "Penjaga Gerbang: \"Ssst... di sisi selatan desa ada Semak Berduri yang hanya bisa dibakar dengan Obor Pusaka. Di baliknya ada jalan pintas menuju Ramuan Pemulih dan semak berisi koin!\"",
-					"feedback": "Petunjuk Rahasia: Bawa Obor Pusaka ke Semak Berduri Selatan!",
-					"sfx": "correct"
+					"id": "open_palace_gate",
+					"label": "1) Buka Gerbang Keraton — saya siap menghadapi Prabu Dewata Cengkar!",
+					"reply": "",
+					"feedback": "",
+					"sfx": ""
 				},
 				{
 					"id": "gate_boss_tip",
 					"label": "2) Seperti apa Prabu Dewata Cengkar di Istana?",
-					"reply": "Penjaga Gerbang: \"Raja sangat kuat! Serangannya menandai lantai dengan warna merah sebelum api menyambar (pola 1-2-3). Hindari dengan DASH, lalu susun aksara saat Raja kelelahan!\"",
-					"feedback": "Tips Bos Level 3: Perhatikan penanda merah 1-2-3 sebelum meluncurkan Counter!",
+					"reply": "Penjaga Gerbang: \"Raja sangat kuat! Hindari penanda merah di lantai dengan DASH (Shift/Spasi). Saat Segel Udheng menyala terang, dekati segel dan tekan [E / AKSI] untuk menyusun 5 aksara!\"",
+					"feedback": "Tips Bos Level 3: Hindari Telegraph Merah -> Dekati Segel Udheng Menyala -> Susun Aksara!",
+					"sfx": "correct"
+				},
+				{
+					"id": "gate_secret",
+					"label": "3) Adakah rahasia di desa yang perlu saya ketahui?",
+					"reply": "Penjaga Gerbang: \"Ssst... di sisi selatan desa ada Semak Berduri yang bisa dibakar dengan Obor Pusaka untuk mengambil Ramuan Pemulih sebelum memasuki istana!\"",
+					"feedback": "Petunjuk Rahasia: Bawa Obor Pusaka ke Semak Berduri Selatan!",
 					"sfx": "correct"
 				}
 			]
@@ -423,41 +457,75 @@ func _on_living_npc_dialogue_requested(npc: Node) -> void:
 
 
 func _on_npc_branch_choice_selected(choice_id: String, npc: Node) -> void:
+	if choice_id == "open_palace_gate":
+		_open_final_palace_gate(npc)
+		return
 	if choice_id != "mbok_rest":
 		return
-	if _mbok_randa_rest_used:
-		GameManager.play_sfx("correct")
+	if _nyai_rest_used:
+		AudioManager.play_sfx("correct")
 		dialogue_panel.call(
 			"show_branch_reply",
-			"Mbok Randa: \"Kamu tadi sudah beristirahat di sini, nak. Semangatlah menolong warga Medangkamulan!\"",
-			"Istirahat Mbok Randa hanya dapat digunakan satu kali.",
+			"Nyai Sengkeran (Mbok Randa): \"Kamu tadi sudah beristirahat di gubuk Nyai, Nak. Semangatlah menolong warga Medangkamulan!\"",
+			"Istirahat Nyai Sengkeran hanya dapat digunakan satu kali.",
 			Color(1.0, 0.88, 0.56, 1.0)
 		)
 		return
 
-	_mbok_randa_rest_used = true
+	_nyai_rest_used = true
 	if npc != null and npc.has_method("set_mission_completed"):
 		npc.call("set_mission_completed", true)
 	if GameManager.hp < GameManager.max_hp:
 		GameManager.heal_hp(1)
-		GameManager.play_sfx("pickup")
+		AudioManager.play_sfx("pickup")
 		hud.refresh_all()
 		dialogue_panel.call(
 			"show_branch_reply",
-			"Mbok Randa: \"Minumlah wedang jahe hangat ini, nak Aji Saka. Semoga tenagamu pulih kembali!\"",
-			"Beristirahat di rumah Mbok Randa: +1 HP pulih (%d/%d)!" % [GameManager.hp, GameManager.max_hp],
+			"Nyai Sengkeran (Mbok Randa): \"Minumlah wedang jahe hangat ini, Nak Aji Saka. Semoga tenagamu pulih kembali!\"",
+			"Beristirahat di gubuk Nyai Sengkeran: +1 HP pulih (%d/%d)!" % [GameManager.hp, GameManager.max_hp],
 			Color(0.48, 0.98, 0.58, 1.0)
 		)
 	else:
 		GameManager.add_score(30)
-		GameManager.play_sfx("pickup")
+		AudioManager.play_sfx("pickup")
 		hud.refresh_all()
 		dialogue_panel.call(
 			"show_branch_reply",
-			"Mbok Randa: \"Wah, tenagamu masih prima! Ambillah bekal semangat ini sebagai berkah perjalananmu, nak!\"",
-			"HP sudah penuh — Bonus Semangat dari Mbok Randa: +30 Skor!",
+			"Nyai Sengkeran (Mbok Randa): \"Wah, tenagamu masih prima! Ambillah bekal semangat ini sebagai berkah perjalananmu, Nak!\"",
+			"HP sudah penuh — Bonus Semangat dari Nyai Sengkeran: +30 Poin!",
 			Color(1.0, 0.92, 0.46, 1.0)
 		)
+
+
+func _open_final_palace_gate(npc: Node) -> void:
+	if _gate_unlocked:
+		AudioManager.play_sfx("correct")
+		dialogue_panel.call(
+			"show_branch_reply",
+			"Penjaga Gerbang: \"Gerbang Keraton sudah terbuka lebar! Silakan melangkah ke timur, Tuan Aji Saka!\"",
+			"Gerbang Keraton Medangkamulan sudah terbuka — lanjut ke Level 3!",
+			Color(0.54, 1.0, 0.68, 1.0)
+		)
+		return
+
+	_gate_unlocked = true
+	DialogueManager.set_flag("level2_gate_opened", true)
+	final_gate_closed.visible = false
+	final_gate_open.visible = true
+	if npc != null and npc.has_method("set_mission_completed"):
+		npc.call("set_mission_completed", true)
+	penjaga_gerbang_npc.call("set_mission_completed", true)
+	penjaga_gerbang_npc.call("clear_emote")
+	AudioManager.play_sfx("victory")
+	SaveManager.save_game()
+	_update_mission_compass()
+	dialogue_panel.call(
+		"show_branch_reply",
+		"Penjaga Gerbang: \"Baiklah, Tuan Aji Saka! Gerbang Keraton Medangkamulan telah kubuka. Semoga Tuan berhasil mengakhiri tirani Prabu Dewata Cengkar!\"",
+		"Gerbang Keraton Terbuka! Tutup dialog ini dan melangkahlah melewati gerbang timur menuju Level 3!",
+		Color(0.54, 1.0, 0.68, 1.0)
+	)
+	hud.show_notification("Gerbang Keraton Medangkamulan terbuka! Melangkahlah ke gerbang timur menuju Level 3!", 4.2)
 
 
 func _on_clue_sign_opened(title: String, clue_text: String, sign_node: Node) -> void:
@@ -493,7 +561,7 @@ func _on_checkpoint_activated(_pos: Vector2, message: String) -> void:
 
 func _on_guard_caught_player(remaining_hp: int) -> void:
 	if remaining_hp > 0:
-		hud.show_notification("Tertangkap prajurit! Kembali ke checkpoint (-1 HP, sisa %d/%d)" % [remaining_hp, GameManager.max_hp], 2.8)
+		hud.show_notification("Terkena serangan prajurit! (-1 HP, sisa %d/%d) — Kebal sesaat 1.5 detik!" % [remaining_hp, GameManager.max_hp], 2.6)
 
 
 func _on_villager_body_entered(body: Node2D) -> void:
@@ -551,14 +619,18 @@ func _on_aksara_puzzle_solved(_earned_score: int, mistakes: int) -> void:
 	_total_mistakes += mistakes
 	if _active_puzzle_id == PUZZLE_A_ID:
 		_villager_rescued = true
+		DialogueManager.set_flag("level2_villager_rescued", true)
 		villager_cage_visual.visible = false
 		villager_status_label.text = "Warga Selamat!\nTerima kasih!"
 		villager_status_label.add_theme_color_override("font_color", Color(0.56, 1.0, 0.68, 1.0))
 		_on_interactable_nearby_changed(false, "", trapped_villager.get_instance_id())
+		SaveManager.save_game()
 		hud.show_notification("Warga berhasil diselamatkan! Cari 2 Mural Kuno di Utara & Selatan untuk membuka Jembatan Batu!", 4.0)
 	elif _active_puzzle_id == PUZZLE_B_ID:
 		_bridge_unlocked = true
+		DialogueManager.set_flag("level2_bridge_unlocked", true)
 		stone_bridge.call("unlock_bridge")
+		SaveManager.save_game()
 		hud.show_notification("Jembatan Batu terbuka! Seberangi sungai menuju Halaman Timur Medangkamulan.", 3.5)
 
 	_active_puzzle_id = ""
@@ -569,52 +641,10 @@ func _on_aksara_puzzle_solved(_earned_score: int, mistakes: int) -> void:
 	_update_mission_compass()
 
 
-func _on_dora_sembada_body_entered(body: Node2D) -> void:
-	if not body.is_in_group("player"):
-		return
-	_player_near_dora_sembada = true
-	if not _dialogue_completed:
-		_on_interactable_nearby_changed(true, "[E] Tengahi Dora & Sembada", dora_sembada_zone.get_instance_id())
-
-
-func _on_dora_sembada_body_exited(body: Node2D) -> void:
-	if not body.is_in_group("player"):
-		return
-	_player_near_dora_sembada = false
-	_on_interactable_nearby_changed(false, "", dora_sembada_zone.get_instance_id())
-
-
-func _open_dora_sembada_dialogue() -> void:
-	aji_saka.set_movement_enabled(false)
-	_set_guards_enabled(false)
-	hud.hide_interaction_prompt()
-	hud.call("set_mobile_controls_visible", false)
-	dialogue_panel.call("open_dialogue")
-
-
-func _on_dialogue_resolved(_earned_score: int, mistakes: int) -> void:
-	_dialogue_completed = true
-	_total_mistakes += mistakes
-	dora_sembada_label.text = "Dora & Sembada\n[Berdamai]"
-	dora_sembada_label.add_theme_color_override("font_color", Color(0.56, 1.0, 0.68, 1.0))
-	_on_interactable_nearby_changed(false, "", dora_sembada_zone.get_instance_id())
-
-	final_gate_closed.visible = false
-	final_gate_open.visible = true
-	penjaga_gerbang_npc.call("set_mission_completed", true)
-	penjaga_gerbang_npc.call("clear_emote")
-
-	aji_saka.set_movement_enabled(true)
-	_set_guards_enabled(true)
-	hud.call("set_mobile_controls_visible", true)
-	_update_mission_compass()
-	hud.show_notification("Dora & Sembada berdamai! Gerbang Medangkamulan terbuka — melangkahlah ke gerbang timur!", 4.2)
-
-
 func _on_final_gate_trigger_entered(body: Node2D) -> void:
 	if not body.is_in_group("player"):
 		return
-	if not _dialogue_completed or _level_finished:
+	if not _gate_unlocked or _level_finished:
 		return
 	_level_finished = true
 	_show_level_complete()
@@ -637,9 +667,13 @@ func _show_level_complete() -> void:
 	star_icons = star_icons.strip_edges()
 
 	var summary: Dictionary = GameManager.get_level_collection_summary(2)
+	var bd: Dictionary = AksaraLearningManager.get_score_breakdown()
 	stars_label.text = "%s  (%d/3 Bintang)" % [star_icons, stars]
-	score_summary_label.text = "Skor Akhir: %d" % GameManager.score
-	detail_label.text = "Lontar: %d/%d  |  Mural: %d/%d  |  Rahasia/Pedupaan: %d/%d  |  Sisa HP: %d/%d" % [
+	score_summary_label.text = "Skor Total (S): %.1f / 100 — %s" % [float(bd["S"]), str(bd["title"])]
+	detail_label.text = "Akurasi (A 50%%): %.0f%%  |  Penguasaan (P 30%%): %.0f%%  |  Eksplorasi (E 20%%): %.0f%%\nLontar: %d/%d  |  Mural: %d/%d  |  Rahasia/Pedupaan: %d/%d  |  Sisa HP: %d/%d" % [
+		float(bd["A"]),
+		float(bd["P"]),
+		float(bd["E"]),
 		int(summary["lontar_found"]),
 		int(summary["lontar_total"]),
 		int(summary["clues_found"]),
@@ -656,7 +690,7 @@ func _show_level_complete() -> void:
 
 func _calculate_stars() -> int:
 	var exp_ratio: float = GameManager.get_level_exploration_ratio(2)
-	if not _died_in_level and _total_mistakes == 0 and GameManager.hp >= 2 and exp_ratio >= 0.6:
+	if not _died_in_level and _total_mistakes == 0 and GameManager.hp >= 3 and exp_ratio >= 0.6:
 		return 3
 	if (_total_mistakes <= 2 and GameManager.hp >= 2) or exp_ratio >= 0.5:
 		return 2

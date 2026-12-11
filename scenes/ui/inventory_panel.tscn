@@ -1,0 +1,267 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory_panel.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_dialog_box.png" id="2_panel_tex"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_main"]
+content_margin_left = 26.0
+content_margin_top = 20.0
+content_margin_right = 26.0
+content_margin_bottom = 20.0
+texture = ExtResource("2_panel_tex")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+modulate_color = Color(1, 1, 1, 0.97)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.13, 0.09, 0.06, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.7, 0.34, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_table"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.1, 0.07, 0.05, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.94, 0.78, 0.36, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.24, 0.16, 0.09, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.94, 0.78, 0.38, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.38, 0.27, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.92, 0.56, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="InventoryPanel" type="CanvasLayer"]
+process_mode = 3
+layer = 21
+script = ExtResource("1_script")
+
+[node name="RootControl" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.03, 0.02, 0.76)
+
+[node name="CenterContainer" type="CenterContainer" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="RootControl/CenterContainer"]
+custom_minimum_size = Vector2(950, 610)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_main")
+
+[node name="MarginContainer" type="MarginContainer" parent="RootControl/CenterContainer/PanelContainer"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleVBox" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TitleLabel" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.89, 0.5, 1)
+theme_override_font_sizes/font_size = 24
+text = "Inventaris Lontar & Legenda Hanacaraka"
+
+[node name="SummaryLabel" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.94, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+text = "Lontar Majethi: 0/3  |  Prasasti/Mural: 0  |  Skor Eksplorasi (E): 0%"
+
+[node name="CloseButton" type="Button" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HeaderRow"]
+custom_minimum_size = Vector2(126, 38)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+text = "Tutup [I]"
+
+[node name="LevelsRow" type="HBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Level1Card" type="PanelContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow/Level1Card"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow/Level1Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.54, 1)
+theme_override_font_sizes/font_size = 15
+text = "Level 1 — Pulau Majethi"
+
+[node name="ItemsRow" type="HBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow/Level1Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="StatusLabel" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow/Level1Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.93, 0.86, 1)
+theme_override_font_sizes/font_size = 13
+text = "Lontar: 0/3"
+autowrap_mode = 3
+
+[node name="Level2Card" type="PanelContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow/Level2Card"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow/Level2Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.54, 1)
+theme_override_font_sizes/font_size = 15
+text = "Level 2 — Medangkamulan"
+
+[node name="StatusLabel" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow/Level2Card/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.86, 0.93, 0.86, 1)
+theme_override_font_sizes/font_size = 13
+text = "Mural Kuno: 0/2"
+autowrap_mode = 3
+
+[node name="Level3Card" type="PanelContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow/Level3Card"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow/Level3Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.54, 1)
+theme_override_font_sizes/font_size = 15
+text = "Level 3 — Istana & Udheng"
+
+[node name="StatusLabel" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LevelsRow/Level3Card/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.86, 0.93, 0.86, 1)
+theme_override_font_sizes/font_size = 13
+text = "Prasasti Istana: 0/1"
+autowrap_mode = 3
+
+[node name="TablePanel" type="PanelContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_table")
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TablePanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TableHeaderRow" type="HBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TablePanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TableHeading" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TablePanel/VBox/TableHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.88, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "Tabel 4 Baris Hanacaraka & Makna Tradisinya dalam Legenda Aji Saka"
+vertical_alignment = 1
+
+[node name="HanacarakaSongButton" type="Button" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TablePanel/VBox/TableHeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 1, 0.82, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+text = "▶ Putar Hanacaraka"
+
+[node name="RowsVBox" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TablePanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 7

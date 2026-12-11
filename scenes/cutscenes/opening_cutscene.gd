@@ -14,63 +14,63 @@ const SAFE_MARGIN_X: float = 32.0
 const SAFE_MARGIN_Y: float = 28.0
 
 const CUTSCENE_BEATS: Array[Dictionary] = [
-	# Adegan 1 — Pulau Majethi (Senja Hangat)
+	# SC-01 — Pulau Majethi (Senja Hangat): Perkenalan Aji Saka, Dora, dan Sembada
 	{
 		"scene": 1,
 		"speaker": "Narator",
 		"portrait": "",
-		"text": "Di pesisir Pulau Majethi yang hangat bermandikan cahaya senja, pengembara muda nan bijaksana bernama Aji Saka bersiap menempuh perjalanan jauh bersama dua abdi setianya, Dora dan Sembada."
+		"text": "Di pesisir Pulau Majethi yang hangat bermandikan cahaya senja, pengembara muda nan bijaksana bernama Aji Saka tinggal bersama dua abdi setianya, Dora dan Sembada."
 	},
 	{
 		"scene": 1,
-		"action": "zoom_keris_amanah",
-		"speaker": "Aji Saka",
-		"portrait": "aji_saka",
-		"text": "Sembada, aku titipkan keris pusaka ini kepadamu di Pulau Majethi. Pegang teguh amanahku: jangan pernah serahkan pusaka ini kepada siapa pun selain diriku sendiri."
-	},
-	{
-		"scene": 1,
-		"action": "sembada_promise",
-		"speaker": "Sembada",
-		"portrait": "sembada",
-		"text": "Baik, Tuan Aji Saka! Dengan segenap kesetiaan, hamba berjanji menjaga keris pusaka ini sampai Tuan sendiri yang kembali mengambilnya."
-	},
-	# Adegan 2 — Perbatasan Medangkamulan (Muram)
-	{
-		"scene": 2,
-		"action": "refugee_run_in",
-		"speaker": "Pengungsi Desa",
-		"portrait": "refugee",
-		"text": "Tolong, Tuan! Kerajaan Medangkamulan sedang dirundung petaka! Prabu Dewata Cengkar bertindak kejam dan memaksa rakyat menyerahkan manusia sebagai upeti!"
-	},
-	{
-		"scene": 2,
-		"action": "dora_worried",
+		"action": "dora_report_java",
 		"speaker": "Dora",
 		"portrait": "dora",
-		"text": "Sungguh kejam tirani Prabu Dewata Cengkar! Rakyat desa hidup dalam ketakutan dan terpaksa mengungsi meninggalkan rumah mereka..."
+		"text": "Tuan Aji Saka, kabar dari para pelaut menyebutkan Kerajaan Medangkamulan di Tanah Jawa sedang menderita di bawah tirani Prabu Dewata Cengkar!"
 	},
 	{
-		"scene": 2,
+		"scene": 1,
 		"action": "aji_saka_resolve",
 		"speaker": "Aji Saka",
 		"portrait": "aji_saka",
-		"text": "Aku tidak bisa tinggal diam melihat rakyat menderita! Dora, mari kita berangkat menuju Medangkamulan untuk menolong mereka dan mengakhiri kekejaman sang raja!"
+		"text": "Aku tidak bisa tinggal diam mendengar penderitaan rakyat di sana. Dora, bersiaplah berlayar bersamaku menuju Tanah Jawa!"
 	},
-	# Adegan 3 — Transisi ke Level 1 (Pulau Majethi)
+	# SC-02 — Pulau Majethi: Penitipan Keris Pusaka kepada Sembada
+	{
+		"scene": 2,
+		"action": "zoom_keris_amanah",
+		"speaker": "Aji Saka",
+		"portrait": "aji_saka",
+		"text": "Sembada, tinggallah di Pulau Majethi dan jagalah keris pusaka ini. Pegang teguh amanahku: jangan pernah serahkan pusaka ini kepada siapa pun selain diriku sendiri."
+	},
+	{
+		"scene": 2,
+		"action": "sembada_promise",
+		"speaker": "Sembada",
+		"portrait": "sembada",
+		"text": "Baik, Tuan Aji Saka! Dengan segenap kesetiaan, hamba bersumpah menjaga keris pusaka ini di Pulau Majethi sampai Tuan sendiri yang kembali mengambilnya."
+	},
+	{
+		"scene": 2,
+		"action": "dora_witness",
+		"speaker": "Dora",
+		"portrait": "dora",
+		"text": "Hamba pun akan setia mendampingi Tuan Aji Saka dalam perjalanan menuju Medangkamulan."
+	},
+	# SC-03 — Pulau Majethi: Persiapan di Alun-Alun Prasasti sebelum Berlayar
 	{
 		"scene": 3,
 		"action": "prasasti_focus",
 		"speaker": "Sembada",
 		"portrait": "sembada",
-		"text": "Sebelum Tuan berangkat, bukalah dahulu Prasasti Penjagaan Pulau Majethi. Kumpulkan gulungan lontar dan susun 5 aksara pertama (Ha-Na-Ca-Ra-Ka) sebagai bekal perjalanan."
+		"text": "Sebelum Tuan dan Dora berlayar dari Dermaga Majethi, bukalah dahulu Prasasti Penjagaan Pulau Majethi. Kumpulkan gulungan lontar dan susun 5 aksara pertama (Ha-Na-Ca-Ra-Ka) sebagai bekal perjalanan."
 	},
 	{
 		"scene": 3,
 		"action": "aji_saka_ready",
 		"speaker": "Aji Saka",
 		"portrait": "aji_saka",
-		"text": "Terima kasih, Sembada. Jaga Pulau Majethi dengan baik. Saatnya memulai perjalanan dan mengungkap misteri Aksara Medangkamulan!"
+		"text": "Terima kasih, Sembada. Jaga Pulau Majethi dengan baik. Mari kita mulai perjalanan dan mengungkap misteri Aksara Medangkamulan!"
 	}
 ]
 
@@ -125,7 +125,8 @@ var _camera_tween: Tween = null
 
 
 func _ready() -> void:
-	GameManager.play_bgm("gamelan_bgm")
+	GameManager.set_state(GameManager.GameState.CUTSCENE)
+	AudioManager.play_bgm("gamelan_bgm")
 	skip_button.pressed.connect(_on_skip_pressed)
 
 	var vp: Viewport = get_viewport()
@@ -234,16 +235,37 @@ func _setup_scene_stage(scene_num: int) -> void:
 	if _camera_tween != null and _camera_tween.is_valid():
 		_camera_tween.kill()
 
-	props_majethi.visible = (scene_num == 1)
-	props_border.visible = (scene_num == 2)
+	props_majethi.visible = (scene_num == 1 or scene_num == 2)
+	props_border.visible = false
 	props_prasasti.visible = (scene_num == 3)
-	keris_prop.visible = (scene_num == 1)
+	keris_prop.visible = (scene_num == 2)
 
 	match scene_num:
 		1:
 			_build_stage_tilemap(TILESET_MAJETHI_TEX, 1)
-			stage_tint.color = Color(1.0, 0.85, 0.66, 1.0)
-			scene_badge_label.text = "Adegan 1/3 — Pulau Majethi (Senja)"
+			stage_tint.color = Color(1.0, 0.87, 0.68, 1.0)
+			scene_badge_label.text = "Prolog (SC-01) — Pesisir Pulau Majethi"
+
+			aji_saka_actor.visible = true
+			dora_actor.visible = true
+			sembada_actor.visible = true
+			refugee_actor.visible = false
+
+			aji_saka_actor.position = Vector2(960.0, 495.0)
+			aji_saka_sprite.frame_coords = Vector2i(0, 1)
+			dora_actor.position = Vector2(855.0, 515.0)
+			dora_sprite.frame_coords = Vector2i(0, 2)
+			sembada_actor.position = Vector2(1075.0, 505.0)
+			sembada_sprite.frame_coords = Vector2i(0, 1)
+
+			cutscene_camera.position = Vector2(965.0, 510.0)
+			cutscene_camera.zoom = Vector2(1.06, 1.06)
+			_tween_camera(Vector2(970.0, 505.0), Vector2(1.16, 1.16), 2.2)
+
+		2:
+			_build_stage_tilemap(TILESET_MAJETHI_TEX, 1)
+			stage_tint.color = Color(1.0, 0.82, 0.6, 1.0)
+			scene_badge_label.text = "Prolog (SC-02) — Amanah Keris Pusaka di Majethi"
 
 			aji_saka_actor.visible = true
 			dora_actor.visible = true
@@ -251,68 +273,59 @@ func _setup_scene_stage(scene_num: int) -> void:
 			refugee_actor.visible = false
 
 			aji_saka_actor.position = Vector2(960.0, 490.0)
-			aji_saka_sprite.frame_coords = Vector2i(0, 2) # facing right toward Sembada
-			dora_actor.position = Vector2(860.0, 520.0)
+			aji_saka_sprite.frame_coords = Vector2i(0, 2)
+			dora_actor.position = Vector2(855.0, 520.0)
 			dora_sprite.frame_coords = Vector2i(0, 2)
 			sembada_actor.position = Vector2(1070.0, 490.0)
-			sembada_sprite.frame_coords = Vector2i(0, 1) # facing left toward Aji Saka
+			sembada_sprite.frame_coords = Vector2i(0, 1)
 
 			keris_prop.position = Vector2(996.0, 488.0)
 			keris_prop.scale = Vector2(0.58, 0.58)
 			keris_prop.modulate = Color(1.0, 1.0, 1.0, 1.0)
 
-			cutscene_camera.position = Vector2(970.0, 510.0)
-			cutscene_camera.zoom = Vector2(1.05, 1.05)
-			_tween_camera(Vector2(985.0, 505.0), Vector2(1.16, 1.16), 2.2)
-
-		2:
-			_build_stage_tilemap(TILESET_DESA_TEX, 2)
-			stage_tint.color = Color(0.58, 0.62, 0.76, 1.0)
-			scene_badge_label.text = "Adegan 2/3 — Perbatasan Medangkamulan"
-
-			aji_saka_actor.visible = true
-			dora_actor.visible = true
-			sembada_actor.visible = false
-			refugee_actor.visible = true
-
-			aji_saka_actor.position = Vector2(890.0, 500.0)
-			aji_saka_sprite.frame_coords = Vector2i(0, 2)
-			dora_actor.position = Vector2(805.0, 535.0)
-			dora_sprite.frame_coords = Vector2i(0, 2)
-			refugee_actor.position = Vector2(1320.0, 505.0)
-			refugee_sprite.frame_coords = Vector2i(0, 1)
-
-			cutscene_camera.position = Vector2(960.0, 515.0)
-			cutscene_camera.zoom = Vector2(1.14, 1.14)
+			cutscene_camera.position = Vector2(985.0, 500.0)
+			cutscene_camera.zoom = Vector2(1.18, 1.18)
 
 		3:
 			_build_stage_tilemap(TILESET_MAJETHI_TEX, 3)
 			stage_tint.color = Color(0.98, 0.96, 0.88, 1.0)
-			scene_badge_label.text = "Adegan 3/3 — Prasasti Penjagaan Pulau Majethi"
+			scene_badge_label.text = "Prolog (SC-03) — Prasasti Penjagaan Pulau Majethi"
 
 			aji_saka_actor.visible = true
-			dora_actor.visible = false
+			dora_actor.visible = true
 			sembada_actor.visible = true
 			refugee_actor.visible = false
 
-			aji_saka_actor.position = Vector2(920.0, 515.0)
-			aji_saka_sprite.frame_coords = Vector2i(0, 3) # facing up toward Prasasti
+			aji_saka_actor.position = Vector2(930.0, 515.0)
+			aji_saka_sprite.frame_coords = Vector2i(0, 3)
+			dora_actor.position = Vector2(845.0, 535.0)
+			dora_sprite.frame_coords = Vector2i(0, 3)
 			sembada_actor.position = Vector2(1045.0, 515.0)
-			sembada_sprite.frame_coords = Vector2i(0, 1) # facing left toward Aji Saka
+			sembada_sprite.frame_coords = Vector2i(0, 1)
 
-			cutscene_camera.position = Vector2(980.0, 495.0)
+			cutscene_camera.position = Vector2(970.0, 495.0)
 			cutscene_camera.zoom = Vector2(1.16, 1.16)
-			_tween_camera(Vector2(980.0, 480.0), Vector2(1.30, 1.30), 2.4)
+			_tween_camera(Vector2(975.0, 480.0), Vector2(1.30, 1.30), 2.4)
 
 
 func _run_beat_action(action_name: String) -> void:
 	match action_name:
+		"dora_report_java":
+			dora_emote.call("show_emote", "!", 1.6)
+			aji_saka_sprite.frame_coords = Vector2i(0, 1)
+
+		"aji_saka_resolve":
+			aji_saka_emote.call("show_emote", "!", 1.8)
+			aji_saka_sprite.frame_coords = Vector2i(0, 2)
+			_tween_camera(Vector2(965.0, 500.0), Vector2(1.24, 1.24), 1.0)
+			AudioManager.play_sfx("correct")
+
 		"zoom_keris_amanah":
 			_tween_camera(Vector2(1015.0, 492.0), Vector2(1.38, 1.38), 1.4)
 			var keris_tween: Tween = create_tween()
 			keris_tween.tween_property(keris_prop, "position", Vector2(1036.0, 486.0), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			sembada_emote.call("show_emote", "!", 1.8)
-			GameManager.play_sfx("pickup")
+			AudioManager.play_sfx("pickup")
 
 		"sembada_promise":
 			sembada_emote.call("show_emote", "!", 1.2)
@@ -320,26 +333,8 @@ func _run_beat_action(action_name: String) -> void:
 			hold_tween.tween_property(keris_prop, "modulate", Color(1.25, 1.15, 0.8, 1.0), 0.25)
 			hold_tween.tween_property(keris_prop, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.25)
 
-		"refugee_run_in":
-			_refugee_running = true
-			_tween_camera(Vector2(985.0, 505.0), Vector2(1.22, 1.22), 1.1)
-			var run_tween: Tween = create_tween()
-			run_tween.tween_property(refugee_actor, "position", Vector2(1035.0, 502.0), 0.95).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			run_tween.tween_callback(func() -> void:
-				_refugee_running = false
-				refugee_sprite.frame_coords = Vector2i(0, 1)
-				refugee_emote.call("show_emote", "!", 1.8)
-			)
-
-		"dora_worried":
-			dora_emote.call("show_emote", "?", 1.6)
-
-		"aji_saka_resolve":
-			aji_saka_emote.call("show_emote", "!", 1.8)
-			var step_tween: Tween = create_tween()
-			step_tween.tween_property(aji_saka_actor, "position:x", 930.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			_tween_camera(Vector2(965.0, 500.0), Vector2(1.34, 1.34), 1.0)
-			GameManager.play_sfx("correct")
+		"dora_witness":
+			dora_emote.call("show_emote", "!", 1.4)
 
 		"prasasti_focus":
 			sembada_emote.call("show_emote", "!", 1.5)
@@ -348,7 +343,7 @@ func _run_beat_action(action_name: String) -> void:
 		"aji_saka_ready":
 			aji_saka_sprite.frame_coords = Vector2i(0, 2)
 			aji_saka_emote.call("show_emote", "!", 1.4)
-			GameManager.play_sfx("correct")
+			AudioManager.play_sfx("correct")
 
 
 func _apply_dialogue_box(beat: Dictionary) -> void:
@@ -426,6 +421,7 @@ func _finish_cutscene_to_level_1() -> void:
 	await _fade_screen(1.0, 0.35)
 	if not is_inside_tree():
 		return
+	GameManager.set_state(GameManager.GameState.PLAYING)
 	get_tree().change_scene_to_file(LEVEL_1_SCENE_PATH)
 
 

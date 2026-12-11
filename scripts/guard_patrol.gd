@@ -115,15 +115,19 @@ func _try_catch_player(body: Node2D) -> bool:
 	if (inv_timer_val is float or inv_timer_val is int) and float(inv_timer_val) > 0.0:
 		return false
 
-	GameManager.take_damage(1)
-	GameManager.play_sfx("wrong")
-	player_caught.emit(GameManager.hp)
-
-	if GameManager.hp > 0:
-		if body.has_method("start_invincibility"):
+	var damaged: bool = false
+	if body.has_method("apply_physical_damage"):
+		damaged = bool(body.call("apply_physical_damage", global_position, 1))
+	else:
+		GameManager.take_damage(1, global_position)
+		AudioManager.play_sfx("wrong")
+		if GameManager.hp > 0 and body.has_method("start_invincibility"):
 			body.call("start_invincibility", invincibility_duration)
-		if body.has_method("respawn_at_checkpoint"):
-			body.call_deferred("respawn_at_checkpoint", GameManager.checkpoint_pos)
-		else:
-			body.set_deferred("global_position", GameManager.checkpoint_pos)
+		damaged = true
+
+	if not damaged:
+		return false
+
+	# GDD Revisi 4 Bab 10: Selama HP > 0, JANGAN pindahkan AjiSaka kembali ke checkpoint.
+	player_caught.emit(GameManager.hp)
 	return true

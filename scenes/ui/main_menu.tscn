@@ -1,29 +1,101 @@
-[gd_scene format=3 uid="uid://bnxtdg110ibci"]
+[gd_scene load_steps=21 format=3 uid="uid://bnxtdg110ibci"]
 
 [ext_resource type="Script" uid="uid://b2vlm7568b8wc" path="res://scripts/main_menu.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://bxn4vb2o7lf4d" path="res://assets/backgrounds/bg_main_menu.png" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_live_wallpaper.tscn" id="2_wallpaper"]
 [ext_resource type="Texture2D" uid="uid://d4askj7hh4hut" path="res://assets/sprites/portraits/aji_saka_portrait.png" id="3_portrait"]
 [ext_resource type="Texture2D" uid="uid://c5arud66b4t3" path="res://assets/sprites/ui/ui_dialog_box.png" id="4_panel_tex"]
 [ext_resource type="Texture2D" uid="uid://b2vdi4s832j8f" path="res://assets/sprites/ui/ui_button_normal.png" id="5_btn_norm"]
 [ext_resource type="Texture2D" uid="uid://c78p8nyb8y4bb" path="res://assets/sprites/ui/ui_button_pressed.png" id="6_btn_press"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="7_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/encyclopedia_panel.tscn" id="8_encyclopedia"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tap"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_emblem"]
+content_margin_left = 7.0
+content_margin_top = 7.0
+content_margin_right = 7.0
+content_margin_bottom = 7.0
+bg_color = Color(0.16, 0.1, 0.22, 0.9)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.98, 0.8, 0.36, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.06, 0.03, 0.1, 0.72)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_load_bg"]
+bg_color = Color(0.11, 0.08, 0.18, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.74, 0.34, 0.92)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_load_fill"]
+bg_color = Color(0.98, 0.78, 0.3, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_action_bar"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+bg_color = Color(0.09, 0.07, 0.16, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.94, 0.76, 0.34, 0.86)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_menu_panel"]
-content_margin_left = 36.0
-content_margin_top = 28.0
-content_margin_right = 36.0
-content_margin_bottom = 28.0
+content_margin_left = 34.0
+content_margin_top = 26.0
+content_margin_right = 34.0
+content_margin_bottom = 26.0
 texture = ExtResource("4_panel_tex")
 texture_margin_left = 18.0
 texture_margin_top = 18.0
 texture_margin_right = 18.0
 texture_margin_bottom = 18.0
-modulate_color = Color(1, 1, 1, 0.94)
+modulate_color = Color(1, 1, 1, 0.96)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_primary"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+texture = ExtResource("5_btn_norm")
+texture_margin_left = 14.0
+texture_margin_top = 10.0
+texture_margin_right = 14.0
+texture_margin_bottom = 10.0
+modulate_color = Color(1.16, 1.06, 0.84, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_normal"]
-content_margin_left = 18.0
+content_margin_left = 14.0
 content_margin_top = 10.0
-content_margin_right = 18.0
+content_margin_right = 14.0
 content_margin_bottom = 10.0
 texture = ExtResource("5_btn_norm")
 texture_margin_left = 14.0
@@ -32,16 +104,58 @@ texture_margin_right = 14.0
 texture_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_hover"]
-content_margin_left = 18.0
+content_margin_left = 14.0
 content_margin_top = 10.0
-content_margin_right = 18.0
+content_margin_right = 14.0
 content_margin_bottom = 10.0
 texture = ExtResource("6_btn_press")
 texture_margin_left = 14.0
 texture_margin_top = 10.0
 texture_margin_right = 14.0
 texture_margin_bottom = 10.0
-modulate_color = Color(1.12, 1.08, 0.95, 1)
+modulate_color = Color(1.15, 1.1, 0.94, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_disabled"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+texture = ExtResource("5_btn_norm")
+texture_margin_left = 14.0
+texture_margin_top = 10.0
+texture_margin_right = 14.0
+texture_margin_bottom = 10.0
+modulate_color = Color(0.5, 0.46, 0.44, 0.58)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gear_normal"]
+bg_color = Color(0.14, 0.1, 0.22, 0.84)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.78, 0.36, 0.95)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gear_hover"]
+bg_color = Color(0.28, 0.19, 0.34, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.92, 0.56, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
 
 [node name="MainMenu" type="Control" unique_id=1352172086]
 layout_mode = 3
@@ -52,125 +166,288 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Background" type="TextureRect" parent="." unique_id=2128694874]
+[node name="TitleLiveWallpaper" parent="." instance=ExtResource("2_wallpaper")]
+layout_mode = 1
+
+[node name="TapCatcher" type="Button" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_bg")
-expand_mode = 1
-stretch_mode = 6
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_tap")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_tap")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_tap")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_tap")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_tap")
+action_mode = 0
+flat = true
 
-[node name="DarkTint" type="ColorRect" parent="." unique_id=831554818]
+[node name="TitleHeaderAnchor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -490.0
+offset_top = 38.0
+offset_right = 490.0
+offset_bottom = 262.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="TitleHeaderBox" type="VBoxContainer" parent="TitleHeaderAnchor"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.06, 0.04, 0.08, 0.34)
-
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1345870149]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="MenuPanel" type="PanelContainer" parent="CenterContainer" unique_id=1509342812]
-custom_minimum_size = Vector2(780, 550)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_menu_panel")
-
-[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MenuPanel" unique_id=780353310]
-layout_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MenuPanel/MarginContainer" unique_id=595271244]
-layout_mode = 2
-theme_override_constants/separation = 14
+mouse_filter = 2
+theme_override_constants/separation = 8
 alignment = 1
 
-[node name="Portrait" type="TextureRect" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer" unique_id=1335167100]
-custom_minimum_size = Vector2(96, 96)
+[node name="EmblemFrame" type="PanelContainer" parent="TitleHeaderAnchor/TitleHeaderBox"]
+custom_minimum_size = Vector2(88, 88)
 layout_mode = 2
 size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_emblem")
+
+[node name="EmblemPortrait" type="TextureRect" parent="TitleHeaderAnchor/TitleHeaderBox/EmblemFrame"]
+texture_filter = 1
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+mouse_filter = 2
 texture = ExtResource("3_portrait")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TaglineLabel" type="Label" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer" unique_id=45661667]
+[node name="TitleLabel" type="Label" parent="TitleHeaderAnchor/TitleHeaderBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.84, 0.58, 1)
-theme_override_font_sizes/font_size = 15
-text = "GAME EDUKASI AKSARA JAWA — 2D ACTION-PUZZLE ADVENTURE"
-horizontal_alignment = 1
-
-[node name="TitleLabel" type="Label" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer" unique_id=1803927902]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.89, 0.5, 1)
-theme_override_font_sizes/font_size = 34
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.91, 0.54, 1)
+theme_override_colors/font_shadow_color = Color(0.08, 0.04, 0.14, 0.85)
+theme_override_colors/font_outline_color = Color(0.11, 0.06, 0.18, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 40
 text = "Aji Saka: Misteri Aksara Medangkamulan"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="SubtitleLabel" type="Label" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer" unique_id=1430592771]
+[node name="SubtitleLabel" type="Label" parent="TitleHeaderAnchor/TitleHeaderBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.92, 0.84, 1)
-theme_override_font_sizes/font_size = 17
-text = "Jelajahi Pulau Majethi, Desa, hingga Istana Medangkamulan"
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.89, 0.7, 1)
+theme_override_colors/font_shadow_color = Color(0.06, 0.03, 0.12, 0.78)
+theme_override_colors/font_outline_color = Color(0.12, 0.07, 0.2, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "✦  GAME EDUKASI AKSARA JAWA  ✦"
 horizontal_alignment = 1
 
-[node name="ButtonContainer" type="VBoxContainer" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer" unique_id=993477842]
+[node name="BottomPhase2Dock" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -310.0
+offset_top = -120.0
+offset_right = 310.0
+offset_bottom = -42.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="LoadingBox" type="VBoxContainer" parent="BottomPhase2Dock"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="LoadingLabel" type="Label" parent="BottomPhase2Dock/LoadingBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.76, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.05, 0.15, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+text = "Memuat Aksara Medangkamulan..."
+horizontal_alignment = 1
+
+[node name="LoadingBar" type="ProgressBar" parent="BottomPhase2Dock/LoadingBox"]
+custom_minimum_size = Vector2(360, 14)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 10
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_load_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_load_fill")
+show_percentage = false
 
-[node name="StartButton" type="Button" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer/ButtonContainer" unique_id=677794182]
-custom_minimum_size = Vector2(320, 48)
+[node name="TapPromptLabel" type="Label" parent="BottomPhase2Dock"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.06, 0.03, 0.11, 0.85)
+theme_override_colors/font_outline_color = Color(0.09, 0.05, 0.16, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 24
+text = "Tap di mana saja untuk memulai"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ActionMenuDock" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -162.0
+offset_right = -28.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="ActionVBox" type="VBoxContainer" parent="ActionMenuDock"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="RecoveryNoticeLabel" type="Label" parent="ActionMenuDock/ActionVBox"]
+visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxTexture_btn_normal")
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.46, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.14, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ActionBarPanel" type="PanelContainer" parent="ActionMenuDock/ActionVBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_action_bar")
+
+[node name="ButtonRow" type="HBoxContainer" parent="ActionMenuDock/ActionVBox/ActionBarPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="StartButton" type="Button" parent="ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow" unique_id=677794182]
+custom_minimum_size = Vector2(226, 52)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_primary")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_hover")
 theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
 theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
 text = "Mulai Petualangan"
 
-[node name="InstructionsButton" type="Button" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer/ButtonContainer" unique_id=1477972046]
-custom_minimum_size = Vector2(320, 48)
+[node name="ContinueButton" type="Button" parent="ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow"]
+custom_minimum_size = Vector2(150, 52)
 layout_mode = 2
+disabled = true
+mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_disabled_color = Color(0.7, 0.66, 0.58, 0.62)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_btn_disabled")
+theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
+text = "Lanjutkan"
+
+[node name="EncyclopediaButton" type="Button" parent="ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow"]
+custom_minimum_size = Vector2(166, 52)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.88, 0.98, 0.88, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
+text = "Ensiklopedia"
+
+[node name="InstructionsButton" type="Button" parent="ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow" unique_id=1477972046]
+custom_minimum_size = Vector2(142, 52)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxTexture_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_hover")
 theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
 theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
 text = "Petunjuk"
 
-[node name="SettingsButton" type="Button" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer/ButtonContainer" unique_id=1116928979]
-custom_minimum_size = Vector2(320, 48)
+[node name="QuitButton" type="Button" parent="ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow" unique_id=162981412]
+custom_minimum_size = Vector2(124, 52)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxTexture_btn_normal")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_hover")
-theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
-theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
-text = "Pengaturan"
-
-[node name="QuitButton" type="Button" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer/ButtonContainer" unique_id=162981412]
-custom_minimum_size = Vector2(320, 48)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
-theme_override_font_sizes/font_size = 20
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.84, 1)
+theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxTexture_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_hover")
 theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
 theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
 text = "Keluar"
+
+[node name="SettingsCornerButton" type="Button" parent="." unique_id=1116928979]
+visible = false
+texture_filter = 1
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -86.0
+offset_top = 28.0
+offset_right = -28.0
+offset_bottom = 86.0
+grow_horizontal = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_gear_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_gear_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_gear_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_gear_hover")
+icon_alignment = 1
 
 [node name="InstructionsOverlay" type="ColorRect" parent="." unique_id=389829979]
 visible = false
@@ -214,13 +491,13 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.95, 0.95, 0.9, 1)
 theme_override_font_sizes/font_size = 18
-text = "• Pergerakan: Gunakan W, A, S, D atau Panah (8 arah), dan tekan Shift untuk Dash (menghindar cepat).
+text = "• Pergerakan: Gunakan W, A, S, D / Panah atau D-Pad layar sentuh (8 arah), dan tekan Shift / Spasi / DASH untuk melesat cepat.
 
-• Interaksi: Tekan E atau Spasi untuk mengambil lontar, memeriksa prasasti, jembatan batu, atau NPC. Dorong balok batu aksara dengan berjalan menabraknya.
+• Interaksi & Panel: Tekan E / AKSI untuk mengambil Lontar, Obor Pusaka, atau berbicara dengan NPC. Tekan Tab untuk Ensiklopedia 20 Aksara, I untuk Inventaris Lontar, dan Esc untuk Pause.
 
-• Stealth Semak (Level 2): Bersembunyi di semak hijau agar tidak terlihat prajurit patroli.
+• Sistem HP & Skor S: Aji Saka memiliki 5 HP global. Kesalahan puzzle edukasi tidak mengurangi HP dan menyediakan Petunjuk Bertahap 3 Tingkat.
 
-• Tujuan: Selesaikan Level 1 (Pulau Majethi), Level 2 (Medangkamulan), dan Level 3 (Boss 4 Ronde Dodge–Counter) untuk membuka 20 Aksara Jawa!"
+• Tujuan: Selesaikan Level 1 (Pulau Majethi), Level 2 (Medangkamulan), dan Level 3 (Boss 4 Fase Dodge–Counter) untuk menguasai 20 Aksara Jawa!"
 autowrap_mode = 3
 
 [node name="CloseInstructionsButton" type="Button" parent="InstructionsOverlay/CenterContainer/InstructionsPanel/MarginContainer/VBoxContainer" unique_id=513001938]
@@ -238,3 +515,16 @@ text = "Tutup"
 [node name="SettingsPanel" parent="." unique_id=88573670 instance=ExtResource("7_settings")]
 visible = false
 layout_mode = 1
+
+[node name="EncyclopediaPanel" parent="." instance=ExtResource("8_encyclopedia")]
+pause_tree_when_open = false
+
+[node name="IntroFadeOverlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.09411765, 0.07450981, 0.16862746, 1)

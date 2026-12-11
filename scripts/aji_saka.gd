@@ -1,13 +1,21 @@
 extends CharacterBody2D
 
-@export var move_speed: float = 250.0
+@export var move_speed: float = 160.0
 @export var acceleration: float = 1800.0
 @export var friction: float = 1600.0
 @export var walk_anim_fps: float = 8.0
 
-@export var dash_speed: float = 640.0
+@export var dash_speed: float = 420.0
 @export var dash_duration: float = 0.18
-@export var dash_cooldown: float = 1.2
+@export var dash_cooldown: float = 0.7
+@export var default_invincibility_duration: float = 1.5
+@export var knockback_speed: float = 250.0
+@export var knockback_decay: float = 1300.0
+
+const PUSH_DOT_THRESHOLD: float = 0.70
+const PUSH_NORMAL_DOT_THRESHOLD: float = 0.65
+const PUSH_HOLD_THRESHOLD: float = 0.08
+const BODY_COLLIDER_OFFSET: Vector2 = Vector2(0.0, 10.0)
 
 var can_move: bool = true
 var is_invincible: bool = false
@@ -20,6 +28,8 @@ var carried_torch: Node2D = null
 
 var _dash_timer: float = 0.0
 var _dash_direction: Vector2 = Vector2.DOWN
+var _move_velocity: Vector2 = Vector2.ZERO
+var _knockback_velocity: Vector2 = Vector2.ZERO
 var _ghost_spawn_timer: float = 0.0
 var _blink_timer: float = 0.0
 var _blink_dimmed: bool = false
@@ -29,6 +39,8 @@ var _walk_frame: int = 0
 var _facing_row: int = 0
 var _torch_pickup_frame: int = -1
 var _last_interact_consumed_frame: int = -1
+var _push_target_stone: Node2D = null
+var _push_hold_timer: float = 0.0
 
 @onready var visual_node: Node2D = $Visual
 @onready var sprite: Sprite2D = $Visual/Sprite2D
@@ -37,6 +49,7 @@ var _last_interact_consumed_frame: int = -1
 
 
 func _ready() -> void:
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	if not is_in_group("player"):
 		add_to_group("player")
 	_apply_sprite_frame()
@@ -47,7 +60,10 @@ func _physics_process(delta: float) -> void:
 	_sync_carried_torch_position()
 
 	if not can_move:
+		_reset_push_state()
 		velocity = Vector2.ZERO
+		_move_velocity = Vector2.ZERO
+		_knockback_velocity = Vector2.ZERO
 		is_dashing = false
 		_dash_timer = 0.0
 		visual_node.scale = Vector2.ONE
@@ -55,6 +71,11 @@ func _physics_process(delta: float) -> void:
 		_anim_timer = 0.0
 		_apply_sprite_frame()
 		return
+
+	if _knockback_velocity.length_squared() > 0.25:
+		_knockback_velocity = _knockback_velocity.move_toward(Vector2.ZERO, knockback_decay * delta)
+	else:
+		_knockback_velocity = Vector2.ZERO
 
 	var input_vector: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
@@ -68,9 +89,9 @@ func _physics_process(delta: float) -> void:
 			_ghost_spawn_timer = 0.045
 			_spawn_dash_ghost()
 
-		velocity = _dash_direction * dash_speed
+		velocity = _dash_direction * dash_speed + _knockback_velocity
 		move_and_slide()
-		_handle_push_block_collisions(delta)
+		_reset_push_state()
 
 		if _dash_timer <= 0.0:
 			_end_dash()
@@ -78,7 +99,7 @@ func _physics_process(delta: float) -> void:
 
 	if input_vector.length_squared() > 0.0:
 		var target_velocity: Vector2 = input_vector * move_speed
-		velocity = velocity.move_toward(target_velocity, acceleration * delta)
+		_move_velocity = _move_velocity.move_toward(target_velocity, acceleration * delta)
 		facing_direction = input_vector.normalized()
 		_update_facing_row(facing_direction)
 		_anim_timer += delta * walk_anim_fps
@@ -87,13 +108,14 @@ func _physics_process(delta: float) -> void:
 			_walk_frame = (_walk_frame + 1) % 4
 		_apply_sprite_frame()
 	else:
-		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+		_move_velocity = _move_velocity.move_toward(Vector2.ZERO, friction * delta)
 		_walk_frame = 0
 		_anim_timer = 0.0
 		_apply_sprite_frame()
 
+	velocity = _move_velocity + _knockback_velocity
 	move_and_slide()
-	_handle_push_block_collisions(delta)
+	_handle_push_block_collisions(delta, input_vector)
 	_sync_carried_torch_position()
 
 
@@ -142,7 +164,7 @@ func drop_carried_torch() -> bool:
 		torch_ref.call("on_dropped", drop_pos)
 	else:
 		torch_ref.global_position = drop_pos
-	GameManager.play_sfx("push_block")
+	AudioManager.play_sfx("push_block")
 	return true
 
 
@@ -196,7 +218,7 @@ func _start_dash(input_vector: Vector2) -> void:
 	if not is_invincible:
 		visual_node.modulate = Color(0.82, 0.96, 1.0, 0.78)
 
-	GameManager.play_sfx("dash")
+	AudioManager.play_sfx("dash")
 	_spawn_dash_ghost()
 
 
@@ -206,7 +228,8 @@ func _end_dash() -> void:
 	visual_node.scale = Vector2.ONE
 	if not is_invincible:
 		visual_node.modulate = Color(1.0, 1.0, 1.0, 1.0)
-	velocity = _dash_direction * (move_speed * 0.6)
+	_move_velocity = _dash_direction * (move_speed * 0.6)
+	velocity = _move_velocity + _knockback_velocity
 
 
 func _spawn_dash_ghost() -> void:
@@ -228,13 +251,65 @@ func _spawn_dash_ghost() -> void:
 	tween.tween_callback(ghost.queue_free)
 
 
-func _handle_push_block_collisions(delta: float) -> void:
+func _reset_push_state() -> void:
+	_push_target_stone = null
+	_push_hold_timer = 0.0
+
+
+func _handle_push_block_collisions(delta: float, input_vector: Vector2) -> void:
+	# Batu HANYA boleh didorong jika pemain aktif menekan arah input menuju batu
+	if input_vector.length_squared() < 0.04:
+		_reset_push_state()
+		return
+
+	var input_dir: Vector2 = input_vector.normalized()
+	var player_body_pos: Vector2 = global_position + BODY_COLLIDER_OFFSET
+	var pushed_stone: Node2D = null
+
 	for i: int in range(get_slide_collision_count()):
 		var collision: KinematicCollision2D = get_slide_collision(i)
 		var collider: Object = collision.get_collider()
-		if collider != null and collider.has_method("push"):
-			var push_dir: Vector2 = -collision.get_normal()
-			collider.call("push", push_dir, delta)
+		if collider == null or not (collider is Node2D):
+			continue
+		if not collider.has_method("try_push"):
+			continue
+		var stone: Node2D = collider as Node2D
+		if bool(stone.get("is_locked")):
+			continue
+
+		var to_stone_vec: Vector2 = stone.global_position - player_body_pos
+		if to_stone_vec.is_zero_approx():
+			continue
+		var to_stone: Vector2 = to_stone_vec.normalized()
+		# Cek arah dari pemain ke batu: wajib mendorong lurus ke depan (>= 0.70), tidak pernah menarik/menyamping
+		if to_stone.dot(input_dir) < PUSH_DOT_THRESHOLD:
+			continue
+
+		var normal_into_stone: Vector2 = -collision.get_normal()
+		if normal_into_stone.dot(input_dir) < PUSH_NORMAL_DOT_THRESHOLD:
+			continue
+
+		var cardinal_dir: Vector2 = Vector2.ZERO
+		if absf(to_stone.x) >= absf(to_stone.y):
+			cardinal_dir.x = signf(to_stone.x)
+		else:
+			cardinal_dir.y = signf(to_stone.y)
+		if cardinal_dir.dot(input_dir) < PUSH_DOT_THRESHOLD:
+			continue
+
+		pushed_stone = stone
+		if _push_target_stone == stone:
+			_push_hold_timer += delta
+		else:
+			_push_target_stone = stone
+			_push_hold_timer = delta
+
+		if _push_hold_timer >= PUSH_HOLD_THRESHOLD:
+			stone.call("try_push", cardinal_dir, delta)
+		break
+
+	if pushed_stone == null:
+		_reset_push_state()
 
 
 func enter_stealth_bush() -> void:
@@ -259,6 +334,7 @@ func reset_stealth() -> void:
 func set_movement_enabled(enabled: bool) -> void:
 	can_move = enabled
 	if not can_move:
+		_reset_push_state()
 		velocity = Vector2.ZERO
 		is_dashing = false
 		_dash_timer = 0.0
@@ -317,10 +393,34 @@ func shake_camera(intensity: float = 10.0, duration: float = 0.5) -> void:
 func respawn_at_checkpoint(target_pos: Vector2) -> void:
 	global_position = target_pos
 	velocity = Vector2.ZERO
+	_move_velocity = Vector2.ZERO
+	_knockback_velocity = Vector2.ZERO
 	is_dashing = false
 	_dash_timer = 0.0
 	visual_node.scale = Vector2.ONE
 	reset_stealth()
+
+
+func apply_physical_damage(source_pos: Vector2, amount: int = 1) -> bool:
+	if amount <= 0 or GameManager.hp <= 0:
+		return false
+	if is_invincible or invincibility_timer > 0.0:
+		return false
+
+	GameManager.take_damage(amount, source_pos)
+	AudioManager.play_sfx("wrong")
+
+	if GameManager.hp > 0:
+		start_invincibility(default_invincibility_duration)
+		var kb_dir: Vector2 = global_position - source_pos
+		if kb_dir.is_zero_approx():
+			kb_dir = -facing_direction if not facing_direction.is_zero_approx() else Vector2.LEFT
+		else:
+			kb_dir = kb_dir.normalized()
+		_knockback_velocity = kb_dir * knockback_speed
+		if is_dashing:
+			_end_dash()
+	return true
 
 
 func start_invincibility(duration: float = 1.5) -> void:

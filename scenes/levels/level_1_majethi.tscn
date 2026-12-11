@@ -79,6 +79,7 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [node name="Level1Majethi" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource("1_script")
 
 [node name="WorldModulate" type="CanvasModulate" parent="."]
@@ -461,6 +462,7 @@ position = Vector2(1220, 1030)
 required_aksara = "Ka"
 
 [node name="PushBlocks" type="Node2D" parent="."]
+y_sort_enabled = true
 
 [node name="PushBlockRa" parent="PushBlocks" instance=ExtResource("8_push_block")]
 position = Vector2(600, 1020)
@@ -556,6 +558,20 @@ total_lontar_required = 3
 
 [node name="OverlayLayer" type="CanvasLayer" parent="."]
 layer = 10
+
+[node name="ResetBlocksButton" type="Button" parent="OverlayLayer"]
+offset_left = 32.0
+offset_top = 180.0
+offset_right = 204.0
+offset_bottom = 216.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.84, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_complete")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_complete")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_complete")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_complete")
+text = "↺ Reset Balok [R]"
 
 [node name="AksaraPanel" parent="OverlayLayer" instance=ExtResource("6_aksara_panel")]
 visible = false

@@ -1,7 +1,7 @@
 extends Node2D
 
 const MAIN_MENU_SCENE_PATH: String = "res://scenes/ui/main_menu.tscn"
-const LEVEL_2_SCENE_PATH: String = "res://scenes/levels/level_2_medangkamulan.tscn"
+const DEPARTURE_CUTSCENE_PATH: String = "res://scenes/cutscenes/departure_cutscene.tscn"
 const TILESET_MAJETHI_TEX: Texture2D = preload("res://assets/tilesets/tileset_majethi.png")
 
 @onready var ground_tilemap: TileMapLayer = $GroundTileMapLayer
@@ -21,6 +21,7 @@ const TILESET_MAJETHI_TEX: Texture2D = preload("res://assets/tilesets/tileset_ma
 @onready var burnable_bush_north: StaticBody2D = $BurnableBushNorth
 @onready var destructible_props_root: Node2D = $DestructibleProps
 @onready var hud: CanvasLayer = $HUD
+@onready var reset_blocks_button: Button = $OverlayLayer/ResetBlocksButton
 @onready var aksara_panel: Control = $OverlayLayer/AksaraPanel
 @onready var dialogue_panel: Control = $OverlayLayer/DialoguePanel
 @onready var level_complete_panel: Control = $OverlayLayer/LevelCompletePanel
@@ -40,12 +41,32 @@ var _compass_refresh_timer: float = 0.0
 
 func _ready() -> void:
 	_build_majethi_tilemap()
-	GameManager.start_level(1)
-	GameManager.configure_level_collection(1, 3, 2, 3, true)
-	GameManager.play_bgm("gamelan_bgm")
+	var loaded_from_save: bool = GameManager.consume_pending_load_from_save()
+	if loaded_from_save:
+		GameManager.current_level = 1
+		GameManager.is_tutorial_mode = true
+		GameManager.set_state(GameManager.GameState.PLAYING)
+		GameManager.configure_level_collection(1, 3, 2, 3, false)
+		if GameManager.checkpoint_pos != Vector2.ZERO:
+			aji_saka.global_position = GameManager.checkpoint_pos
+		else:
+			GameManager.set_checkpoint(aji_saka.global_position, "level1_start", false)
+		_remove_already_collected_lontars()
+	else:
+		GameManager.start_level(1)
+		GameManager.configure_level_collection(1, 3, 2, 3, true)
+		GameManager.set_checkpoint(aji_saka.global_position, "level1_start", true)
+
+	AudioManager.play_bgm("gamelan_bgm")
 
 	if aji_saka.has_method("set_camera_limits"):
 		aji_saka.call("set_camera_limits", 0, 0, 2400, 1800)
+
+	if sembada_npc != null:
+		sembada_npc.set("completion_flag", "level1_prasasti_done")
+		if bool(DialogueManager.get_flag("level1_prasasti_done", false)):
+			sembada_npc.call("set_mission_completed", true)
+			sembada_npc.call("clear_emote")
 
 	hud.refresh_all()
 	aksara_panel.visible = false
@@ -54,7 +75,14 @@ func _ready() -> void:
 
 	_connect_signals()
 	_update_mission_compass()
-	hud.show_notification("Pulau Majethi (4 Penjuru): Jelajahi Utara, Barat, & Selatan! Ikuti Kompas Misi di kanan atas. (Shift: Dash, R: Reset Balok)", 5.0)
+	hud.show_notification("Pulau Majethi (4 Penjuru): Jelajahi Utara, Barat, & Selatan! Ikuti Kompas Misi di kanan atas. (Shift/Spasi: Dash, R: Reset Balok, Esc: Pause)", 5.0)
+
+
+func _remove_already_collected_lontars() -> void:
+	for lontar: Node in lontars_root.get_children():
+		var aksara_val: Variant = lontar.get("aksara_name")
+		if aksara_val is String and GameManager.collected_lontar.has(aksara_val):
+			lontar.queue_free()
 
 
 func _connect_signals() -> void:
@@ -112,10 +140,14 @@ func _connect_signals() -> void:
 
 	hud.connect("info_popup_opened", _on_info_popup_opened)
 	hud.connect("info_popup_closed", _on_info_popup_closed)
+	hud.connect("checkpoint_retry_requested", _on_checkpoint_retry_requested)
 
 	next_level_2_button.pressed.connect(_on_next_level_2_pressed)
 	main_menu_button.pressed.connect(_on_main_menu_pressed)
 	replay_button.pressed.connect(_on_replay_pressed)
+	if reset_blocks_button != null:
+		reset_blocks_button.pressed.connect(_reset_unlocked_push_blocks)
+	_refresh_reset_blocks_button()
 
 
 func _process(delta: float) -> void:
@@ -123,6 +155,7 @@ func _process(delta: float) -> void:
 	if _compass_refresh_timer >= 0.35:
 		_compass_refresh_timer = 0.0
 		_update_mission_compass()
+		_refresh_reset_blocks_button()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -141,6 +174,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if aji_saka.has_method("mark_interact_consumed"):
 			aji_saka.call("mark_interact_consumed")
 		_reset_unlocked_push_blocks()
+
+
+func _refresh_reset_blocks_button() -> void:
+	if reset_blocks_button == null:
+		return
+	var modal_open: bool = aksara_panel.visible or dialogue_panel.visible or level_complete_panel.visible or hud.call("is_info_popup_open")
+	reset_blocks_button.visible = (not modal_open) and (_activated_plates < _total_plates)
 
 
 func _reset_unlocked_push_blocks() -> void:
@@ -295,8 +335,13 @@ func _update_mission_compass() -> void:
 	hud.call("set_objective", best_label, best_node)
 
 
-func _on_lontar_picked_up(_aksara_name: String) -> void:
+func _on_lontar_picked_up(aksara_name: String) -> void:
 	call_deferred("_update_mission_compass")
+	if not aksara_panel.visible and not dialogue_panel.visible and not level_complete_panel.visible:
+		aji_saka.set_movement_enabled(false)
+		hud.hide_interaction_prompt()
+		hud.call("set_mobile_controls_visible", false)
+		aksara_panel.call("open_recognition", aksara_name, "Tahap 1 — Gulungan Lontar '%s' Ditemukan!" % aksara_name)
 
 
 func _on_candi_gate_opened() -> void:
@@ -328,6 +373,14 @@ func _on_reset_zone_body_exited(body: Node2D) -> void:
 	_on_interactable_nearby_changed(false, "", block_reset_zone.get_instance_id())
 
 
+func _on_checkpoint_retry_requested() -> void:
+	aji_saka.set_movement_enabled(true)
+	hud.call("set_mobile_controls_visible", true)
+	hud.refresh_all()
+	_update_mission_compass()
+	hud.show_notification("Kembali ke checkpoint Pulau Majethi! HP pulih (%d/%d)." % [GameManager.hp, GameManager.max_hp], 2.6)
+
+
 func _on_info_popup_opened() -> void:
 	aji_saka.set_movement_enabled(false)
 
@@ -353,6 +406,7 @@ func _on_destructible_prop_destroyed(prop_node: Node) -> void:
 
 
 func _on_sembada_dialogue_requested(npc: Node) -> void:
+	AksaraLearningManager.register_npc_interaction("sembada")
 	aji_saka.set_movement_enabled(false)
 	hud.hide_interaction_prompt()
 	hud.call("set_mobile_controls_visible", false)
@@ -442,7 +496,8 @@ func _on_aksara_panel_closed() -> void:
 
 
 func _on_aksara_puzzle_solved(_earned_score: int, mistakes: int) -> void:
-	GameManager.play_sfx("victory")
+	AudioManager.play_sfx("victory")
+	DialogueManager.set_flag("level1_prasasti_done", true)
 	GameManager.register_clue_read("l1_prasasti")
 	prasasti.mark_as_solved()
 	sembada_npc.call("set_mission_completed", true)
@@ -461,9 +516,13 @@ func _on_aksara_puzzle_solved(_earned_score: int, mistakes: int) -> void:
 	star_icons = star_icons.strip_edges()
 
 	var summary: Dictionary = GameManager.get_level_collection_summary(1)
+	var bd: Dictionary = AksaraLearningManager.get_score_breakdown()
 	stars_label.text = "%s  (%d/3 Bintang)" % [star_icons, stars]
-	score_summary_label.text = "Skor Akhir: %d" % GameManager.score
-	detail_label.text = "Lontar: %d/%d  |  Prasasti/Petunjuk: %d/%d  |  Rahasia: %d/%d  |  Sisa HP: %d/%d" % [
+	score_summary_label.text = "Skor Total (S): %.1f / 100 — %s" % [float(bd["S"]), str(bd["title"])]
+	detail_label.text = "Akurasi (A 50%%): %.0f%%  |  Penguasaan (P 30%%): %.0f%%  |  Eksplorasi (E 20%%): %.0f%%\nLontar: %d/%d  |  Prasasti/Petunjuk: %d/%d  |  Rahasia: %d/%d  |  Sisa HP: %d/%d" % [
+		float(bd["A"]),
+		float(bd["P"]),
+		float(bd["E"]),
 		int(summary["lontar_found"]),
 		int(summary["lontar_total"]),
 		int(summary["clues_found"]),
@@ -488,7 +547,7 @@ func _calculate_stars(mistakes: int) -> int:
 
 
 func _on_next_level_2_pressed() -> void:
-	get_tree().change_scene_to_file(LEVEL_2_SCENE_PATH)
+	get_tree().change_scene_to_file(DEPARTURE_CUTSCENE_PATH)
 
 
 func _on_main_menu_pressed() -> void:

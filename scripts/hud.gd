@@ -2,6 +2,7 @@ extends CanvasLayer
 
 signal info_popup_opened()
 signal info_popup_closed()
+signal checkpoint_retry_requested()
 
 const TEX_HEART_FULL: Texture2D = preload("res://assets/sprites/ui/heart_full.png")
 const TEX_HEART_EMPTY: Texture2D = preload("res://assets/sprites/ui/heart_empty.png")
@@ -11,15 +12,21 @@ const SAFE_MARGIN_Y: float = 28.0
 @export var total_lontar_required: int = 3
 
 @onready var root_control: Control = $RootControl
+@onready var damage_flash: ColorRect = $RootControl/DamageFlash
 @onready var stats_panel: PanelContainer = $RootControl/StatsPanel
 @onready var heart_icon_1: TextureRect = $RootControl/StatsPanel/VBoxContainer/HpRow/Heart1
 @onready var heart_icon_2: TextureRect = $RootControl/StatsPanel/VBoxContainer/HpRow/Heart2
 @onready var heart_icon_3: TextureRect = $RootControl/StatsPanel/VBoxContainer/HpRow/Heart3
+@onready var heart_icon_4: TextureRect = $RootControl/StatsPanel/VBoxContainer/HpRow/Heart4
+@onready var heart_icon_5: TextureRect = $RootControl/StatsPanel/VBoxContainer/HpRow/Heart5
 @onready var hp_label: Label = $RootControl/StatsPanel/VBoxContainer/HpRow/HpLabel
 @onready var score_label: Label = $RootControl/StatsPanel/VBoxContainer/ScoreRow/ScoreLabel
+@onready var lontar_row: HBoxContainer = $RootControl/StatsPanel/VBoxContainer/LontarRow
 @onready var lontar_label: Label = $RootControl/StatsPanel/VBoxContainer/LontarRow/LontarLabel
 @onready var exploration_label: Label = $RootControl/StatsPanel/VBoxContainer/ExplorationRow/ExplorationLabel
+@onready var encyclopedia_button: Button = $RootControl/EncyclopediaButton
 @onready var audio_button: Button = $RootControl/AudioButton
+@onready var pause_button: Button = $RootControl/PauseButton
 @onready var compass_panel: PanelContainer = $RootControl/CompassPanel
 @onready var arrow_pivot: Node2D = $RootControl/CompassPanel/HBoxContainer/ArrowHolder/ArrowPivot
 @onready var objective_label: Label = $RootControl/CompassPanel/HBoxContainer/TextVBox/ObjectiveLabel
@@ -35,6 +42,9 @@ const SAFE_MARGIN_Y: float = 28.0
 @onready var info_body_label: Label = $RootControl/InfoOverlay/CenterContainer/InfoPanel/VBoxContainer/InfoBodyLabel
 @onready var info_close_button: Button = $RootControl/InfoOverlay/CenterContainer/InfoPanel/VBoxContainer/InfoCloseButton
 @onready var mobile_controls: CanvasLayer = $MobileControls
+@onready var encyclopedia_panel: CanvasLayer = $EncyclopediaPanel
+@onready var inventory_panel: CanvasLayer = $InventoryPanel
+@onready var pause_menu: CanvasLayer = $PauseMenu
 @onready var settings_panel: Control = $SettingsLayer/SettingsPanel
 
 var _heart_icons: Array[TextureRect] = []
@@ -42,24 +52,40 @@ var _objective_target_node: Node2D = null
 var _objective_target_pos: Vector2 = Vector2.ZERO
 var _has_objective_target: bool = false
 var _info_opened_frame: int = -1
+var _damage_flash_tween: Tween = null
 
 
 func _ready() -> void:
-	_heart_icons = [heart_icon_1, heart_icon_2, heart_icon_3]
+	_heart_icons = [heart_icon_1, heart_icon_2, heart_icon_3, heart_icon_4, heart_icon_5]
+	if damage_flash != null:
+		damage_flash.visible = false
+		damage_flash.color = Color(0.95, 0.14, 0.12, 0.0)
 	compass_panel.visible = false
 	interact_panel.visible = false
 	notification_panel.visible = false
 	info_overlay.visible = false
 	notification_timer.timeout.connect(_on_notification_timer_timeout)
 	info_close_button.pressed.connect(close_info_popup)
+	encyclopedia_button.pressed.connect(_on_encyclopedia_button_pressed)
 	audio_button.pressed.connect(_on_audio_button_pressed)
+	pause_button.pressed.connect(_on_pause_button_pressed)
+	lontar_row.gui_input.connect(_on_lontar_row_gui_input)
 	settings_panel.visible = false
+	settings_panel.connect("closed", _on_settings_panel_closed)
+	if pause_menu != null:
+		pause_menu.connect("settings_requested", _on_pause_settings_requested)
+		pause_menu.connect("checkpoint_retry_requested", _on_pause_checkpoint_retry_requested)
 
 	GameManager.hp_changed.connect(_on_hp_changed)
+	GameManager.damage_taken.connect(_on_damage_taken)
 	GameManager.score_changed.connect(_on_score_changed)
 	GameManager.lontar_collected.connect(_on_lontar_collected)
 	GameManager.collection_updated.connect(_update_exploration_display)
-	GameManager.audio_settings_changed.connect(_update_audio_button_display)
+	if AksaraLearningManager != null:
+		AksaraLearningManager.score_updated.connect(_on_learning_score_updated)
+	AudioManager.audio_settings_changed.connect(_update_audio_button_display)
+	if SaveManager != null:
+		SaveManager.save_recovery_notice.connect(_on_save_recovery_notice)
 
 	var vp: Viewport = get_viewport()
 	if vp != null and not vp.size_changed.is_connected(_apply_safe_area_margins):
@@ -68,6 +94,11 @@ func _ready() -> void:
 	_apply_safe_area_margins()
 	_update_audio_button_display()
 	refresh_all()
+
+	if SaveManager != null:
+		var pending_recovery: String = SaveManager.consume_recovery_message()
+		if not pending_recovery.is_empty():
+			show_notification(pending_recovery, 4.5)
 
 
 func _process(delta: float) -> void:
@@ -111,7 +142,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func refresh_all() -> void:
 	_update_hp_display(GameManager.hp)
-	_update_score_display(GameManager.score)
+	_update_score_display()
 	_update_lontar_display()
 	_update_exploration_display()
 
@@ -215,12 +246,40 @@ func _angle_to_compass_name(angle_rad: float) -> String:
 	return "Timur Laut"
 
 
+func flash_damage() -> void:
+	if damage_flash == null:
+		return
+	if _damage_flash_tween != null and _damage_flash_tween.is_valid():
+		_damage_flash_tween.kill()
+	damage_flash.visible = true
+	damage_flash.color = Color(0.95, 0.14, 0.12, 0.42)
+	_damage_flash_tween = create_tween()
+	_damage_flash_tween.tween_property(damage_flash, "color:a", 0.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_damage_flash_tween.tween_callback(func() -> void:
+		if damage_flash != null:
+			damage_flash.visible = false
+	)
+
+
+func _on_damage_taken(_amount: int, _remaining_hp: int, _source_pos: Vector2) -> void:
+	flash_damage()
+
+
+func _on_save_recovery_notice(message: String) -> void:
+	if not message.is_empty():
+		show_notification(message, 4.5)
+
+
 func _on_hp_changed(new_hp: int) -> void:
 	_update_hp_display(new_hp)
 
 
-func _on_score_changed(new_score: int) -> void:
-	_update_score_display(new_score)
+func _on_score_changed(_new_score: int) -> void:
+	_update_score_display()
+
+
+func _on_learning_score_updated(_final_score: float, _breakdown: Dictionary) -> void:
+	_update_score_display()
 
 
 func _on_lontar_collected(aksara_name: String) -> void:
@@ -235,21 +294,21 @@ func _on_lontar_collected(aksara_name: String) -> void:
 func _update_hp_display(current_hp: int) -> void:
 	for i: int in range(_heart_icons.size()):
 		_heart_icons[i].texture = TEX_HEART_FULL if i < current_hp else TEX_HEART_EMPTY
-	var tutorial_suffix: String = " [Tutorial]" if GameManager.is_tutorial_mode else ""
-	hp_label.text = "(%d/%d)%s" % [current_hp, GameManager.max_hp, tutorial_suffix]
+	hp_label.text = "(%d/%d)" % [current_hp, GameManager.max_hp]
 
 
-func _update_score_display(current_score: int) -> void:
-	score_label.text = "Skor: %d" % current_score
+func _update_score_display(_ignored: int = 0) -> void:
+	var final_s: float = AksaraLearningManager.get_final_score() if AksaraLearningManager != null else 0.0
+	score_label.text = "Skor: %d / 100" % int(round(final_s))
 
 
 func _update_lontar_display() -> void:
 	var count: int = GameManager.collected_lontar.size()
 	if count == 0:
-		lontar_label.text = "Lontar: 0/%d" % total_lontar_required
+		lontar_label.text = "Lontar: 0/%d [I]" % total_lontar_required
 	else:
 		var collected_text: String = ", ".join(GameManager.collected_lontar)
-		lontar_label.text = "Lontar: %d/%d (%s)" % [count, total_lontar_required, collected_text]
+		lontar_label.text = "Lontar: %d/%d (%s) [I]" % [count, total_lontar_required, collected_text]
 
 
 func _update_exploration_display() -> void:
@@ -274,6 +333,19 @@ func _on_notification_timer_timeout() -> void:
 	notification_panel.visible = false
 
 
+func _on_encyclopedia_button_pressed() -> void:
+	if encyclopedia_panel != null and encyclopedia_panel.has_method("toggle_panel"):
+		encyclopedia_panel.call("toggle_panel")
+
+
+func _on_lontar_row_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			if inventory_panel != null and inventory_panel.has_method("toggle_panel"):
+				inventory_panel.call("toggle_panel")
+
+
 func _on_audio_button_pressed() -> void:
 	if settings_panel.visible:
 		settings_panel.call("close_panel", true)
@@ -281,14 +353,34 @@ func _on_audio_button_pressed() -> void:
 		settings_panel.call("open_panel")
 
 
+func _on_pause_button_pressed() -> void:
+	if pause_menu != null and pause_menu.has_method("toggle_pause"):
+		pause_menu.call("toggle_pause")
+
+
+func _on_pause_settings_requested() -> void:
+	if settings_panel != null and settings_panel.has_method("open_panel"):
+		settings_panel.call("open_panel")
+
+
+func _on_settings_panel_closed() -> void:
+	if pause_menu != null and pause_menu.has_method("is_pause_open") and bool(pause_menu.call("is_pause_open")):
+		pause_menu.call("focus_primary_button")
+
+
+func _on_pause_checkpoint_retry_requested() -> void:
+	refresh_all()
+	checkpoint_retry_requested.emit()
+
+
 func _update_audio_button_display() -> void:
 	if audio_button == null:
 		return
-	if GameManager.is_muted:
+	if AudioManager.is_muted:
 		audio_button.text = "Suara: Bisu"
 		audio_button.add_theme_color_override("font_color", Color(1.0, 0.58, 0.5, 1.0))
 	else:
-		audio_button.text = "Suara: Aktif"
+		audio_button.text = "Suara: On"
 		audio_button.add_theme_color_override("font_color", Color(1.0, 0.92, 0.64, 1.0))
 
 
@@ -318,14 +410,26 @@ func _apply_safe_area_margins() -> void:
 	if stats_panel != null:
 		stats_panel.offset_left = left_m
 		stats_panel.offset_top = top_m
-		stats_panel.offset_right = left_m + 376.0
+		stats_panel.offset_right = left_m + 388.0
 		stats_panel.offset_bottom = top_m + 136.0
 
+	if pause_button != null:
+		pause_button.offset_left = -(right_m + 88.0)
+		pause_button.offset_top = top_m
+		pause_button.offset_right = -right_m
+		pause_button.offset_bottom = top_m + 38.0
+
 	if audio_button != null:
-		audio_button.offset_left = -(right_m + 124.0)
+		audio_button.offset_left = -(right_m + 192.0)
 		audio_button.offset_top = top_m
-		audio_button.offset_right = -right_m
+		audio_button.offset_right = -(right_m + 94.0)
 		audio_button.offset_bottom = top_m + 38.0
+
+	if encyclopedia_button != null:
+		encyclopedia_button.offset_left = -(right_m + 322.0)
+		encyclopedia_button.offset_top = top_m
+		encyclopedia_button.offset_right = -(right_m + 198.0)
+		encyclopedia_button.offset_bottom = top_m + 38.0
 
 	if compass_panel != null:
 		compass_panel.offset_left = -(right_m + 370.0)

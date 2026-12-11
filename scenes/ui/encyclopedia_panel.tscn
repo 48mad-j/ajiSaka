@@ -1,0 +1,358 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/encyclopedia_panel.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_dialog_box.png" id="2_panel_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/aksara/tile_stone_blank.png" id="3_blank"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_main"]
+content_margin_left = 26.0
+content_margin_top = 20.0
+content_margin_right = 26.0
+content_margin_bottom = 20.0
+texture = ExtResource("2_panel_tex")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+modulate_color = Color(1, 1, 1, 0.97)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_detail"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.12, 0.09, 0.06, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.76, 0.36, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_glyph_box"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.08, 0.06, 0.05, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.84, 0.68, 0.34, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_btn"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.24, 0.16, 0.09, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.94, 0.78, 0.38, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_hover"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.38, 0.27, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.92, 0.56, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_note_card"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.15, 0.11, 0.07, 0.94)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.8, 0.38, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="EncyclopediaPanel" type="CanvasLayer"]
+process_mode = 3
+layer = 21
+script = ExtResource("1_script")
+
+[node name="RootControl" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.03, 0.02, 0.76)
+
+[node name="CenterContainer" type="CenterContainer" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="RootControl/CenterContainer"]
+custom_minimum_size = Vector2(980, 626)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_main")
+
+[node name="MarginContainer" type="MarginContainer" parent="RootControl/CenterContainer/PanelContainer"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleVBox" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TitleLabel" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.89, 0.5, 1)
+theme_override_font_sizes/font_size = 24
+text = "Ensiklopedia 20 Aksara Jawa"
+
+[node name="SummaryLabel" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.93, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+text = "Dikuasai: 0/20  |  Dilatih: 0  |  Dikenal: 0  |  Terkunci: 20"
+
+[node name="TabButtons" type="HBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="TabAksaraButton" type="Button" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HeaderRow/TabButtons"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+text = "20 Aksara Nglegena"
+
+[node name="TabNotesButton" type="Button" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HeaderRow/TabButtons"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+text = "Catatan Penulisan Jawa"
+
+[node name="HanacarakaSongButton" type="Button" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HeaderRow/TabButtons"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 1, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+text = "▶ Lagu Hanacaraka"
+
+[node name="CloseButton" type="Button" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HeaderRow"]
+custom_minimum_size = Vector2(126, 38)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+text = "Tutup [Tab]"
+
+[node name="AksaraView" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="LegendLabel" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/AksaraView"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.88, 0.74, 1)
+theme_override_font_sizes/font_size = 13
+text = "Klik kartu aksara terbuka untuk memutar pelafalan & melihat catatan. Status: [Abu = Terkunci] • [Biru = Dikenal] • [Kuning = Dilatih] • [Hijau = Dikuasai]"
+horizontal_alignment = 1
+
+[node name="AksaraGrid" type="GridContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/AksaraView"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 5
+
+[node name="DetailPanel" type="PanelContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/AksaraView"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_detail")
+
+[node name="HBox" type="HBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/AksaraView/DetailPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="DetailGlyphFrame" type="PanelContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/AksaraView/DetailPanel/HBox"]
+custom_minimum_size = Vector2(78, 78)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_glyph_box")
+
+[node name="DetailGlyph" type="TextureRect" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/AksaraView/DetailPanel/HBox/DetailGlyphFrame"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("3_blank")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DetailVBox" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/AksaraView/DetailPanel/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="DetailTitleLabel" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/AksaraView/DetailPanel/HBox/DetailVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.54, 1)
+theme_override_font_sizes/font_size = 18
+text = "Pilih kartu Aksara Jawa"
+
+[node name="DetailPronunciationLabel" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/AksaraView/DetailPanel/HBox/DetailVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.96, 0.9, 1)
+theme_override_font_sizes/font_size = 14
+text = "Pelafalan & deskripsi akan muncul di sini."
+autowrap_mode = 3
+
+[node name="DetailStatsLabel" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/AksaraView/DetailPanel/HBox/DetailVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.92, 0.82, 1)
+theme_override_font_sizes/font_size = 13
+text = "Statistik penguasaan..."
+autowrap_mode = 3
+
+[node name="PlayAudioButton" type="Button" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/AksaraView/DetailPanel/HBox"]
+custom_minimum_size = Vector2(142, 46)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.96, 0.84, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+text = "Putar Suara"
+
+[node name="NotesView" type="ScrollContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="NotesVBox" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="NglegenaCard" type="PanelContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView/NotesVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_note_card")
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView/NotesVBox/NglegenaCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView/NotesVBox/NglegenaCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.5, 1)
+theme_override_font_sizes/font_size = 19
+text = "1. Aksara Nglegena (Fokus Utama Game Ini)"
+
+[node name="Body" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView/NotesVBox/NglegenaCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+text = "Aksara Nglegena adalah 20 huruf dasar Aksara Jawa (Ha–Na–Ca–Ra–Ka hingga Ma–Ga–Ba–Tha–Nga) yang secara bawaan sudah membawa vokal 'a' atau 'o' terbuka. Dalam game ini, kamu mempelajari bentuk, urutan 4 baris legenda, dan perbedaan pelafalan penting seperti konsonan dental (Da, Ta — ujung lidah di gigi atas) versus retrofleks (Dha, Tha — lidah sedikit ditekuk ke langit-langit)."
+autowrap_mode = 3
+
+[node name="SandhanganCard" type="PanelContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView/NotesVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_note_card")
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView/NotesVBox/SandhanganCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView/NotesVBox/SandhanganCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 19
+text = "2. Sandhangan (Pengubah Vokal & Akhiran Bunyi)"
+
+[node name="Body" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView/NotesVBox/SandhanganCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+text = "Sandhangan adalah tanda diakritik yang dipasang di atas, bawah, atau samping Aksara Nglegena untuk mengubah bunyi vokal atau menutup suku kata. Contoh Sandhangan Swara: Wulu (i), Suku (u), Taling (é), Pepet (ê), dan Taling Tarung (o). Contoh Sandhangan Panyigeg: Wignyan (-h), Layar (-r), Cecak (-ng), serta Pangkon untuk mematikan vokal di akhir kalimat."
+autowrap_mode = 3
+
+[node name="PasanganCard" type="PanelContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView/NotesVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_note_card")
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView/NotesVBox/PasanganCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView/NotesVBox/PasanganCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.98, 0.72, 1)
+theme_override_font_sizes/font_size = 19
+text = "3. Pasangan (Pemati Konsonan di Tengah Kata)"
+
+[node name="Body" type="Label" parent="RootControl/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/NotesView/NotesVBox/PasanganCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+text = "Karena penulisan Aksara Jawa tradisional bersambung tanpa spasi (scriptio continua), Pasangan berfungsi mematikan vokal konsonan sebelumnya di tengah kata/kalimat. Setiap dari 20 Aksara Nglegena memiliki bentuk Pasangan khusus yang ditulis di bawah atau di samping aksara sebelumnya — materi lanjutan setelah kamu menguasai 20 Aksara Nglegena ini!"
+autowrap_mode = 3

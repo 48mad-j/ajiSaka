@@ -1,4 +1,4 @@
-[gd_scene load_steps=46 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://scripts/level_2_medangkamulan.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/player/aji_saka.tscn" id="2_player"]
@@ -11,9 +11,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/game_over_panel.tscn" id="9_game_over"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/rumah_joglo.png" id="10_joglo"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/penduduk_pria_spritesheet.png" id="11_villager"]
-[ext_resource type="Texture2D" path="res://assets/sprites/characters/dora_spritesheet.png" id="12_dora"]
-[ext_resource type="Texture2D" path="res://assets/sprites/characters/sembada_spritesheet.png" id="13_sembada"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/pusaka_keris.png" id="14_keris"]
 [ext_resource type="PackedScene" path="res://scenes/objects/stealth_bush.tscn" id="15_stealth_bush"]
 [ext_resource type="PackedScene" path="res://scenes/objects/living_npc.tscn" id="16_living_npc"]
 [ext_resource type="PackedScene" path="res://scenes/objects/clue_sign.tscn" id="17_clue_sign"]
@@ -53,9 +50,6 @@ radius = 30.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_villager"]
 radius = 84.0
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_dora_sembada"]
-radius = 128.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_pillar"]
 size = Vector2(56, 540)
@@ -419,26 +413,28 @@ shape = SubResource("CircleShape2D_tree")
 
 [node name="StartCheckpoint" parent="." instance=ExtResource("4_checkpoint")]
 position = Vector2(210, 1000)
-checkpoint_name = "Checkpoint Awal"
+checkpoint_name = "Checkpoint 2A (Desa)"
+checkpoint_id = "level2_tahap_2a"
 
 [node name="CheckpointZona2" parent="." instance=ExtResource("4_checkpoint")]
 position = Vector2(1730, 1000)
-checkpoint_name = "Checkpoint Sungai"
+checkpoint_name = "Checkpoint 2B (Pasar & Sungai)"
+checkpoint_id = "level2_tahap_2b"
 
 [node name="LivingNPCs" type="Node2D" parent="."]
 
 [node name="MbokRandaNpc" parent="LivingNPCs" instance=ExtResource("16_living_npc")]
 position = Vector2(520, 845)
-npc_id = "mbok_randa"
-npc_name = "Mbok Randa"
+npc_id = "nyai_sengkeran"
+npc_name = "Nyai Sengkeran (Mbok Randa)"
 sprite_texture = ExtResource("24_wanita_sheet")
 portrait_texture = ExtResource("25_wanita_portrait")
 facing_row = 0
 initial_emote = "!"
-ambient_text_before = "Singgahlah nak Aji Saka, mari berteduh di depan rumah Mbok!"
-ambient_text_after = "Hati-hati menghadapi Prabu Dewata Cengkar ya, nak!"
-dialogue_before = "Mbok Randa: \"Selamat datang di Desa Medangkamulan, nak Aji Saka! Rakyat di sini hidup penuh ketakutan karena kekejaman Prabu Dewata Cengkar. Ada yang ingin kamu tanyakan sebelum melangkah lebih jauh?\""
-dialogue_after = "Mbok Randa: \"Semoga keselamatan selalu menyertaimu, nak Aji Saka! Mbok mendoakan agar Medangkamulan segera kembali damai.\""
+ambient_text_before = "Tinggallah di gubukku, Nak. Desa ini dicekam takut oleh prajurit raja."
+ambient_text_after = "Hati-hati menghadapi Prabu Dewata Cengkar ya, Nak!"
+dialogue_before = "Nyai Sengkeran (Mbok Randa): \"Tinggallah di gubukku, Nak. Desa ini dicekam takut oleh prajurit raja.\""
+dialogue_after = "Nyai Sengkeran (Mbok Randa): \"Semoga keselamatan selalu menyertaimu, Nak Aji Saka! Nyai mendoakan agar Medangkamulan segera kembali damai.\""
 
 [node name="WargaPetani1" parent="LivingNPCs" instance=ExtResource("16_living_npc")]
 position = Vector2(390, 1220)
@@ -472,11 +468,11 @@ npc_name = "Penjaga Gerbang"
 sprite_texture = ExtResource("27_prajurit_sheet")
 portrait_texture = ExtResource("28_prajurit_portrait")
 facing_row = 1
-initial_emote = "?"
-ambient_text_before = "H-hei... jangan bilang siapa-siapa soal semak berduri di selatan desa!"
-ambient_text_after = "Silakan lewat, Tuan Aji Saka... semoga tirani raja segera berakhir."
-dialogue_before = "Penjaga Gerbang: \"G-gawat... aku sebenarnya tidak tega melihat rakyat menderita, tapi aku takut dimarahi raja! Psst... dengar-dengar di balik Semak Berduri di selatan desa ada jalan pintas menuju ramuan rahasia, dan beberapa Guci di desa menyimpan petunjuk penting!\""
-dialogue_after = "Penjaga Gerbang: \"Gerbang Keraton sudah terbuka! Hati-hati terhadap Prabu Dewata Cengkar di dalam istana, Tuan Aji Saka!\""
+initial_emote = "!"
+ambient_text_before = "Berhenti! Hanya orang pemberani yang diizinkan melangkah ke Gerbang Keraton!"
+ambient_text_after = "Gerbang Keraton sudah kubuka, Tuan Aji Saka... hentikan tirani raja!"
+dialogue_before = "Penjaga Gerbang: \"Kaulah Aji Saka yang menolong warga desa dan membuka Jembatan Batu? Aku sendiri tidak tega melihat rakyat terus menderita di bawah Prabu Dewata Cengkar. Apakah kau siap memasuki Gerbang Keraton?\""
+dialogue_after = "Penjaga Gerbang: \"Gerbang Keraton Medangkamulan telah kubuka! Melangkahlah ke timur untuk menghadapi Prabu Dewata Cengkar, Tuan Aji Saka!\""
 
 [node name="CarryableTorchDesa" parent="." instance=ExtResource("20_carry_torch")]
 position = Vector2(470, 1120)
@@ -697,53 +693,6 @@ shape = SubResource("CircleShape2D_villager")
 
 [node name="StoneBridge" parent="." instance=ExtResource("5_bridge")]
 position = Vector2(1952, 1000)
-
-[node name="DoraSembadaZone" type="Area2D" parent="."]
-position = Vector2(2340, 1000)
-z_index = 1
-collision_layer = 4
-collision_mask = 2
-
-[node name="Aura" type="Polygon2D" parent="DoraSembadaZone"]
-color = Color(0.95, 0.8, 0.36, 0.2)
-polygon = PackedVector2Array(-96, 0, -68, -68, 0, -96, 68, -68, 96, 0, 68, 68, 0, 96, -68, 68)
-
-[node name="DoraSprite" type="Sprite2D" parent="DoraSembadaZone"]
-position = Vector2(-50, -4)
-scale = Vector2(0.28, 0.28)
-texture = ExtResource("12_dora")
-hframes = 4
-vframes = 4
-frame_coords = Vector2i(0, 2)
-
-[node name="SembadaSprite" type="Sprite2D" parent="DoraSembadaZone"]
-position = Vector2(50, -4)
-scale = Vector2(0.28, 0.28)
-texture = ExtResource("13_sembada")
-hframes = 4
-vframes = 4
-frame_coords = Vector2i(0, 1)
-
-[node name="KerisSprite" type="Sprite2D" parent="DoraSembadaZone"]
-position = Vector2(0, -6)
-scale = Vector2(0.65, 0.65)
-texture = ExtResource("14_keris")
-
-[node name="StatusLabel" type="Label" parent="DoraSembadaZone"]
-offset_left = -130.0
-offset_top = -114.0
-offset_right = 130.0
-offset_bottom = -68.0
-theme_override_colors/font_color = Color(1, 0.9, 0.56, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.06, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 15
-text = "Dora & Sembada
-(Tengahi Perselisihan)"
-horizontal_alignment = 1
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DoraSembadaZone"]
-shape = SubResource("CircleShape2D_dora_sembada")
 
 [node name="FinalGate" type="Node2D" parent="."]
 position = Vector2(2650, 1000)

@@ -6,63 +6,83 @@ const MODAL_NODE_NAMES: PackedStringArray = [
 	"SettingsPanel",
 	"LevelCompletePanel",
 	"BossIntroPanel",
-	"InfoOverlay"
+	"InfoOverlay",
+	"PauseMenu"
 ]
 
-const DPAD_DIAMETER: int = 76
-const DPAD_BASE_DIAMETER: int = 236
-const INTERACT_DIAMETER: int = 104
-const DASH_DIAMETER: int = 86
-const BASE_EDGE_MARGIN: float = 36.0
-const RIGHT_ANCHOR_SIZE: Vector2 = Vector2(236.0, 200.0)
+# Ergonomic Thumb-Arc Layout Constants (16:9 PC & 20:9 Android Landscape)
+const LEFT_EDGE_MARGIN: float = 82.0        # 75-90 px from left edge
+const LEFT_BOTTOM_MARGIN: float = 66.0      # 60-72 px from bottom edge
+const RIGHT_EDGE_MARGIN: float = 86.0       # AKSI: 80-95 px from right edge
+const RIGHT_BOTTOM_MARGIN: float = 66.0     # AKSI: 60-72 px from bottom edge
+
+const JOYSTICK_DIAMETER: int = 152          # Radius = 76 px (comfortable 72-80 px)
+const JOYSTICK_RADIUS: float = 76.0
+const KNOB_DIAMETER: int = 62
+const MAX_KNOB_OFFSET: float = 54.0
+const JOYSTICK_DEADZONE: float = 0.15
+const JOYSTICK_HIT_RADIUS: float = 104.0
+
+const INTERACT_DIAMETER: int = 88           # Primary AKSI diameter ~88 px
+const DASH_DIAMETER: int = 72               # Secondary DASH diameter ~72 px
+# RightActionAnchor (172x118): DASH at (0,0) -> 186px from right, 112px from bottom;
+# AKSI at (84,30) -> 86px from right, 66px from bottom; edge-to-edge gap = 19.5 px!
+const RIGHT_ANCHOR_SIZE: Vector2 = Vector2(172.0, 118.0)
+
+const REST_ALPHA: float = 0.75
+const PRESSED_ALPHA: float = 1.0
+const PRESSED_SCALE: Vector2 = Vector2(0.92, 0.92)
+const MOVE_ACTIONS: PackedStringArray = ["move_left", "move_right", "move_up", "move_down"]
 
 @onready var root_control: Control = $RootControl
 @onready var left_pad_anchor: Control = $RootControl/LeftPadAnchor
+@onready var joystick_base: TextureRect = $RootControl/LeftPadAnchor/JoystickBase
+@onready var joystick_knob: TextureRect = $RootControl/LeftPadAnchor/JoystickKnob
 @onready var right_action_anchor: Control = $RootControl/RightActionAnchor
-@onready var dpad_base_ring: TextureRect = $RootControl/LeftPadAnchor/DPadBaseRing
-@onready var up_button: TouchScreenButton = $RootControl/LeftPadAnchor/UpButton
-@onready var down_button: TouchScreenButton = $RootControl/LeftPadAnchor/DownButton
-@onready var left_button: TouchScreenButton = $RootControl/LeftPadAnchor/LeftButton
-@onready var right_button: TouchScreenButton = $RootControl/LeftPadAnchor/RightButton
-@onready var interact_button: TouchScreenButton = $RootControl/RightActionAnchor/InteractButton
-@onready var dash_button: TouchScreenButton = $RootControl/RightActionAnchor/DashButton
+@onready var dash_button: TextureRect = $RootControl/RightActionAnchor/DashButton
+@onready var interact_button: TextureRect = $RootControl/RightActionAnchor/InteractButton
 
 var _manual_visible: bool = true
 var _popup_hidden: bool = false
-var _dpad_buttons: Array[TouchScreenButton] = []
-var _all_buttons: Array[TouchScreenButton] = []
 var _tracked_modals: Array[Control] = []
 
-var _mouse_dragging: bool = false
-var _mouse_active_dpad_action: String = ""
-var _mouse_active_button_action: String = ""
-var _mouse_pressed_button: TouchScreenButton = null
+var _joy_tex_base: ImageTexture = null
+var _joy_tex_knob_idle: ImageTexture = null
+var _joy_tex_knob_active: ImageTexture = null
+var _aksi_tex_normal: ImageTexture = null
+var _aksi_tex_pressed: ImageTexture = null
+var _dash_tex_normal: ImageTexture = null
+var _dash_tex_pressed: ImageTexture = null
+
+# Multi-touch independent trackers (-1 = released, -2 = PC mouse simulation)
+var _joy_touch_index: int = -1
+var _aksi_touch_index: int = -1
+var _dash_touch_index: int = -1
+var _joy_vector: Vector2 = Vector2.ZERO
+var _joy_owned_actions: Dictionary = {}
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_dpad_buttons = [up_button, down_button, left_button, right_button]
-	_all_buttons = [up_button, down_button, left_button, right_button, interact_button, dash_button]
-
 	_setup_procedural_textures()
-	_configure_touch_buttons()
+	_reset_visual_states()
 
 	var vp: Viewport = get_viewport()
 	if vp != null and not vp.size_changed.is_connected(_on_viewport_size_changed):
 		vp.size_changed.connect(_on_viewport_size_changed)
 	_update_responsive_margins()
 
-	GameManager.mobile_controls_changed.connect(_on_mobile_controls_setting_changed)
+	AudioManager.mobile_controls_changed.connect(_on_mobile_controls_setting_changed)
 	call_deferred("_cache_scene_modals")
 	_apply_visibility()
 
 
 func _exit_tree() -> void:
-	_release_mouse_actions()
+	_release_all_controls()
 
 
-func _process(_delta: float) -> void:
-	if not GameManager.show_mobile_controls:
+func _process(delta: float) -> void:
+	if not AudioManager.show_mobile_controls:
 		if visible:
 			_apply_visibility()
 		return
@@ -72,43 +92,61 @@ func _process(_delta: float) -> void:
 		_popup_hidden = blocked
 		_apply_visibility()
 
+	# Smooth spring-back of joystick knob when released
+	if _joy_touch_index == -1 and joystick_knob != null:
+		var rest_pos: Vector2 = _get_knob_rest_local_pos()
+		if joystick_knob.position.distance_squared_to(rest_pos) > 0.25:
+			joystick_knob.position = joystick_knob.position.lerp(rest_pos, minf(1.0, delta * 20.0))
+		else:
+			joystick_knob.position = rest_pos
+
 
 func _input(event: InputEvent) -> void:
 	if not visible or not root_control.visible:
 		return
-	# Native TouchScreenButton handles real touchscreens and Emulate Touch From Mouse.
-	# On PC without Emulate Touch From Mouse, provide click/drag simulation so users
-	# can test D-Pad (with passby slide), AKSI, and DASH directly with a mouse.
-	if DisplayServer.is_touchscreen_available():
-		return
-	if bool(ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse", false)):
-		return
 
-	if event is InputEventMouseButton:
-		var mb: InputEventMouseButton = event as InputEventMouseButton
-		if mb.button_index != MOUSE_BUTTON_LEFT:
-			return
-		if mb.pressed:
-			var hit_btn: TouchScreenButton = _find_button_at_point(mb.position)
-			if hit_btn != null:
-				_mouse_dragging = true
-				_press_mouse_button(hit_btn)
+	# 1. Real Touchscreen Multi-Touch (Android / iOS / Touch Laptop)
+	if event is InputEventScreenTouch:
+		var touch: InputEventScreenTouch = event as InputEventScreenTouch
+		var pos: Vector2 = _to_canvas_pos(touch.position)
+		if touch.pressed:
+			if _try_begin_control_press(touch.index, pos):
 				get_viewport().set_input_as_handled()
 		else:
-			if _mouse_dragging:
-				_mouse_dragging = false
-				_release_mouse_actions()
+			if _try_end_control_press(touch.index):
 				get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and _mouse_dragging:
-		var mm: InputEventMouseMotion = event as InputEventMouseMotion
-		if not _mouse_active_dpad_action.is_empty():
-			var hovered_dpad: TouchScreenButton = _find_dpad_button_at_point(mm.position)
-			if hovered_dpad != null and hovered_dpad.action != _mouse_active_dpad_action:
-				_press_mouse_button(hovered_dpad)
-			elif hovered_dpad == null:
-				_release_mouse_actions()
-				_mouse_dragging = true
+		return
+
+	if event is InputEventScreenDrag:
+		var drag: InputEventScreenDrag = event as InputEventScreenDrag
+		if drag.index == _joy_touch_index:
+			_update_joystick_from_pos(_to_canvas_pos(drag.position))
 			get_viewport().set_input_as_handled()
+		return
+
+	# 2. PC Mouse Testing Simulation (ignore synthetic emulated mouse events from touchscreens)
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.device == InputEvent.DEVICE_ID_EMULATION or mb.button_index != MOUSE_BUTTON_LEFT:
+			return
+		var pos: Vector2 = _to_canvas_pos(mb.position)
+		if mb.pressed:
+			if _try_begin_control_press(-2, pos):
+				get_viewport().set_input_as_handled()
+		else:
+			if _try_end_control_press(-2):
+				get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion:
+		if _joy_touch_index == -2:
+			var mm: InputEventMouseMotion = event as InputEventMouseMotion
+			if mm.device == InputEvent.DEVICE_ID_EMULATION:
+				return
+			_update_joystick_from_pos(_to_canvas_pos(mm.position))
+			get_viewport().set_input_as_handled()
+
+
+func get_virtual_move_vector() -> Vector2:
+	return _joy_vector
 
 
 func set_controls_visible(state: bool) -> void:
@@ -146,113 +184,280 @@ func _update_responsive_margins() -> void:
 			extra_right = clampf(float(win_size.x - safe_rect.end.x) * scale_x, 0.0, 72.0)
 			extra_bottom = clampf(float(win_size.y - safe_rect.end.y) * scale_y, 0.0, 48.0)
 
-	var left_m: float = maxf(BASE_EDGE_MARGIN, extra_left + 16.0)
-	var right_m: float = maxf(BASE_EDGE_MARGIN, extra_right + 16.0)
-	var bottom_m: float = maxf(BASE_EDGE_MARGIN, extra_bottom + 14.0)
+	var left_m: float = maxf(LEFT_EDGE_MARGIN, extra_left + 44.0)
+	var left_bottom_m: float = maxf(LEFT_BOTTOM_MARGIN, extra_bottom + 36.0)
+	var right_m: float = maxf(RIGHT_EDGE_MARGIN, extra_right + 46.0)
+	var right_bottom_m: float = maxf(RIGHT_BOTTOM_MARGIN, extra_bottom + 36.0)
 
 	if left_pad_anchor != null:
 		left_pad_anchor.offset_left = left_m
-		left_pad_anchor.offset_right = left_m + float(DPAD_BASE_DIAMETER)
-		left_pad_anchor.offset_top = -(bottom_m + float(DPAD_BASE_DIAMETER))
-		left_pad_anchor.offset_bottom = -bottom_m
+		left_pad_anchor.offset_right = left_m + float(JOYSTICK_DIAMETER)
+		left_pad_anchor.offset_top = -(left_bottom_m + float(JOYSTICK_DIAMETER))
+		left_pad_anchor.offset_bottom = -left_bottom_m
 
 	if right_action_anchor != null:
 		right_action_anchor.offset_left = -(right_m + RIGHT_ANCHOR_SIZE.x)
 		right_action_anchor.offset_right = -right_m
-		right_action_anchor.offset_top = -(bottom_m + RIGHT_ANCHOR_SIZE.y)
-		right_action_anchor.offset_bottom = -bottom_m
+		right_action_anchor.offset_top = -(right_bottom_m + RIGHT_ANCHOR_SIZE.y)
+		right_action_anchor.offset_bottom = -right_bottom_m
 
 
 func _apply_visibility() -> void:
-	var should_show: bool = GameManager.show_mobile_controls and _manual_visible and not _popup_hidden
+	var should_show: bool = AudioManager.show_mobile_controls and _manual_visible and not _popup_hidden
 	if not should_show:
-		_release_mouse_actions()
-		_release_all_virtual_actions()
+		_release_all_controls()
 	visible = should_show
 	if root_control != null:
 		root_control.visible = should_show
 
 
+# --- Touch / Mouse Hit-Testing & Virtual Input Handling ---
+
+func _to_canvas_pos(screen_pos: Vector2) -> Vector2:
+	return root_control.get_global_transform_with_canvas().affine_inverse() * screen_pos
+
+
+func _try_begin_control_press(pointer_id: int, canvas_pos: Vector2) -> bool:
+	# Check AKSI first (primary right thumb button)
+	if _aksi_touch_index == -1 and _is_point_in_circle_control(interact_button, canvas_pos, 1.12):
+		_aksi_touch_index = pointer_id
+		_set_action_button_visual(interact_button, _aksi_tex_pressed, true)
+		_send_action_event("interact", true)
+		return true
+
+	# Check DASH (curved left-top of AKSI)
+	if _dash_touch_index == -1 and _is_point_in_circle_control(dash_button, canvas_pos, 1.12):
+		_dash_touch_index = pointer_id
+		_set_action_button_visual(dash_button, _dash_tex_pressed, true)
+		_send_action_event("dash", true)
+		return true
+
+	# Check Left Virtual Joystick (generous hit radius around ring center)
+	if _joy_touch_index == -1:
+		var joy_center: Vector2 = _get_joystick_center_canvas()
+		if canvas_pos.distance_to(joy_center) <= JOYSTICK_HIT_RADIUS:
+			_joy_touch_index = pointer_id
+			_set_joystick_active_visual(true)
+			_update_joystick_from_pos(canvas_pos)
+			return true
+
+	return false
+
+
+func _try_end_control_press(pointer_id: int) -> bool:
+	var handled: bool = false
+	if _joy_touch_index == pointer_id:
+		_joy_touch_index = -1
+		_joy_vector = Vector2.ZERO
+		_release_joystick_owned_actions()
+		_set_joystick_active_visual(false)
+		handled = true
+
+	if _aksi_touch_index == pointer_id:
+		_aksi_touch_index = -1
+		_set_action_button_visual(interact_button, _aksi_tex_normal, false)
+		_send_action_event("interact", false)
+		handled = true
+
+	if _dash_touch_index == pointer_id:
+		_dash_touch_index = -1
+		_set_action_button_visual(dash_button, _dash_tex_normal, false)
+		_send_action_event("dash", false)
+		handled = true
+
+	return handled
+
+
+func _update_joystick_from_pos(canvas_pos: Vector2) -> void:
+	var center: Vector2 = _get_joystick_center_canvas()
+	var raw_offset: Vector2 = canvas_pos - center
+	var clamped_offset: Vector2 = raw_offset.limit_length(MAX_KNOB_OFFSET)
+
+	if joystick_knob != null:
+		joystick_knob.position = _get_knob_rest_local_pos() + clamped_offset
+
+	var normalized_mag: float = clamped_offset.length() / MAX_KNOB_OFFSET
+	if normalized_mag < JOYSTICK_DEADZONE:
+		_joy_vector = Vector2.ZERO
+	else:
+		var scaled_mag: float = clampf((normalized_mag - JOYSTICK_DEADZONE) / (1.0 - JOYSTICK_DEADZONE), 0.0, 1.0)
+		_joy_vector = clamped_offset.normalized() * scaled_mag
+
+	_sync_joystick_actions()
+
+
+func _sync_joystick_actions() -> void:
+	var strengths: Dictionary = {
+		"move_left": clampf(-_joy_vector.x, 0.0, 1.0),
+		"move_right": clampf(_joy_vector.x, 0.0, 1.0),
+		"move_up": clampf(-_joy_vector.y, 0.0, 1.0),
+		"move_down": clampf(_joy_vector.y, 0.0, 1.0)
+	}
+	for act: String in MOVE_ACTIONS:
+		var s: float = float(strengths[act])
+		if s > 0.01:
+			Input.action_press(act, s)
+			_joy_owned_actions[act] = true
+		elif bool(_joy_owned_actions.get(act, false)):
+			Input.action_release(act)
+			_joy_owned_actions.erase(act)
+
+
+func _release_joystick_owned_actions() -> void:
+	for act: String in MOVE_ACTIONS:
+		if bool(_joy_owned_actions.get(act, false)):
+			Input.action_release(act)
+	_joy_owned_actions.clear()
+
+
+func _release_all_controls() -> void:
+	_joy_touch_index = -1
+	_joy_vector = Vector2.ZERO
+	_release_joystick_owned_actions()
+
+	if _aksi_touch_index != -1:
+		_aksi_touch_index = -1
+		_send_action_event("interact", false)
+	if _dash_touch_index != -1:
+		_dash_touch_index = -1
+		_send_action_event("dash", false)
+
+	_reset_visual_states()
+
+
+func _get_joystick_center_canvas() -> Vector2:
+	if left_pad_anchor == null:
+		return Vector2.ZERO
+	return left_pad_anchor.get_global_rect().position + left_pad_anchor.size * 0.5
+
+
+func _get_knob_rest_local_pos() -> Vector2:
+	var rest_offset: float = (float(JOYSTICK_DIAMETER) - float(KNOB_DIAMETER)) * 0.5
+	return Vector2(rest_offset, rest_offset)
+
+
+func _is_point_in_circle_control(ctrl: Control, canvas_pos: Vector2, radius_mult: float = 1.0) -> bool:
+	if ctrl == null or not ctrl.visible:
+		return false
+	var rect: Rect2 = ctrl.get_global_rect()
+	var center: Vector2 = rect.position + rect.size * 0.5
+	var radius: float = minf(rect.size.x, rect.size.y) * 0.5 * radius_mult
+	return canvas_pos.distance_to(center) <= radius
+
+
+func _send_action_event(action_name: String, pressed: bool) -> void:
+	if action_name.is_empty():
+		return
+	var ev: InputEventAction = InputEventAction.new()
+	ev.action = action_name
+	ev.pressed = pressed
+	ev.strength = 1.0 if pressed else 0.0
+	Input.parse_input_event(ev)
+
+
+# --- Visual Feedback (Rest Alpha 0.75 -> Pressed Alpha 1.0 & Scale 0.92) ---
+
+func _reset_visual_states() -> void:
+	if joystick_base != null:
+		joystick_base.modulate = Color(1.0, 1.0, 1.0, REST_ALPHA)
+	if joystick_knob != null:
+		joystick_knob.texture = _joy_tex_knob_idle
+		joystick_knob.position = _get_knob_rest_local_pos()
+		joystick_knob.scale = Vector2.ONE
+		joystick_knob.modulate = Color(1.0, 1.0, 1.0, REST_ALPHA)
+	if interact_button != null:
+		interact_button.texture = _aksi_tex_normal
+		interact_button.scale = Vector2.ONE
+		interact_button.modulate = Color(1.0, 1.0, 1.0, REST_ALPHA)
+	if dash_button != null:
+		dash_button.texture = _dash_tex_normal
+		dash_button.scale = Vector2.ONE
+		dash_button.modulate = Color(1.0, 1.0, 1.0, REST_ALPHA)
+
+
+func _set_joystick_active_visual(active: bool) -> void:
+	var target_alpha: float = PRESSED_ALPHA if active else REST_ALPHA
+	var target_scale: Vector2 = Vector2(0.94, 0.94) if active else Vector2.ONE
+	if joystick_base != null:
+		var tw_b: Tween = create_tween()
+		tw_b.tween_property(joystick_base, "modulate:a", target_alpha, 0.08)
+	if joystick_knob != null:
+		joystick_knob.texture = _joy_tex_knob_active if active else _joy_tex_knob_idle
+		var tw_k: Tween = create_tween()
+		tw_k.set_parallel(true)
+		tw_k.tween_property(joystick_knob, "modulate:a", target_alpha, 0.08)
+		tw_k.tween_property(joystick_knob, "scale", target_scale, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _set_action_button_visual(btn: TextureRect, tex: ImageTexture, pressed: bool) -> void:
+	if btn == null:
+		return
+	btn.texture = tex
+	var target_alpha: float = PRESSED_ALPHA if pressed else REST_ALPHA
+	var target_scale: Vector2 = PRESSED_SCALE if pressed else Vector2.ONE
+	var tw: Tween = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(btn, "modulate:a", target_alpha, 0.07)
+	tw.tween_property(btn, "scale", target_scale, 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
 func _setup_procedural_textures() -> void:
-	dpad_base_ring.texture = _create_circle_texture(
-		DPAD_BASE_DIAMETER,
-		Color(0.14, 0.09, 0.05, 0.28),
-		Color(0.9, 0.74, 0.34, 0.44),
-		Color(1.0, 0.9, 0.62, 0.14),
+	_joy_tex_base = _create_circle_texture(
+		JOYSTICK_DIAMETER,
+		Color(0.14, 0.09, 0.05, 0.42),
+		Color(0.94, 0.78, 0.36, 0.78),
+		Color(1.0, 0.92, 0.64, 0.22),
 		3.0
 	)
-
-	var dpad_normal: ImageTexture = _create_circle_texture(
-		DPAD_DIAMETER,
-		Color(0.22, 0.14, 0.08, 0.58),
-		Color(0.95, 0.78, 0.36, 0.8),
-		Color(1.0, 0.92, 0.64, 0.25),
+	_joy_tex_knob_idle = _create_circle_texture(
+		KNOB_DIAMETER,
+		Color(0.32, 0.21, 0.10, 0.84),
+		Color(0.98, 0.84, 0.42, 0.96),
+		Color(1.0, 0.96, 0.74, 0.36),
 		3.0
 	)
-	var dpad_pressed: ImageTexture = _create_circle_texture(
-		DPAD_DIAMETER,
-		Color(0.56, 0.39, 0.14, 0.88),
-		Color(1.0, 0.94, 0.6, 0.98),
-		Color(1.0, 0.98, 0.82, 0.42),
+	_joy_tex_knob_active = _create_circle_texture(
+		KNOB_DIAMETER,
+		Color(0.62, 0.43, 0.16, 0.95),
+		Color(1.0, 0.95, 0.66, 1.0),
+		Color(1.0, 0.99, 0.85, 0.5),
 		3.5
 	)
-	for btn: TouchScreenButton in _dpad_buttons:
-		btn.texture_normal = dpad_normal
-		btn.texture_pressed = dpad_pressed
 
-	interact_button.texture_normal = _create_circle_texture(
+	_aksi_tex_normal = _create_circle_texture(
 		INTERACT_DIAMETER,
-		Color(0.32, 0.2, 0.09, 0.64),
-		Color(0.98, 0.82, 0.36, 0.88),
-		Color(1.0, 0.94, 0.68, 0.3),
+		Color(0.32, 0.2, 0.09, 0.84),
+		Color(0.98, 0.82, 0.36, 0.95),
+		Color(1.0, 0.94, 0.68, 0.32),
 		3.5
 	)
-	interact_button.texture_pressed = _create_circle_texture(
+	_aksi_tex_pressed = _create_circle_texture(
 		INTERACT_DIAMETER,
-		Color(0.68, 0.48, 0.16, 0.92),
+		Color(0.68, 0.48, 0.16, 0.96),
 		Color(1.0, 0.96, 0.7, 1.0),
-		Color(1.0, 0.99, 0.86, 0.48),
+		Color(1.0, 0.99, 0.86, 0.5),
 		4.0
 	)
 
-	dash_button.texture_normal = _create_circle_texture(
+	_dash_tex_normal = _create_circle_texture(
 		DASH_DIAMETER,
-		Color(0.16, 0.22, 0.26, 0.64),
-		Color(0.76, 0.88, 0.78, 0.86),
-		Color(0.86, 0.96, 1.0, 0.26),
+		Color(0.14, 0.23, 0.28, 0.84),
+		Color(0.74, 0.9, 0.84, 0.94),
+		Color(0.86, 0.96, 1.0, 0.28),
 		3.0
 	)
-	dash_button.texture_pressed = _create_circle_texture(
+	_dash_tex_pressed = _create_circle_texture(
 		DASH_DIAMETER,
-		Color(0.28, 0.5, 0.58, 0.92),
-		Color(0.9, 0.98, 1.0, 1.0),
-		Color(0.95, 1.0, 1.0, 0.46),
+		Color(0.24, 0.52, 0.6, 0.96),
+		Color(0.92, 0.99, 1.0, 1.0),
+		Color(0.96, 1.0, 1.0, 0.48),
 		3.5
 	)
 
-
-func _configure_touch_buttons() -> void:
-	for btn: TouchScreenButton in _dpad_buttons:
-		btn.passby_press = true
-		btn.shape_centered = true
-		btn.visibility_mode = TouchScreenButton.VISIBILITY_ALWAYS
-		var circle: CircleShape2D = CircleShape2D.new()
-		circle.radius = float(DPAD_DIAMETER) * 0.54
-		btn.shape = circle
-
-	interact_button.passby_press = false
-	interact_button.shape_centered = true
-	interact_button.visibility_mode = TouchScreenButton.VISIBILITY_ALWAYS
-	var interact_shape: CircleShape2D = CircleShape2D.new()
-	interact_shape.radius = float(INTERACT_DIAMETER) * 0.52
-	interact_button.shape = interact_shape
-
-	dash_button.passby_press = false
-	dash_button.shape_centered = true
-	dash_button.visibility_mode = TouchScreenButton.VISIBILITY_ALWAYS
-	var dash_shape: CircleShape2D = CircleShape2D.new()
-	dash_shape.radius = float(DASH_DIAMETER) * 0.52
-	dash_button.shape = dash_shape
+	joystick_base.texture = _joy_tex_base
+	joystick_knob.texture = _joy_tex_knob_idle
+	interact_button.texture = _aksi_tex_normal
+	dash_button.texture = _dash_tex_normal
 
 
 func _create_circle_texture(
@@ -303,6 +508,8 @@ func _create_circle_texture(
 	return ImageTexture.create_from_image(img)
 
 
+# --- Modal Auto-Hide Tracking ---
+
 func _cache_scene_modals() -> void:
 	_tracked_modals.clear()
 	var scene_root: Node = get_tree().current_scene
@@ -318,7 +525,12 @@ func _collect_modals_recursive(node: Node) -> void:
 		var ctrl: Control = node as Control
 		if MODAL_NODE_NAMES.has(ctrl.name):
 			_tracked_modals.append(ctrl)
-		elif ctrl.name == "RootControl" and ctrl.get_parent() != null and ctrl.get_parent().name == "GameOverPanel":
+		elif ctrl.name == "RootControl" and ctrl.get_parent() != null and (
+			ctrl.get_parent().name == "GameOverPanel"
+			or ctrl.get_parent().name == "PauseMenu"
+			or ctrl.get_parent().name == "EncyclopediaPanel"
+			or ctrl.get_parent().name == "InventoryPanel"
+		):
 			_tracked_modals.append(ctrl)
 	for child: Node in node.get_children():
 		_collect_modals_recursive(child)
@@ -331,81 +543,3 @@ func _is_any_blocking_popup_open() -> bool:
 		if is_instance_valid(modal) and modal.visible:
 			return true
 	return false
-
-
-func _find_button_at_point(screen_pos: Vector2) -> TouchScreenButton:
-	for btn: TouchScreenButton in _all_buttons:
-		if _is_point_inside_button(btn, screen_pos):
-			return btn
-	return null
-
-
-func _find_dpad_button_at_point(screen_pos: Vector2) -> TouchScreenButton:
-	for btn: TouchScreenButton in _dpad_buttons:
-		if _is_point_inside_button(btn, screen_pos):
-			return btn
-	return null
-
-
-func _is_point_inside_button(btn: TouchScreenButton, screen_pos: Vector2) -> bool:
-	if btn == null or btn.texture_normal == null:
-		return false
-	var tex_size: Vector2 = btn.texture_normal.get_size()
-	var origin_pos: Vector2 = btn.get_global_transform_with_canvas().origin
-	var center: Vector2 = origin_pos + tex_size * 0.5
-	var radius: float = tex_size.x * 0.54
-	if btn.shape is CircleShape2D:
-		radius = (btn.shape as CircleShape2D).radius
-	return screen_pos.distance_to(center) <= radius
-
-
-func _send_action_event(action_name: String, pressed: bool) -> void:
-	if action_name.is_empty():
-		return
-	var ev: InputEventAction = InputEventAction.new()
-	ev.action = action_name
-	ev.pressed = pressed
-	ev.strength = 1.0 if pressed else 0.0
-	Input.parse_input_event(ev)
-
-
-func _press_mouse_button(btn: TouchScreenButton) -> void:
-	var action_name: String = btn.action
-	if action_name.is_empty():
-		return
-
-	if _mouse_pressed_button != null and _mouse_pressed_button != btn:
-		_mouse_pressed_button.modulate = Color(1.0, 1.0, 1.0, 1.0)
-
-	if _dpad_buttons.has(btn):
-		if not _mouse_active_dpad_action.is_empty() and _mouse_active_dpad_action != action_name:
-			_send_action_event(_mouse_active_dpad_action, false)
-		_mouse_active_dpad_action = action_name
-		_send_action_event(action_name, true)
-	else:
-		if not _mouse_active_button_action.is_empty() and _mouse_active_button_action != action_name:
-			_send_action_event(_mouse_active_button_action, false)
-		_mouse_active_button_action = action_name
-		_send_action_event(action_name, true)
-
-	_mouse_pressed_button = btn
-	btn.modulate = Color(1.22, 1.15, 0.95, 1.0)
-
-
-func _release_mouse_actions() -> void:
-	if not _mouse_active_dpad_action.is_empty():
-		_send_action_event(_mouse_active_dpad_action, false)
-		_mouse_active_dpad_action = ""
-	if not _mouse_active_button_action.is_empty():
-		_send_action_event(_mouse_active_button_action, false)
-		_mouse_active_button_action = ""
-	if _mouse_pressed_button != null and is_instance_valid(_mouse_pressed_button):
-		_mouse_pressed_button.modulate = Color(1.0, 1.0, 1.0, 1.0)
-	_mouse_pressed_button = null
-	_mouse_dragging = false
-
-
-func _release_all_virtual_actions() -> void:
-	for btn: TouchScreenButton in _all_buttons:
-		if btn != null and btn.is_pressed() and not btn.action.is_empty():
-			_send_action_event(btn.action, false)

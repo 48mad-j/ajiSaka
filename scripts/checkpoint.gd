@@ -3,8 +3,10 @@ extends Area2D
 signal checkpoint_activated(checkpoint_pos: Vector2, message: String)
 
 @export var checkpoint_name: String = "Checkpoint"
+@export var checkpoint_id: String = ""
 
 var is_activated: bool = false
+var _ready_physics_frame: int = 0
 
 @onready var aura_circle: Polygon2D = $AuraCircle
 @onready var obor_sprite: Sprite2D = $Visual/OborSprite
@@ -12,13 +14,17 @@ var is_activated: bool = false
 
 
 func _ready() -> void:
+	_ready_physics_frame = Engine.get_physics_frames()
 	body_entered.connect(_on_body_entered)
 	_refresh_visual()
 
 
 func activate(silent: bool = false) -> void:
 	is_activated = true
-	GameManager.set_checkpoint(global_position)
+	var cid: String = checkpoint_id.strip_edges()
+	if cid.is_empty():
+		cid = "level%d_%s" % [GameManager.current_level, name.to_snake_case()]
+	GameManager.set_checkpoint(global_position, cid, not silent)
 	_refresh_visual()
 	if not silent:
 		checkpoint_activated.emit(global_position, "Checkpoint Tersimpan")
@@ -39,6 +45,10 @@ func _refresh_visual() -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if not body.is_in_group("player"):
+		return
+	if Engine.get_physics_frames() <= _ready_physics_frame + 2:
+		return
+	if body.global_position.distance_to(global_position) > 140.0:
 		return
 	if not is_activated or not GameManager.checkpoint_pos.is_equal_approx(global_position):
 		activate(false)

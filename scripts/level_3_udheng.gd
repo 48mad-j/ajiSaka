@@ -1,69 +1,10 @@
 extends Node2D
 
-enum BossPhase {
-	EXPLORE_ZONE1,
-	BOSS_INTRO,
-	DODGE,
-	COUNTER,
-	PUSH_ANIM,
-	FINISHED,
-	GAME_OVER
-}
-
-const REFLECTION_QUIZ_SCENE_PATH: String = "res://scenes/ui/reflection_quiz.tscn"
+const EPILOGUE_CUTSCENE_SCENE_PATH: String = "res://scenes/cutscenes/epilogue_cutscene.tscn"
 const TILESET_ISTANA_TEX: Texture2D = preload("res://assets/tilesets/tileset_istana.png")
-const TELEGRAPH_LANE_SCENE: PackedScene = preload("res://scenes/objects/boss_telegraph_lane.tscn")
-const TELEGRAPH_CIRCLE_SCENE: PackedScene = preload("res://scenes/objects/boss_telegraph_circle.tscn")
 
-const TELEGRAPH_WARN_DURATION: float = 0.7
-const TELEGRAPH_ACTIVE_DURATION: float = 0.25
-const WAVE_GAP_DURATION: float = 0.4
-const BOSS_FATIGUE_DURATION: float = 0.8
-const COUNTER_TIME_LIMIT: float = 20.0
 const STAGE_BASE_SCORE: int = 150
 const COMBO_BONUS_STEP: int = 25
-
-const DODGE_AREA_MIN: Vector2 = Vector2(1038.0, 536.0)
-const DODGE_AREA_MAX: Vector2 = Vector2(1618.0, 980.0)
-
-const BOSS_ROUNDS: Array[Dictionary] = [
-	{
-		"title": "Ronde 1/4 — Jurus Udheng! Susun: Ha - Na - Ca - Ra - Ka",
-		"sequence": ["Ha", "Na", "Ca", "Ra", "Ka"],
-		"cloth_width": 164.0,
-		"boss_x": 1735.0,
-		"lane_width": 50.0,
-		"circle_count": 2,
-		"circle_radius": 64.0
-	},
-	{
-		"title": "Ronde 2/4 — Dorong Dewata Cengkar! Susun: Da - Ta - Sa - Wa - La",
-		"sequence": ["Da", "Ta", "Sa", "Wa", "La"],
-		"cloth_width": 320.0,
-		"boss_x": 1795.0,
-		"lane_width": 52.0,
-		"circle_count": 3,
-		"circle_radius": 66.0
-	},
-	{
-		"title": "Ronde 3/4 — Desak ke Tebing Karang! Susun: Pa - Dha - Ja - Ya - Nya",
-		"sequence": ["Pa", "Dha", "Ja", "Ya", "Nya"],
-		"cloth_width": 476.0,
-		"boss_x": 1852.0,
-		"lane_width": 56.0,
-		"circle_count": 3,
-		"circle_radius": 70.0
-	},
-	{
-		"title": "Ronde 4/4 (FINALE) — Akhiri Tirani! Susun: Ma - Ga - Ba - Tha - Nga",
-		"sequence": ["Ma", "Ga", "Ba", "Tha", "Nga"],
-		"cloth_width": 640.0,
-		"boss_x": 1875.0,
-		"lane_width": 58.0,
-		"circle_count": 4,
-		"circle_radius": 72.0
-	}
-]
 
 const INITIAL_CLOTH_WIDTH: float = 18.0
 const INITIAL_BOSS_POS: Vector2 = Vector2(1675.0, 602.0)
@@ -84,8 +25,9 @@ const PALACE_MODULATE_COLOR: Color = Color(0.768627, 0.713726, 0.788235, 1.0)
 @onready var boss_back_gate_collision: CollisionShape2D = $Zone2BossArena/BossBackGate/CollisionShape2D
 @onready var boss_trigger: Area2D = $Zone2BossArena/BossTrigger
 @onready var udheng_cloth: TextureRect = $Zone2BossArena/UdhengCloth
-@onready var boss_node: Node2D = $Zone2BossArena/BossDewataCengkar
-@onready var boss_emote: Node2D = $Zone2BossArena/BossDewataCengkar/BossEmote
+@onready var udheng_seal_zone: Area2D = $Zone2BossArena/UdhengSealZone
+@onready var udheng_seal_outer: Polygon2D = $Zone2BossArena/UdhengSealZone/OuterGlow
+@onready var boss_controller: Node2D = $Zone2BossArena/BossDewataCengkar
 @onready var splash_effect: Polygon2D = $Zone2BossArena/SplashEffect
 @onready var grid_cells_root: Node2D = $Zone2BossArena/RoyalUdhengCarpet/UdhengGrid
 @onready var dodge_zone_border: ColorRect = $Zone2BossArena/DodgeZoneBorder
@@ -104,15 +46,14 @@ const PALACE_MODULATE_COLOR: Color = Color(0.768627, 0.713726, 0.788235, 1.0)
 @onready var aksara_panel: Control = $BossUILayer/AksaraPanel
 @onready var game_over_panel: CanvasLayer = $GameOverPanel
 
-var _phase: BossPhase = BossPhase.EXPLORE_ZONE1
 var _boss_started: bool = false
-var _current_round_index: int = 0
-var _current_wave_number: int = 0
-var _phase_time_remaining: float = COUNTER_TIME_LIMIT
-var _phase_time_max: float = COUNTER_TIME_LIMIT
+var _in_boss_intro: bool = false
+var _seal_active: bool = false
+var _player_in_seal: bool = false
 var _combo_count: int = 0
-var _phase_token: int = 0
+var _intro_token: int = 0
 var _wave_time: float = 0.0
+var _seal_pulse_time: float = 0.0
 var _wave_base_positions: Array[Vector2] = []
 var _active_prompts: Dictionary = {}
 var _active_tween: Tween = null
@@ -120,9 +61,37 @@ var _active_tween: Tween = null
 
 func _ready() -> void:
 	_build_palace_and_arena_tilemap()
-	GameManager.start_level(3)
-	GameManager.configure_level_collection(3, 3, 1, 1, true)
-	GameManager.play_bgm("gamelan_bgm")
+	var loaded_from_save: bool = GameManager.consume_pending_load_from_save()
+	var resume_boss_arena: bool = false
+	var saved_udheng_progress: int = 0
+
+	if loaded_from_save:
+		GameManager.current_level = 3
+		GameManager.is_tutorial_mode = false
+		GameManager.set_state(GameManager.GameState.PLAYING)
+		GameManager.configure_level_collection(3, 3, 1, 1, false)
+		saved_udheng_progress = clampi(GameManager.level3_udheng_progress, 0, 3)
+		if GameManager.checkpoint_id == "level3_boss_arena":
+			aji_saka.global_position = PLAYER_DODGE_START_POS
+			resume_boss_arena = true
+		elif GameManager.checkpoint_pos != Vector2.ZERO:
+			aji_saka.global_position = GameManager.checkpoint_pos
+			if GameManager.checkpoint_id.contains("pendopo"):
+				checkpoint_pendopo.set("is_activated", true)
+				checkpoint_pendopo.call("_refresh_visual")
+			else:
+				start_checkpoint.set("is_activated", true)
+				start_checkpoint.call("_refresh_visual")
+		else:
+			start_checkpoint.call("activate", true)
+	else:
+		GameManager.start_level(3)
+		GameManager.level3_udheng_progress = 0
+		GameManager.configure_level_collection(3, 3, 1, 1, true)
+		start_checkpoint.call("activate", true)
+		SaveManager.save_game()
+
+	AudioManager.play_bgm("gamelan_bgm")
 	if world_modulate != null:
 		world_modulate.color = PALACE_MODULATE_COLOR
 
@@ -131,7 +100,10 @@ func _ready() -> void:
 	if aji_saka.has_method("set_facing_direction"):
 		aji_saka.call("set_facing_direction", Vector2.RIGHT)
 
-	start_checkpoint.call("activate", true)
+	boss_controller.call("configure", aji_saka, projectiles_root)
+	boss_controller.call("reset_to_idle", saved_udheng_progress)
+	_restore_boss_visuals_for_progress(saved_udheng_progress)
+
 	hud.refresh_all()
 
 	boss_back_gate.visible = false
@@ -140,6 +112,7 @@ func _ready() -> void:
 	phase_banner_panel.visible = false
 	boss_intro_panel.visible = false
 	dodge_zone_border.visible = false
+	_set_udheng_seal_active(false)
 
 	aksara_panel.call("configure_boss_dock_mode")
 	aksara_panel.visible = false
@@ -152,11 +125,14 @@ func _ready() -> void:
 		vp.size_changed.connect(_apply_boss_ui_safe_margins)
 	_apply_boss_ui_safe_margins()
 
-	_phase = BossPhase.EXPLORE_ZONE1
 	_boss_started = false
+	_in_boss_intro = false
 	aji_saka.set_movement_enabled(true)
-	hud.call("set_objective", "Menuju Alun-Alun Istana (Hadapi Dewata Cengkar)", boss_trigger)
-	hud.show_notification("Istana Medangkamulan: Lewati prajurit pendopo dengan semak/Dash (Shift), lalu hadapi Dewata Cengkar!", 4.8)
+	if resume_boss_arena:
+		call_deferred("_enter_boss_arena", saved_udheng_progress)
+	else:
+		hud.call("set_objective", "Menuju Alun-Alun Istana (Hadapi Dewata Cengkar)", boss_trigger)
+		hud.show_notification("Istana Medangkamulan: Lewati prajurit pendopo dengan semak/Dash (Shift/Spasi), lalu hadapi Dewata Cengkar!", 4.8)
 
 
 func _cache_wave_positions() -> void:
@@ -183,10 +159,10 @@ func _apply_boss_ui_safe_margins() -> void:
 
 	var right_m: float = maxf(32.0, extra_right + 12.0)
 	var top_m: float = maxf(28.0, extra_top + 10.0)
-	var timer_right_edge: float = right_m + 136.0
+	var timer_right_edge: float = right_m + 334.0
 	if boss_timer_panel != null:
 		boss_timer_panel.offset_right = -timer_right_edge
-		boss_timer_panel.offset_left = -(timer_right_edge + 540.0)
+		boss_timer_panel.offset_left = -(timer_right_edge + 456.0)
 		boss_timer_panel.offset_top = top_m
 		boss_timer_panel.offset_bottom = top_m + 90.0
 	if phase_banner_panel != null:
@@ -213,11 +189,22 @@ func _connect_signals() -> void:
 	boss_trigger.body_entered.connect(_on_boss_trigger_body_entered)
 	boss_intro_button.pressed.connect(_on_boss_intro_continue_pressed)
 
+	udheng_seal_zone.body_entered.connect(_on_udheng_seal_body_entered)
+	udheng_seal_zone.body_exited.connect(_on_udheng_seal_body_exited)
+
+	boss_controller.connect("phase_hud_updated", _on_boss_hud_updated)
+	boss_controller.connect("vulnerable_seal_changed", _on_vulnerable_seal_changed)
+	boss_controller.connect("puzzle_requested", _on_boss_puzzle_requested)
+	boss_controller.connect("puzzle_timed_out", _on_boss_puzzle_timed_out)
+	boss_controller.connect("phase_cleared", _on_boss_phase_cleared)
+	boss_controller.connect("boss_defeated", _on_boss_defeated)
+
 	aksara_panel.connect("puzzle_solved", _on_counter_solved)
 	aksara_panel.connect("puzzle_wrong", _on_counter_wrong)
 
 	hud.connect("info_popup_opened", _on_info_popup_opened)
 	hud.connect("info_popup_closed", _on_info_popup_closed)
+	hud.connect("checkpoint_retry_requested", _on_retry_requested)
 
 	game_over_panel.connect("retry_requested", _on_retry_requested)
 
@@ -235,13 +222,10 @@ func _build_palace_and_arena_tilemap() -> void:
 	arena_tilemap.tile_set = ts
 	arena_tilemap.z_index = -6
 
-	# 43x22 tiles = 2752x1408 (extra east ocean columns prevent edge gaps on 20:9/21:9 expand)
 	for x: int in range(43):
 		for y: int in range(22):
 			var tile: Vector2i = Vector2i(0, 1)
-
 			if x <= 14:
-				# Zone 1: Palace courtyard & Pendopo hallway
 				if x == 0 or y == 0 or y >= 21:
 					tile = Vector2i(3, 2)
 				elif y >= 10 and y <= 11 and x >= 1 and x <= 14:
@@ -253,39 +237,42 @@ func _build_palace_and_arena_tilemap() -> void:
 				else:
 					tile = Vector2i(0, 0) if ((x + y) % 2 == 0) else Vector2i(1, 0)
 			else:
-				# Zone 2: 4-Layer Boss Arena & South Sea
 				if x >= 30:
-					# Layer 4: South Sea ocean tiles
 					tile = Vector2i(3, 1) if ((x + y) % 2 == 0) else Vector2i(2, 1)
 				elif x >= 28:
-					# Layer 3: Brown rocky cliff border
 					tile = Vector2i(3, 2) if (y % 2 == 0) else Vector2i(1, 1)
 				elif y <= 6 or y >= 16:
 					tile = Vector2i(1, 0)
 				else:
-					# Layer 1: Warm sandstone & gold patterned courtyard tiles
 					if (x == 16 or x == 27 or y == 7 or y == 15):
 						tile = Vector2i(1, 2)
 					elif (x + y) % 2 == 0:
 						tile = Vector2i(1, 3)
 					else:
 						tile = Vector2i(0, 1)
-
 			arena_tilemap.set_cell(Vector2i(x, y), 0, tile)
 
 
 func _process(delta: float) -> void:
 	_animate_south_sea_waves(delta)
-
-	if _phase == BossPhase.COUNTER:
-		_process_counter_phase(delta)
+	if _seal_active and udheng_seal_outer != null:
+		_seal_pulse_time += delta
+		var s: float = 1.0 + 0.1 * sin(_seal_pulse_time * 6.0)
+		udheng_seal_outer.scale = Vector2(s, s)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _phase == BossPhase.BOSS_INTRO and boss_intro_panel.visible:
+	if _in_boss_intro and boss_intro_panel.visible:
 		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 			get_viewport().set_input_as_handled()
 			_on_boss_intro_continue_pressed()
+		return
+
+	if _seal_active and _player_in_seal and event.is_action_pressed("interact"):
+		get_viewport().set_input_as_handled()
+		if aji_saka.has_method("mark_interact_consumed"):
+			aji_saka.call("mark_interact_consumed")
+		boss_controller.call("enter_puzzle_state")
 
 
 func _animate_south_sea_waves(delta: float) -> void:
@@ -339,7 +326,7 @@ func _on_checkpoint_activated(_pos: Vector2, message: String) -> void:
 
 func _on_palace_guard_caught(remaining_hp: int) -> void:
 	if remaining_hp > 0:
-		hud.show_notification("Tertangkap prajurit istana! Kembali ke checkpoint (-1 HP, sisa %d/%d)" % [remaining_hp, GameManager.max_hp], 2.8)
+		hud.show_notification("Terkena serangan prajurit istana! (-1 HP, sisa %d/%d) — Kebal sesaat 1.5 detik!" % [remaining_hp, GameManager.max_hp], 2.6)
 
 
 func _on_heal_item_collected(_healed: bool, message: String) -> void:
@@ -358,7 +345,7 @@ func _on_info_popup_opened() -> void:
 
 
 func _on_info_popup_closed() -> void:
-	if _phase == BossPhase.EXPLORE_ZONE1 and GameManager.hp > 0:
+	if not _boss_started and GameManager.hp > 0:
 		aji_saka.set_movement_enabled(true)
 		_set_zone1_guards_enabled(true)
 		_refresh_zone1_prompt()
@@ -367,27 +354,27 @@ func _on_info_popup_closed() -> void:
 func _on_boss_trigger_body_entered(body: Node2D) -> void:
 	if _boss_started or not body.is_in_group("player"):
 		return
-	_enter_boss_arena()
+	_enter_boss_arena(clampi(GameManager.level3_udheng_progress, 0, 3))
 
 
-func _enter_boss_arena() -> void:
+func _enter_boss_arena(initial_progress: int = 0) -> void:
 	_boss_started = true
-	_phase = BossPhase.BOSS_INTRO
-	_phase_token += 1
-	var intro_token: int = _phase_token
+	_in_boss_intro = true
+	_intro_token += 1
+	var my_intro_token: int = _intro_token
 
 	_set_zone1_guards_enabled(false)
 	hud.hide_interaction_prompt()
 	hud.call("hide_objective")
 	hud.call("set_mobile_controls_visible", false)
-	GameManager.play_bgm("boss_gamelan")
+	AudioManager.play_bgm("boss_gamelan")
 
-	# Close back gate behind Aji Saka, lock Zone 1 checkpoints & save Boss Arena checkpoint
 	start_checkpoint.set_deferred("monitoring", false)
 	checkpoint_pendopo.set_deferred("monitoring", false)
 	boss_back_gate.visible = true
 	boss_back_gate_collision.set_deferred("disabled", false)
-	GameManager.set_checkpoint(PLAYER_DODGE_START_POS)
+	GameManager.level3_udheng_progress = clampi(initial_progress, 0, 3)
+	GameManager.set_checkpoint(PLAYER_DODGE_START_POS, "level3_boss_arena", true)
 
 	aji_saka.set_movement_enabled(false)
 	if aji_saka.has_method("reset_stealth"):
@@ -395,7 +382,6 @@ func _enter_boss_arena() -> void:
 	if aji_saka.has_method("set_facing_direction"):
 		aji_saka.call("set_facing_direction", Vector2.RIGHT)
 
-	# Smoothly position Aji Saka into arena & lock Camera2D to frame Boss Arena + South Sea
 	var walk_in: Tween = create_tween()
 	walk_in.tween_property(aji_saka, "global_position", PLAYER_DODGE_START_POS, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if aji_saka.has_method("tween_camera_limits"):
@@ -403,277 +389,130 @@ func _enter_boss_arena() -> void:
 	elif aji_saka.has_method("set_camera_limits"):
 		aji_saka.call("set_camera_limits", 920, 340, 2200, 1060)
 
-	# Show Boss HUD bar & short Dewata Cengkar intro dialog
-	stage_badge_label.text = "Prabu Dewata Cengkar — Ronde 1/4"
+	_restore_boss_visuals_for_progress(initial_progress)
+	stage_badge_label.text = "Prabu Dewata Cengkar — Fase %d/4" % (initial_progress + 1)
 	timer_label.text = "Bersiap menghadapi Raja..."
 	timer_progress.max_value = 3.0
 	timer_progress.value = 3.0
 	boss_timer_panel.visible = true
 	phase_banner_panel.visible = false
+	dodge_zone_border.visible = true
 
-	_reset_boss_visuals()
 	boss_intro_panel.visible = true
 	boss_intro_button.grab_focus()
 
-	await get_tree().create_timer(3.2).timeout
-	if is_inside_tree() and _phase == BossPhase.BOSS_INTRO and _phase_token == intro_token:
+	await get_tree().create_timer(3.4).timeout
+	if is_inside_tree() and _in_boss_intro and _intro_token == my_intro_token:
 		_on_boss_intro_continue_pressed()
 
 
 func _on_boss_intro_continue_pressed() -> void:
-	if _phase != BossPhase.BOSS_INTRO:
+	if not _in_boss_intro:
 		return
+	_in_boss_intro = false
 	boss_intro_panel.visible = false
-	_start_dodge_phase(0)
+	aji_saka.set_movement_enabled(true)
+	hud.call("set_mobile_controls_visible", true)
+	phase_banner_panel.visible = true
+	boss_controller.call("start_battle", clampi(GameManager.level3_udheng_progress, 0, 3))
 
 
-func _reset_boss_visuals() -> void:
+func _restore_boss_visuals_for_progress(udheng_done: int) -> void:
 	if _active_tween != null and _active_tween.is_valid():
 		_active_tween.kill()
 
-	_clear_all_projectiles()
-	boss_emote.call("hide_emote")
-	_current_round_index = 0
-	_current_wave_number = 0
+	var clamped_done: int = clampi(udheng_done, 0, 4)
 	_combo_count = 0
+	if clamped_done == 0:
+		udheng_cloth.size.x = INITIAL_CLOTH_WIDTH
+		boss_controller.position = INITIAL_BOSS_POS
+	else:
+		var prev_cfg: Dictionary = boss_controller.PHASE_CONFIGS[clamped_done - 1]
+		udheng_cloth.size.x = float(prev_cfg["cloth_width"])
+		boss_controller.position = Vector2(float(prev_cfg["boss_x"]), INITIAL_BOSS_POS.y)
 
-	udheng_cloth.size.x = INITIAL_CLOTH_WIDTH
 	udheng_cloth.modulate = Color(1.0, 1.0, 1.0, 1.0)
-	boss_node.position = INITIAL_BOSS_POS
-	boss_node.rotation = 0.0
-	boss_node.scale = Vector2(1.0, 1.0)
-	boss_node.modulate = Color(1.0, 1.0, 1.0, 1.0)
-	boss_node.visible = true
-
+	boss_controller.rotation = 0.0
+	boss_controller.scale = Vector2(1.0, 1.0)
+	boss_controller.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	boss_controller.visible = true
 	splash_effect.visible = false
 	splash_effect.scale = Vector2(0.2, 0.2)
 	splash_effect.modulate = Color(1.0, 1.0, 1.0, 0.9)
-	_update_grid_highlights(0)
+	_update_grid_highlights(clamped_done)
 
 
-func _process_counter_phase(delta: float) -> void:
-	if bool(aksara_panel.get("is_solved")):
+func _update_grid_highlights(completed_columns: int) -> void:
+	var cells: Array[Node] = grid_cells_root.get_children()
+	for i: int in range(cells.size()):
+		var cell_rect: ColorRect = cells[i] as ColorRect
+		if cell_rect != null:
+			if i < completed_columns:
+				cell_rect.color = Color(1.0, 0.88, 0.38, 0.44)
+			else:
+				cell_rect.color = Color(0.24, 0.06, 0.08, 0.42)
+
+
+func _set_udheng_seal_active(active: bool) -> void:
+	_seal_active = active
+	udheng_seal_zone.visible = active
+	udheng_seal_zone.set_deferred("monitoring", active)
+	if not active:
+		_player_in_seal = false
+		hud.hide_interaction_prompt()
+	else:
+		call_deferred("_check_player_already_in_seal")
+
+
+func _check_player_already_in_seal() -> void:
+	if not _seal_active or not is_instance_valid(aji_saka):
 		return
-
-	_phase_time_remaining = maxf(0.0, _phase_time_remaining - delta)
-	_update_counter_timer_ui()
-
-	if _phase_time_remaining <= 0.0:
-		_on_counter_timeout()
+	if aji_saka.global_position.distance_to(udheng_seal_zone.global_position) <= 82.0:
+		_player_in_seal = true
+		hud.show_interaction_prompt("[E / AKSI] Aktifkan Segel Udheng!")
 
 
-func _start_dodge_phase(round_idx: int) -> void:
-	_phase_token += 1
-	var my_token: int = _phase_token
-	_current_round_index = round_idx
-	_current_wave_number = 0
-	_phase = BossPhase.DODGE
+func _on_udheng_seal_body_entered(body: Node2D) -> void:
+	if not _seal_active or not body.is_in_group("player"):
+		return
+	_player_in_seal = true
+	hud.show_interaction_prompt("[E / AKSI] Aktifkan Segel Udheng!")
 
-	_clear_all_projectiles()
-	boss_emote.call("hide_emote")
-	aksara_panel.visible = false
-	boss_intro_panel.visible = false
-	dodge_zone_border.visible = true
 
-	aji_saka.global_position = PLAYER_DODGE_START_POS
-	aji_saka.set_movement_enabled(true)
-	hud.call("set_mobile_controls_visible", true)
-	if aji_saka.has_method("set_facing_direction"):
-		aji_saka.call("set_facing_direction", Vector2.RIGHT)
+func _on_udheng_seal_body_exited(body: Node2D) -> void:
+	if not body.is_in_group("player"):
+		return
+	_player_in_seal = false
+	hud.hide_interaction_prompt()
 
-	stage_badge_label.text = "Prabu Dewata Cengkar — Ronde %d/%d" % [round_idx + 1, BOSS_ROUNDS.size()]
+
+# --- BossController Signal Handlers ---
+
+func _on_boss_hud_updated(
+	badge_text: String,
+	t_text: String,
+	prog_val: float,
+	prog_max: float,
+	banner_text: String,
+	banner_color: Color
+) -> void:
+	stage_badge_label.text = badge_text
+	timer_label.text = t_text
+	timer_progress.max_value = maxf(0.1, prog_max)
+	timer_progress.value = clampf(prog_val, 0.0, timer_progress.max_value)
 	phase_banner_panel.visible = true
-	phase_banner_label.text = "FASE DODGE (Pola 1-2-3)! Hindari penanda merah dengan WASD / D-Pad + DASH!"
-	phase_banner_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.44, 1.0))
-	_update_dodge_wave_ui(0, "Bersiap Pola 1-2-3...")
-
-	_run_dodge_wave_sequence(round_idx, my_token)
+	phase_banner_label.text = banner_text
+	phase_banner_label.add_theme_color_override("font_color", banner_color)
 
 
-func _run_dodge_wave_sequence(round_idx: int, token: int) -> void:
-	var round_data: Dictionary = BOSS_ROUNDS[round_idx]
-	var wave_total_time: float = TELEGRAPH_WARN_DURATION + TELEGRAPH_ACTIVE_DURATION + 0.14
-
-	# Brief grace beat before Wave 1 so player sees arena clearly
-	await get_tree().create_timer(0.45).timeout
-	if not _is_dodge_token_valid(token):
-		return
-
-	# GELOMBANG 1: 2 jalur merah (lane telegraph) mengarah ke Aji Saka
-	_current_wave_number = 1
-	_update_dodge_wave_ui(1, "Gelombang 1/3: 2 Jalur Api Merah!")
-	phase_banner_label.text = "GELOMBANG 1/3 — Awas 2 Jalur Api Merah! Gunakan DASH!"
-	phase_banner_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.44, 1.0))
-	_spawn_wave_1_aimed_lanes(round_data)
-
-	await get_tree().create_timer(wave_total_time + WAVE_GAP_DURATION).timeout
-	if not _is_dodge_token_valid(token):
-		return
-
-	# GELOMBANG 2: 2-3 lingkaran merah AoE (3-4 pada Ronde 3-4)
-	_current_wave_number = 2
-	var circle_count: int = int(round_data["circle_count"])
-	_update_dodge_wave_ui(2, "Gelombang 2/3: %d Lingkaran Api!" % circle_count)
-	phase_banner_label.text = "GELOMBANG 2/3 — Hindari %d Lingkaran Ledakan Merah!" % circle_count
-	phase_banner_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.42, 1.0))
-	_spawn_wave_2_aoe_circles(round_data)
-
-	await get_tree().create_timer(wave_total_time + WAVE_GAP_DURATION).timeout
-	if not _is_dodge_token_valid(token):
-		return
-
-	# GELOMBANG 3: 3 jalur merah menyebar (spread telegraph) melintasi arena Dodge
-	_current_wave_number = 3
-	_update_dodge_wave_ui(3, "Gelombang 3/3: 3 Jalur Menyebar!")
-	phase_banner_label.text = "GELOMBANG 3/3 — 3 Jalur Api Menyebar! Bersiap Counter!"
-	phase_banner_label.add_theme_color_override("font_color", Color(1.0, 0.56, 0.38, 1.0))
-	_spawn_wave_3_spread_lanes(round_data)
-
-	await get_tree().create_timer(wave_total_time).timeout
-	if not _is_dodge_token_valid(token):
-		return
-
-	# JEDA KELELAHAN BOS (0.8 detik) + Emote "..." sebelum Counter Jurus Udheng
-	_play_boss_fatigue_window()
-	await get_tree().create_timer(BOSS_FATIGUE_DURATION).timeout
-	if not _is_dodge_token_valid(token):
-		return
-
-	_start_counter_phase()
+func _on_vulnerable_seal_changed(is_active: bool) -> void:
+	_set_udheng_seal_active(is_active)
+	if is_active:
+		hud.show_notification("Segel Menyala! Dekati & Tekan AKSI / E", 3.4)
 
 
-func _is_dodge_token_valid(token: int) -> bool:
-	return is_inside_tree() and token == _phase_token and _phase == BossPhase.DODGE and GameManager.hp > 0
-
-
-func _spawn_wave_1_aimed_lanes(round_data: Dictionary) -> void:
-	var lane_width: float = float(round_data["lane_width"])
-	var spawn_origin: Vector2 = boss_node.global_position + Vector2(-36.0, 6.0)
-	var base_dir: Vector2 = (aji_saka.global_position - spawn_origin).normalized()
-	if base_dir.is_zero_approx():
-		base_dir = Vector2.LEFT
-
-	var side_sign: float = 1.0 if aji_saka.global_position.y < 760.0 else -1.0
-	var angle_offsets: Array[float] = [0.0, deg_to_rad(15.0 * side_sign)]
-	for i: int in range(angle_offsets.size()):
-		var lane: Area2D = TELEGRAPH_LANE_SCENE.instantiate() as Area2D
-		projectiles_root.add_child(lane)
-		lane.call(
-			"setup",
-			spawn_origin,
-			base_dir.rotated(angle_offsets[i]),
-			780.0,
-			lane_width,
-			TELEGRAPH_WARN_DURATION,
-			TELEGRAPH_ACTIVE_DURATION,
-			i == 0
-		)
-	_play_boss_cast_pulse()
-
-
-func _spawn_wave_2_aoe_circles(round_data: Dictionary) -> void:
-	var circle_count: int = int(round_data["circle_count"])
-	var circle_radius: float = float(round_data["circle_radius"])
-	var centers: Array[Vector2] = []
-
-	# Circle 1 tracks Aji Saka's current position (clamped inside Dodge Arena)
-	var player_clamped: Vector2 = Vector2(
-		clampf(aji_saka.global_position.x, DODGE_AREA_MIN.x, DODGE_AREA_MAX.x),
-		clampf(aji_saka.global_position.y, DODGE_AREA_MIN.y, DODGE_AREA_MAX.y)
-	)
-	centers.append(player_clamped)
-
-	# Distribute remaining circles around Aji Saka / arena with fair safe gaps for Dash
-	var min_spacing: float = circle_radius * 2.15
-	for _idx: int in range(1, circle_count):
-		var chosen: Vector2 = Vector2.ZERO
-		var found: bool = false
-		for _attempt: int in range(20):
-			var candidate: Vector2 = Vector2(
-				randf_range(DODGE_AREA_MIN.x, DODGE_AREA_MAX.x),
-				randf_range(DODGE_AREA_MIN.y, DODGE_AREA_MAX.y)
-			)
-			var spaced_ok: bool = true
-			for existing: Vector2 in centers:
-				if candidate.distance_to(existing) < min_spacing:
-					spaced_ok = false
-					break
-			if spaced_ok:
-				chosen = candidate
-				found = true
-				break
-		if not found:
-			chosen = Vector2(
-				clampf(player_clamped.x + randf_range(-190.0, 190.0), DODGE_AREA_MIN.x, DODGE_AREA_MAX.x),
-				clampf(player_clamped.y + randf_range(-170.0, 170.0), DODGE_AREA_MIN.y, DODGE_AREA_MAX.y)
-			)
-		centers.append(chosen)
-
-	for i: int in range(centers.size()):
-		var circle_aoe: Area2D = TELEGRAPH_CIRCLE_SCENE.instantiate() as Area2D
-		projectiles_root.add_child(circle_aoe)
-		circle_aoe.call(
-			"setup",
-			centers[i],
-			circle_radius,
-			TELEGRAPH_WARN_DURATION,
-			TELEGRAPH_ACTIVE_DURATION,
-			i == 0
-		)
-	_play_boss_cast_pulse()
-
-
-func _spawn_wave_3_spread_lanes(round_data: Dictionary) -> void:
-	var lane_width: float = float(round_data["lane_width"])
-	var spawn_origin: Vector2 = boss_node.global_position + Vector2(-36.0, 6.0)
-	var base_dir: Vector2 = (aji_saka.global_position - spawn_origin).normalized()
-	if base_dir.is_zero_approx():
-		base_dir = Vector2.LEFT
-
-	var spread_angles: Array[float] = [deg_to_rad(-21.0), 0.0, deg_to_rad(21.0)]
-	for i: int in range(spread_angles.size()):
-		var lane: Area2D = TELEGRAPH_LANE_SCENE.instantiate() as Area2D
-		projectiles_root.add_child(lane)
-		lane.call(
-			"setup",
-			spawn_origin,
-			base_dir.rotated(spread_angles[i]),
-			820.0,
-			lane_width,
-			TELEGRAPH_WARN_DURATION,
-			TELEGRAPH_ACTIVE_DURATION,
-			i == 0
-		)
-	_play_boss_cast_pulse()
-
-
-func _play_boss_cast_pulse() -> void:
-	var cast_tween: Tween = create_tween()
-	cast_tween.tween_property(boss_node, "scale", Vector2(1.12, 0.94), 0.09)
-	cast_tween.tween_property(boss_node, "scale", Vector2(1.0, 1.0), 0.14)
-
-
-func _play_boss_fatigue_window() -> void:
-	boss_emote.call("show_emote", "...", BOSS_FATIGUE_DURATION + 0.15)
-	_update_dodge_wave_ui(3, "Dewata Cengkar Kelelahan!")
-	phase_banner_label.text = "Dewata Cengkar Kelelahan! Saatnya Counter Jurus Udheng!"
-	phase_banner_label.add_theme_color_override("font_color", Color(0.56, 1.0, 0.68, 1.0))
-	hud.show_notification("Dewata Cengkar Kelelahan! Saatnya Counter Jurus Udheng!", 2.4)
-
-	var tired_tween: Tween = create_tween()
-	tired_tween.tween_property(boss_node, "scale", Vector2(1.05, 0.9), 0.25).set_trans(Tween.TRANS_SINE)
-	tired_tween.tween_property(boss_node, "scale", Vector2(0.98, 0.96), 0.25).set_trans(Tween.TRANS_SINE)
-	tired_tween.tween_property(boss_node, "scale", Vector2(1.0, 1.0), 0.25).set_trans(Tween.TRANS_SINE)
-
-
-func _start_counter_phase() -> void:
-	_phase_token += 1
-	_phase = BossPhase.COUNTER
-	_phase_time_max = COUNTER_TIME_LIMIT
-	_phase_time_remaining = COUNTER_TIME_LIMIT
-
-	_clear_all_projectiles()
-	boss_emote.call("hide_emote")
+func _on_boss_puzzle_requested(_phase_index: int, phase_data: Dictionary) -> void:
+	_set_udheng_seal_active(false)
 	dodge_zone_border.visible = false
 	aji_saka.set_movement_enabled(false)
 	hud.call("set_mobile_controls_visible", false)
@@ -683,81 +522,50 @@ func _start_counter_phase() -> void:
 	var move_tween: Tween = create_tween()
 	move_tween.tween_property(aji_saka, "global_position", PLAYER_CAST_POS, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
-	var round_data: Dictionary = BOSS_ROUNDS[_current_round_index]
-	var seq_raw: Array = round_data["sequence"]
+	var seq_raw: Array = phase_data["sequence"] as Array
 	var target_seq: Array[String] = []
 	for item: Variant in seq_raw:
 		target_seq.append(str(item))
 	var pool_seq: Array[String] = target_seq.duplicate()
-
-	stage_badge_label.text = "Prabu Dewata Cengkar — Ronde %d/%d" % [_current_round_index + 1, BOSS_ROUNDS.size()]
-	phase_banner_panel.visible = true
-	phase_banner_label.text = "Dewata Cengkar Kelelahan! Saatnya Counter Jurus Udheng!"
-	phase_banner_label.add_theme_color_override("font_color", Color(0.56, 1.0, 0.68, 1.0))
-	_update_counter_timer_ui()
-
-	aksara_panel.call("open_puzzle", str(round_data["title"]), target_seq, pool_seq)
+	aksara_panel.call("open_puzzle", str(phase_data["title"]), target_seq, pool_seq, 2)
 
 
-func _clear_all_projectiles() -> void:
-	for child: Node in projectiles_root.get_children():
-		if child.has_method("cancel_attack"):
-			child.call("cancel_attack")
-		else:
-			child.queue_free()
+func _on_counter_wrong(_remaining_hp: int) -> void:
+	_combo_count = 0
+	boss_controller.call("on_puzzle_wrong")
 
 
-func _update_dodge_wave_ui(wave_num: int, status_text: String) -> void:
-	timer_label.text = status_text
-	timer_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.42, 1.0))
-	timer_progress.max_value = 3.0
-	timer_progress.value = float(clampi(wave_num, 0, 3))
-
-
-func _update_counter_timer_ui() -> void:
-	timer_label.text = "Waktu Counter Udheng: %.1f dtk" % _phase_time_remaining
-	if _phase_time_remaining <= 6.0:
-		timer_label.add_theme_color_override("font_color", Color(1.0, 0.44, 0.38, 1.0))
-	else:
-		timer_label.add_theme_color_override("font_color", Color(0.66, 1.0, 0.72, 1.0))
-
-	timer_progress.max_value = _phase_time_max
-	timer_progress.value = _phase_time_remaining
-
-
-func _update_grid_highlights(completed_columns: int) -> void:
-	var cells: Array[Node] = grid_cells_root.get_children()
-	for i: int in range(cells.size()):
-		var cell_rect: ColorRect = cells[i] as ColorRect
-		if cell_rect != null:
-			if i < completed_columns:
-				cell_rect.color = Color(1.0, 0.88, 0.38, 0.42)
-			else:
-				cell_rect.color = Color(0.24, 0.06, 0.08, 0.42)
+func _on_boss_puzzle_timed_out(phase_index: int) -> void:
+	_combo_count = 0
+	aksara_panel.call("set_input_locked", true)
+	aksara_panel.visible = false
+	dodge_zone_border.visible = true
+	aji_saka.global_position = PLAYER_DODGE_START_POS
+	aji_saka.set_movement_enabled(true)
+	hud.call("set_mobile_controls_visible", true)
+	hud.show_notification("Waktu 25 detik habis! HP tetap aman (%d/%d). Kembali menghindari serangan Fase %d!" % [
+		GameManager.hp,
+		GameManager.max_hp,
+		phase_index + 1
+	], 3.0)
 
 
 func _on_counter_solved(_ignored_score: int, _mistakes: int) -> void:
-	if _phase != BossPhase.COUNTER:
-		return
-
-	_phase = BossPhase.PUSH_ANIM
-	_combo_count += 1
 	aksara_panel.visible = false
+	boss_controller.call("on_puzzle_solved")
 
+
+func _on_boss_phase_cleared(new_udheng_progress: int, phase_data: Dictionary) -> void:
+	_combo_count += 1
 	var combo_bonus: int = _combo_count * COMBO_BONUS_STEP
 	var stage_score: int = STAGE_BASE_SCORE + combo_bonus
 	GameManager.add_score(stage_score)
 
-	var round_data: Dictionary = BOSS_ROUNDS[_current_round_index]
-	var target_cloth_width: float = float(round_data["cloth_width"])
-	var target_boss_x: float = float(round_data["boss_x"])
+	var target_cloth_width: float = float(phase_data["cloth_width"])
+	var target_boss_x: float = float(phase_data["boss_x"])
 
-	_update_grid_highlights(_current_round_index + 1)
-	phase_banner_label.text = "JURUS UDHENG BERHASIL! Kain membentang %d/4! (+%d Skor, Kombo x%d)" % [
-		_current_round_index + 1,
-		stage_score,
-		_combo_count
-	]
+	_update_grid_highlights(new_udheng_progress)
+	phase_banner_label.text = "JURUS UDHENG BERHASIL! Kain membentang %d/4! Prabu Dewata Cengkar terdorong mundur!" % new_udheng_progress
 	phase_banner_label.add_theme_color_override("font_color", Color(0.56, 1.0, 0.68, 1.0))
 
 	if _active_tween != null and _active_tween.is_valid():
@@ -767,142 +575,90 @@ func _on_counter_solved(_ignored_score: int, _mistakes: int) -> void:
 	_active_tween.set_parallel(true)
 	_active_tween.tween_property(udheng_cloth, "size:x", target_cloth_width, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_active_tween.tween_property(udheng_cloth, "modulate", Color(1.38, 1.28, 0.9, 1.0), 0.25)
-	_active_tween.tween_property(boss_node, "position:x", target_boss_x, 0.65).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_active_tween.tween_property(boss_node, "modulate", Color(1.0, 0.42, 0.42, 1.0), 0.18)
+	_active_tween.tween_property(boss_controller, "position:x", target_boss_x, 0.65).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_active_tween.tween_property(boss_controller, "modulate", Color(1.0, 0.42, 0.42, 1.0), 0.18)
 	_active_tween.chain().tween_property(udheng_cloth, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.25)
-	_active_tween.parallel().tween_property(boss_node, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.25)
+	_active_tween.parallel().tween_property(boss_controller, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.25)
 	await _active_tween.finished
 
-	if not is_inside_tree() or _phase != BossPhase.PUSH_ANIM:
+	if not is_inside_tree():
 		return
 
-	var next_round: int = _current_round_index + 1
-	if next_round < BOSS_ROUNDS.size():
-		hud.show_notification("Kain Udheng %d/4! (+%d Skor) Bersiap untuk Ronde %d!" % [next_round, stage_score, next_round + 1], 2.5)
-		await get_tree().create_timer(0.6).timeout
-		if not is_inside_tree() or _phase != BossPhase.PUSH_ANIM:
+	if new_udheng_progress < 4:
+		hud.show_notification("Kain Udheng %d/4 aktif & tersimpan! Bersiap untuk Fase %d!" % [new_udheng_progress, new_udheng_progress + 1], 2.5)
+		dodge_zone_border.visible = true
+		aji_saka.global_position = PLAYER_DODGE_START_POS
+		aji_saka.set_movement_enabled(true)
+		hud.call("set_mobile_controls_visible", true)
+		await get_tree().create_timer(0.55).timeout
+		if not is_inside_tree() or GameManager.hp <= 0:
 			return
-		_start_dodge_phase(next_round)
-	else:
-		await _play_boss_defeat_finale(stage_score)
+	boss_controller.call("continue_after_push_anim")
 
 
-func _play_boss_defeat_finale(final_stage_score: int) -> void:
-	_phase = BossPhase.FINISHED
-	boss_emote.call("hide_emote")
-	phase_banner_label.text = "KAIN UDHENG PENUH (4/4)! Prabu Dewata Cengkar terdorong melewati Tebing Karang! (+%d Skor)" % final_stage_score
+func _on_boss_defeated() -> void:
+	_set_udheng_seal_active(false)
+	dodge_zone_border.visible = false
+	aksara_panel.visible = false
+	aji_saka.set_movement_enabled(false)
+	hud.call("set_mobile_controls_visible", false)
+
+	phase_banner_label.text = "KAIN UDHENG PENUH (4/4)! Prabu Dewata Cengkar terlempar ke Laut Selatan!"
 	phase_banner_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.68, 1.0))
 
 	if aji_saka.has_method("shake_camera"):
-		aji_saka.call("shake_camera", 11.0, 0.6)
+		aji_saka.call("shake_camera", 10.0, 0.55)
 
 	if world_modulate != null:
 		var dawn_tween: Tween = create_tween()
-		dawn_tween.tween_property(world_modulate, "color", Color(1.0, 1.0, 1.0, 1.0), 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		dawn_tween.tween_property(world_modulate, "color", Color(1.0, 1.0, 1.0, 1.0), 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 	if _active_tween != null and _active_tween.is_valid():
 		_active_tween.kill()
 
 	_active_tween = create_tween()
 	_active_tween.set_parallel(true)
-	_active_tween.tween_property(boss_node, "position:x", 2065.0, 0.95).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_active_tween.tween_property(boss_node, "rotation", TAU * 1.35, 0.95)
-	_active_tween.tween_property(boss_node, "scale", Vector2(0.42, 0.42), 0.95)
-	_active_tween.tween_property(boss_node, "modulate:a", 0.0, 0.35).set_delay(0.62)
+	_active_tween.tween_property(boss_controller, "position:x", 2065.0, 0.95).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_active_tween.tween_property(boss_controller, "rotation", TAU * 1.35, 0.95)
+	_active_tween.tween_property(boss_controller, "scale", Vector2(0.42, 0.42), 0.95)
+	_active_tween.tween_property(boss_controller, "modulate:a", 0.0, 0.35).set_delay(0.62)
 
 	var arc_tween: Tween = create_tween()
-	arc_tween.tween_property(boss_node, "position:y", 490.0, 0.30).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	arc_tween.tween_property(boss_node, "position:y", 735.0, 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	arc_tween.tween_property(boss_controller, "position:y", 490.0, 0.30).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	arc_tween.tween_property(boss_controller, "position:y", 735.0, 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await _active_tween.finished
 
 	if not is_inside_tree():
 		return
 
-	boss_node.visible = false
+	boss_controller.visible = false
 	splash_effect.visible = true
 	if aji_saka.has_method("shake_camera"):
-		aji_saka.call("shake_camera", 8.0, 0.35)
+		aji_saka.call("shake_camera", 7.0, 0.3)
 
 	var splash_tween: Tween = create_tween()
 	splash_tween.set_parallel(true)
 	splash_tween.tween_property(splash_effect, "scale", Vector2(1.7, 1.3), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	splash_tween.tween_property(splash_effect, "modulate:a", 0.0, 0.55)
 
+	DialogueManager.set_flag("level3_boss_defeated", true)
 	GameManager.unlock_all_aksara()
-	GameManager.play_sfx("victory")
-	GameManager.play_bgm("gamelan_bgm")
-	hud.show_notification("Prabu Dewata Cengkar Dikalahkan! Aksara Ma-Ga-Ba-Tha-Nga Terbuka!", 3.2)
+	SaveManager.save_game()
+	AudioManager.play_sfx("victory")
+	AudioManager.play_bgm("gamelan_bgm")
+	hud.show_notification("Prabu Dewata Cengkar Dikalahkan! Medangkamulan kembali damai — menuju Epilog...", 3.0)
 
-	await get_tree().create_timer(2.2).timeout
+	await get_tree().create_timer(2.0).timeout
 	if not is_inside_tree():
 		return
-	get_tree().change_scene_to_file(REFLECTION_QUIZ_SCENE_PATH)
-
-
-func _on_counter_wrong(remaining_hp: int) -> void:
-	if _phase != BossPhase.COUNTER:
-		return
-	_combo_count = 0
-	aksara_panel.call("set_input_locked", true)
-
-	if remaining_hp <= 0:
-		return
-
-	_phase = BossPhase.PUSH_ANIM
-	var token: int = _phase_token
-	_play_boss_attack_flash()
-	hud.show_notification("Susunan salah! (-1 HP, sisa %d/%d) Kembali ke FASE DODGE Ronde %d!" % [
-		remaining_hp,
-		GameManager.max_hp,
-		_current_round_index + 1
-	], 2.8)
-
-	await get_tree().create_timer(1.0).timeout
-	if not is_inside_tree() or token != _phase_token or GameManager.hp <= 0:
-		return
-	_start_dodge_phase(_current_round_index)
-
-
-func _on_counter_timeout() -> void:
-	if _phase != BossPhase.COUNTER:
-		return
-	_combo_count = 0
-	aksara_panel.call("set_input_locked", true)
-	GameManager.take_damage(1)
-	GameManager.play_sfx("wrong")
-
-	if GameManager.hp <= 0:
-		return
-
-	_phase = BossPhase.PUSH_ANIM
-	var token: int = _phase_token
-	_play_boss_attack_flash()
-	aksara_panel.call(
-		"show_external_feedback",
-		"Waktu Counter habis! (-1 HP, sisa %d/%d) Kembali ke FASE DODGE!" % [GameManager.hp, GameManager.max_hp],
-		Color(1.0, 0.5, 0.38, 1.0)
-	)
-	hud.show_notification("Waktu Counter habis! (-1 HP) Kembali ke FASE DODGE Ronde %d!" % (_current_round_index + 1), 2.8)
-
-	await get_tree().create_timer(1.0).timeout
-	if not is_inside_tree() or token != _phase_token or GameManager.hp <= 0:
-		return
-	_start_dodge_phase(_current_round_index)
-
-
-func _play_boss_attack_flash() -> void:
-	var hit_tween: Tween = create_tween()
-	hit_tween.tween_property(boss_node, "scale", Vector2(1.16, 1.16), 0.12)
-	hit_tween.tween_property(boss_node, "scale", Vector2(1.0, 1.0), 0.16)
-	if aji_saka.has_method("start_invincibility"):
-		aji_saka.call("start_invincibility", 0.8)
+	get_tree().change_scene_to_file(EPILOGUE_CUTSCENE_SCENE_PATH)
 
 
 func _on_game_over() -> void:
-	_phase_token += 1
-	_phase = BossPhase.GAME_OVER
-	_clear_all_projectiles()
-	boss_emote.call("hide_emote")
+	_intro_token += 1
+	_in_boss_intro = false
+	boss_controller.call("halt_for_game_over")
+	_set_udheng_seal_active(false)
 	_set_zone1_guards_enabled(false)
 	aksara_panel.call("set_input_locked", true)
 	aksara_panel.visible = false
@@ -917,17 +673,28 @@ func _on_game_over() -> void:
 func _on_retry_requested() -> void:
 	if world_modulate != null:
 		world_modulate.color = PALACE_MODULATE_COLOR
+	aksara_panel.call("set_input_locked", true)
+	aksara_panel.visible = false
 	hud.refresh_all()
 	if _boss_started:
-		GameManager.play_bgm("boss_gamelan")
+		AudioManager.play_bgm("boss_gamelan")
 		if aji_saka.has_method("set_camera_limits"):
 			aji_saka.call("set_camera_limits", 920, 340, 2200, 1060)
-		_reset_boss_visuals()
+		var preserved_progress: int = clampi(int(boss_controller.get("udheng_progress")), 0, 3)
+		_restore_boss_visuals_for_progress(preserved_progress)
 		boss_timer_panel.visible = true
-		_start_dodge_phase(0)
-		hud.show_notification("Pertarungan Boss diulang di Arena (Ronde 1)! HP pulih (%d/%d)." % [GameManager.hp, GameManager.max_hp], 2.8)
+		dodge_zone_border.visible = true
+		aji_saka.global_position = PLAYER_DODGE_START_POS
+		aji_saka.set_movement_enabled(true)
+		hud.call("set_mobile_controls_visible", true)
+		boss_controller.call("retry_current_phase")
+		hud.show_notification("Retry Arena Boss: Dilanjutkan dari Fase %d/4 (Udheng %d/4 dipertahankan, HP %d/%d)!" % [
+			preserved_progress + 1,
+			preserved_progress,
+			GameManager.hp,
+			GameManager.max_hp
+		], 3.2)
 	else:
-		_phase = BossPhase.EXPLORE_ZONE1
 		_set_zone1_guards_enabled(true)
 		aji_saka.set_movement_enabled(true)
 		hud.call("set_mobile_controls_visible", true)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_dialog_box.png" id="2_box"]
@@ -7,6 +7,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/scroll_icon.png" id="5_scroll"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="6_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/mobile_controls.tscn" id="7_mobile_controls"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="8_pause_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/encyclopedia_panel.tscn" id="9_encyclopedia"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="10_inventory"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_stats"]
 content_margin_left = 18.0
@@ -125,12 +128,23 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="DamageFlash" type="ColorRect" parent="RootControl"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.14, 0.12, 0)
+
 [node name="StatsPanel" type="PanelContainer" parent="RootControl"]
 layout_mode = 1
 anchors_preset = 0
 offset_left = 32.0
 offset_top = 28.0
-offset_right = 408.0
+offset_right = 420.0
 offset_bottom = 164.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_stats")
@@ -143,10 +157,10 @@ theme_override_constants/separation = 6
 [node name="HpRow" type="HBoxContainer" parent="RootControl/StatsPanel/VBoxContainer"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="Heart1" type="TextureRect" parent="RootControl/StatsPanel/VBoxContainer/HpRow"]
-custom_minimum_size = Vector2(24, 24)
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("3_heart")
@@ -154,7 +168,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Heart2" type="TextureRect" parent="RootControl/StatsPanel/VBoxContainer/HpRow"]
-custom_minimum_size = Vector2(24, 24)
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("3_heart")
@@ -162,7 +176,23 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Heart3" type="TextureRect" parent="RootControl/StatsPanel/VBoxContainer/HpRow"]
-custom_minimum_size = Vector2(24, 24)
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart4" type="TextureRect" parent="RootControl/StatsPanel/VBoxContainer/HpRow"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart5" type="TextureRect" parent="RootControl/StatsPanel/VBoxContainer/HpRow"]
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("3_heart")
@@ -172,8 +202,8 @@ stretch_mode = 5
 [node name="HpLabel" type="Label" parent="RootControl/StatsPanel/VBoxContainer/HpRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.72, 0.68, 1)
-theme_override_font_sizes/font_size = 17
-text = "(3/3) [Tutorial]"
+theme_override_font_sizes/font_size = 16
+text = "(5/5)"
 
 [node name="ScoreRow" type="HBoxContainer" parent="RootControl/StatsPanel/VBoxContainer"]
 layout_mode = 2
@@ -192,11 +222,13 @@ stretch_mode = 5
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.54, 1)
 theme_override_font_sizes/font_size = 17
-text = "Skor: 0"
+text = "Skor: 0 / 100"
 
 [node name="LontarRow" type="HBoxContainer" parent="RootControl/StatsPanel/VBoxContainer"]
 layout_mode = 2
-mouse_filter = 2
+tooltip_text = "Klik untuk membuka Inventaris Lontar [I]"
+mouse_filter = 0
+mouse_default_cursor_shape = 2
 theme_override_constants/separation = 8
 
 [node name="ScrollIcon" type="TextureRect" parent="RootControl/StatsPanel/VBoxContainer/LontarRow"]
@@ -209,9 +241,10 @@ stretch_mode = 5
 
 [node name="LontarLabel" type="Label" parent="RootControl/StatsPanel/VBoxContainer/LontarRow"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.84, 0.96, 0.84, 1)
 theme_override_font_sizes/font_size = 16
-text = "Lontar: 0/3"
+text = "Lontar: 0/3 [I]"
 
 [node name="ExplorationRow" type="HBoxContainer" parent="RootControl/StatsPanel/VBoxContainer"]
 layout_mode = 2
@@ -224,14 +257,33 @@ theme_override_colors/font_color = Color(0.76, 0.92, 1, 1)
 theme_override_font_sizes/font_size = 15
 text = "Eksplorasi: 0/5 (Mural/Rahasia)"
 
+[node name="EncyclopediaButton" type="Button" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -354.0
+offset_top = 28.0
+offset_right = -230.0
+offset_bottom = 66.0
+grow_horizontal = 0
+focus_mode = 0
+tooltip_text = "Buka Ensiklopedia 20 Aksara [Tab]"
+theme_override_colors/font_color = Color(0.86, 0.98, 0.88, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_audio_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_audio_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_audio_btn_hover")
+text = "Ensiklopedia"
+
 [node name="AudioButton" type="Button" parent="RootControl"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -156.0
+offset_left = -224.0
 offset_top = 28.0
-offset_right = -32.0
+offset_right = -126.0
 offset_bottom = 66.0
 grow_horizontal = 0
 focus_mode = 0
@@ -241,7 +293,26 @@ theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_audio_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_audio_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_audio_btn_hover")
-text = "Suara: Aktif"
+text = "Suara: On"
+
+[node name="PauseButton" type="Button" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -120.0
+offset_top = 28.0
+offset_right = -32.0
+offset_bottom = 66.0
+grow_horizontal = 0
+focus_mode = 0
+tooltip_text = "Jeda Permainan [Esc]"
+theme_override_colors/font_color = Color(1, 0.94, 0.72, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_audio_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_audio_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_audio_btn_hover")
+text = "|| Pause"
 
 [node name="CompassPanel" type="PanelContainer" parent="RootControl"]
 visible = false
@@ -437,6 +508,12 @@ wait_time = 2.8
 one_shot = true
 
 [node name="MobileControls" parent="." instance=ExtResource("7_mobile_controls")]
+
+[node name="EncyclopediaPanel" parent="." instance=ExtResource("9_encyclopedia")]
+
+[node name="InventoryPanel" parent="." instance=ExtResource("10_inventory")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("8_pause_menu")]
 
 [node name="SettingsLayer" type="CanvasLayer" parent="."]
 process_mode = 3

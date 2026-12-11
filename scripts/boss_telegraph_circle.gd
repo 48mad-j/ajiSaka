@@ -4,7 +4,7 @@ signal attack_finished()
 
 const DEFAULT_WARN_DURATION: float = 0.7
 const DEFAULT_ACTIVE_DURATION: float = 0.25
-const HIT_INVINCIBILITY_DURATION: float = 1.15
+const HIT_INVINCIBILITY_DURATION: float = 1.5
 const CIRCLE_SEGMENTS: int = 28
 
 @onready var warning_root: Node2D = $WarningRoot
@@ -160,8 +160,15 @@ func _try_damage_player(body: Node2D) -> void:
 	if (inv_timer_val is float or inv_timer_val is int) and float(inv_timer_val) > 0.0:
 		return
 
-	_has_damaged_player = true
-	GameManager.take_damage(1)
-	GameManager.play_sfx("wrong")
-	if GameManager.hp > 0 and body.has_method("start_invincibility"):
-		body.call("start_invincibility", HIT_INVINCIBILITY_DURATION)
+	var damaged: bool = false
+	if body.has_method("apply_physical_damage"):
+		damaged = bool(body.call("apply_physical_damage", global_position, 1))
+	else:
+		GameManager.take_damage(1, global_position)
+		AudioManager.play_sfx("wrong")
+		if GameManager.hp > 0 and body.has_method("start_invincibility"):
+			body.call("start_invincibility", HIT_INVINCIBILITY_DURATION)
+		damaged = true
+
+	if damaged:
+		_has_damaged_player = true

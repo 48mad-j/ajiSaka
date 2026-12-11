@@ -21,88 +21,88 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 36.0
-offset_top = -272.0
-offset_right = 272.0
-offset_bottom = -36.0
+offset_left = 82.0
+offset_top = -218.0
+offset_right = 234.0
+offset_bottom = -66.0
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="DPadBaseRing" type="TextureRect" parent="RootControl/LeftPadAnchor"]
-layout_mode = 0
-offset_right = 236.0
-offset_bottom = 236.0
+[node name="JoystickBase" type="TextureRect" parent="RootControl/LeftPadAnchor"]
+modulate = Color(1, 1, 1, 0.75)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="UpButton" type="TouchScreenButton" parent="RootControl/LeftPadAnchor"]
-position = Vector2(80, 12)
-passby_press = true
-action = "move_up"
-
-[node name="Label" type="Label" parent="RootControl/LeftPadAnchor/UpButton"]
-offset_right = 76.0
-offset_bottom = 76.0
+[node name="DirUp" type="Label" parent="RootControl/LeftPadAnchor/JoystickBase"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 6.0
+offset_right = 92.0
+offset_bottom = 28.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.95, 0.78, 0.95)
-theme_override_colors/font_outline_color = Color(0.12, 0.07, 0.03, 0.95)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.92, 0.66, 0.72)
+theme_override_font_sizes/font_size = 13
 text = "▲"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DownButton" type="TouchScreenButton" parent="RootControl/LeftPadAnchor"]
-position = Vector2(80, 148)
-passby_press = true
-action = "move_down"
-
-[node name="Label" type="Label" parent="RootControl/LeftPadAnchor/DownButton"]
-offset_right = 76.0
-offset_bottom = 76.0
+[node name="DirDown" type="Label" parent="RootControl/LeftPadAnchor/JoystickBase"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 124.0
+offset_right = 92.0
+offset_bottom = 146.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.95, 0.78, 0.95)
-theme_override_colors/font_outline_color = Color(0.12, 0.07, 0.03, 0.95)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.92, 0.66, 0.72)
+theme_override_font_sizes/font_size = 13
 text = "▼"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="LeftButton" type="TouchScreenButton" parent="RootControl/LeftPadAnchor"]
-position = Vector2(12, 80)
-passby_press = true
-action = "move_left"
-
-[node name="Label" type="Label" parent="RootControl/LeftPadAnchor/LeftButton"]
-offset_right = 76.0
-offset_bottom = 76.0
+[node name="DirLeft" type="Label" parent="RootControl/LeftPadAnchor/JoystickBase"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 60.0
+offset_right = 28.0
+offset_bottom = 92.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.95, 0.78, 0.95)
-theme_override_colors/font_outline_color = Color(0.12, 0.07, 0.03, 0.95)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.92, 0.66, 0.72)
+theme_override_font_sizes/font_size = 13
 text = "◀"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RightButton" type="TouchScreenButton" parent="RootControl/LeftPadAnchor"]
-position = Vector2(148, 80)
-passby_press = true
-action = "move_right"
-
-[node name="Label" type="Label" parent="RootControl/LeftPadAnchor/RightButton"]
-offset_right = 76.0
-offset_bottom = 76.0
+[node name="DirRight" type="Label" parent="RootControl/LeftPadAnchor/JoystickBase"]
+layout_mode = 0
+offset_left = 124.0
+offset_top = 60.0
+offset_right = 146.0
+offset_bottom = 92.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.95, 0.78, 0.95)
-theme_override_colors/font_outline_color = Color(0.12, 0.07, 0.03, 0.95)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.92, 0.66, 0.72)
+theme_override_font_sizes/font_size = 13
 text = "▶"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="JoystickKnob" type="TextureRect" parent="RootControl/LeftPadAnchor"]
+modulate = Color(1, 1, 1, 0.75)
+layout_mode = 0
+offset_left = 45.0
+offset_top = 45.0
+offset_right = 107.0
+offset_bottom = 107.0
+pivot_offset = Vector2(31, 31)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="RightActionAnchor" type="Control" parent="RootControl"]
 layout_mode = 1
@@ -111,42 +111,64 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -272.0
-offset_top = -236.0
-offset_right = -36.0
-offset_bottom = -36.0
+offset_left = -258.0
+offset_top = -184.0
+offset_right = -86.0
+offset_bottom = -66.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="DashButton" type="TouchScreenButton" parent="RootControl/RightActionAnchor"]
-position = Vector2(18, 36)
-action = "dash"
+[node name="DashButton" type="TextureRect" parent="RootControl/RightActionAnchor"]
+modulate = Color(1, 1, 1, 0.75)
+layout_mode = 0
+offset_right = 72.0
+offset_bottom = 72.0
+pivot_offset = Vector2(36, 36)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="RootControl/RightActionAnchor/DashButton"]
-offset_right = 86.0
-offset_bottom = 86.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.88, 0.98, 1, 0.96)
-theme_override_colors/font_outline_color = Color(0.06, 0.12, 0.16, 0.95)
+theme_override_colors/font_color = Color(0.9, 0.98, 1, 0.98)
+theme_override_colors/font_outline_color = Color(0.06, 0.12, 0.16, 0.96)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 text = "DASH"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="InteractButton" type="TouchScreenButton" parent="RootControl/RightActionAnchor"]
-position = Vector2(132, 96)
-action = "interact"
+[node name="InteractButton" type="TextureRect" parent="RootControl/RightActionAnchor"]
+modulate = Color(1, 1, 1, 0.75)
+layout_mode = 0
+offset_left = 84.0
+offset_top = 30.0
+offset_right = 172.0
+offset_bottom = 118.0
+pivot_offset = Vector2(44, 44)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="RootControl/RightActionAnchor/InteractButton"]
-offset_right = 104.0
-offset_bottom = 104.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.95, 0.76, 0.98)
-theme_override_colors/font_outline_color = Color(0.16, 0.09, 0.03, 0.95)
+theme_override_colors/font_color = Color(1, 0.96, 0.78, 0.98)
+theme_override_colors/font_outline_color = Color(0.16, 0.09, 0.03, 0.96)
 theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "AKSI"
 horizontal_alignment = 1
 vertical_alignment = 1

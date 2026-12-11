@@ -7,9 +7,10 @@
 size = Vector2(46, 46)
 
 [node name="PushBlock" type="CharacterBody2D"]
-z_index = 1
+z_index = 2
 collision_layer = 16
-collision_mask = 17
+collision_mask = 19
+motion_mode = 1
 script = ExtResource("1_script")
 
 [node name="Visual" type="Node2D" parent="."]

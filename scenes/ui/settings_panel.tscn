@@ -92,7 +92,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="SettingsBox" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(580, 440)
+custom_minimum_size = Vector2(580, 490)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_settings_panel")
 
@@ -101,20 +101,52 @@ layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/SettingsBox/MarginContainer"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.89, 0.5, 1)
-theme_override_font_sizes/font_size = 28
-text = "Pengaturan Audio"
+theme_override_font_sizes/font_size = 26
+text = "Pengaturan Audio & Kontrol"
 horizontal_alignment = 1
 
 [node name="Divider" type="Panel" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer"]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_divider")
+
+[node name="MasterSection" type="VBoxContainer" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MasterHeader" type="HBoxContainer" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/MasterSection"]
+layout_mode = 2
+
+[node name="MasterLabel" type="Label" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/MasterSection/MasterHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.94, 0.86, 1)
+theme_override_font_sizes/font_size = 17
+text = "Volume Utama (Master)"
+
+[node name="MasterPercentLabel" type="Label" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/MasterSection/MasterHeader"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.48, 1)
+theme_override_font_sizes/font_size = 17
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MasterSlider" type="HSlider" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer/MasterSection"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_slider_bg")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_fill")
+max_value = 1.0
+step = 0.05
+value = 1.0
 
 [node name="BgmSection" type="VBoxContainer" parent="CenterContainer/SettingsBox/MarginContainer/VBoxContainer"]
 layout_mode = 2
