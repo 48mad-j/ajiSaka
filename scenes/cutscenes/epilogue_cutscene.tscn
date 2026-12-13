@@ -317,7 +317,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.56, 1)
 theme_override_font_sizes/font_size = 15
-text = "Epilog (SC-09) — Pendopo Keraton Damai"
+text = "Epilog — Pendopo Keraton Damai"
 vertical_alignment = 1
 
 [node name="SkipButton" type="Button" parent="CutsceneUI/RootControl"]

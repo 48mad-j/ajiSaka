@@ -244,7 +244,7 @@ func _setup_scene_stage(scene_num: int) -> void:
 		1:
 			_build_stage_tilemap(TILESET_MAJETHI_TEX, 1)
 			stage_tint.color = Color(1.0, 0.87, 0.68, 1.0)
-			scene_badge_label.text = "Prolog (SC-01) — Pesisir Pulau Majethi"
+			scene_badge_label.text = "Prolog — Pesisir Pulau Majethi"
 
 			aji_saka_actor.visible = true
 			dora_actor.visible = true
@@ -265,7 +265,7 @@ func _setup_scene_stage(scene_num: int) -> void:
 		2:
 			_build_stage_tilemap(TILESET_MAJETHI_TEX, 1)
 			stage_tint.color = Color(1.0, 0.82, 0.6, 1.0)
-			scene_badge_label.text = "Prolog (SC-02) — Amanah Keris Pusaka di Majethi"
+			scene_badge_label.text = "Prolog — Amanah Keris Pusaka di Majethi"
 
 			aji_saka_actor.visible = true
 			dora_actor.visible = true
@@ -289,7 +289,7 @@ func _setup_scene_stage(scene_num: int) -> void:
 		3:
 			_build_stage_tilemap(TILESET_MAJETHI_TEX, 3)
 			stage_tint.color = Color(0.98, 0.96, 0.88, 1.0)
-			scene_badge_label.text = "Prolog (SC-03) — Prasasti Penjagaan Pulau Majethi"
+			scene_badge_label.text = "Prolog — Prasasti Penjagaan Pulau Majethi"
 
 			aji_saka_actor.visible = true
 			dora_actor.visible = true

@@ -1,5 +1,5 @@
 const APK_DOWNLOAD_URL =
-  "https://github.com/48mad-j/ajiSaka/releases/download/1.0.0/AjiSaka_Misteri_Aksara_Medangkamulan.apk";
+  "https://github.com/48mad-j/ajiSaka/releases/latest/download/AjiSaka_Misteri_Aksara_Medangkamulan.apk";
 
 const AKSARA_LIST = [
   { name: "Ha", file: "aksara_01_ha_active.png", row: 1, meaning: "Ada utusan", note: "Dibaca 'ho' atau 'a' lembut (konsonan h ringan / vokal terbuka ala Jawa).", desc: "Aksara pembuka Hanacaraka; melambangkan awal kisah dua utusan setia Aji Saka." },

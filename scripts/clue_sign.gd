@@ -4,6 +4,7 @@ signal player_nearby_changed(is_nearby: bool, prompt_text: String)
 signal clue_opened(title: String, clue_text: String, sign_node: Node)
 
 @export var title: String = "Mural Kuno"
+@export var world_label: String = ""
 @export_multiline var clue_text: String = "Petunjuk kuno..."
 
 var has_been_read: bool = false
@@ -37,13 +38,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _refresh_visual() -> void:
+	var display_label: String = world_label if not world_label.is_empty() else title
 	if has_been_read:
 		glow_poly.color = Color(0.38, 0.94, 0.56, 0.25)
-		sign_label.text = "%s ✓" % title
+		sign_label.text = "%s ✓" % display_label
 		sign_label.add_theme_color_override("font_color", Color(0.64, 1.0, 0.72, 1.0))
 	else:
 		glow_poly.color = Color(1.0, 0.84, 0.34, 0.24)
-		sign_label.text = title
+		sign_label.text = display_label
 		sign_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.64, 1.0))
 
 

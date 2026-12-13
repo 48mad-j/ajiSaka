@@ -14,7 +14,6 @@ const TILESET_MAJETHI_TEX: Texture2D = preload("res://assets/tilesets/tileset_ma
 @onready var lever_gate_candi: Node2D = $LeverGateCandi
 @onready var heal_item_north: Area2D = $HealItemNorth
 @onready var clue_sign_hub: Area2D = $ClueSignHub
-@onready var block_reset_zone: Area2D = $BlockResetZone
 @onready var prasasti: Area2D = $Prasasti
 @onready var sembada_npc: CharacterBody2D = $SembadaNpc
 @onready var carryable_torch: Area2D = $CarryableTorchMajethi
@@ -35,8 +34,8 @@ const TILESET_MAJETHI_TEX: Texture2D = preload("res://assets/tilesets/tileset_ma
 var _active_prompts: Dictionary = {}
 var _activated_plates: int = 0
 var _total_plates: int = 2
-var _player_near_reset_stone: bool = false
 var _compass_refresh_timer: float = 0.0
+var _current_zone_id: String = ""
 
 
 func _ready() -> void:
@@ -75,7 +74,8 @@ func _ready() -> void:
 
 	_connect_signals()
 	_update_mission_compass()
-	hud.show_notification("Pulau Majethi (4 Penjuru): Jelajahi Utara, Barat, & Selatan! Ikuti Kompas Misi di kanan atas. (Shift/Spasi: Dash, R: Reset Balok, Esc: Pause)", 5.0)
+	_current_zone_id = _detect_player_zone()
+	hud.show_notification("✦ Alun-Alun Prasasti Majethi ✦  Jelajahi Utara, Barat, & Selatan! (Shift/Spasi: Dash, R: Reset Balok, Esc: Pause)", 4.6)
 
 
 func _remove_already_collected_lontars() -> void:
@@ -105,9 +105,6 @@ func _connect_signals() -> void:
 
 	clue_sign_hub.connect("player_nearby_changed", _on_interactable_nearby_changed.bind(clue_sign_hub.get_instance_id()))
 	clue_sign_hub.connect("clue_opened", _on_clue_opened)
-
-	block_reset_zone.body_entered.connect(_on_reset_zone_body_entered)
-	block_reset_zone.body_exited.connect(_on_reset_zone_body_exited)
 
 	prasasti.call("set_active_plates_count", 0)
 	prasasti.connect("player_nearby_changed", _on_interactable_nearby_changed.bind(prasasti.get_instance_id()))
@@ -156,6 +153,42 @@ func _process(delta: float) -> void:
 		_compass_refresh_timer = 0.0
 		_update_mission_compass()
 		_refresh_reset_blocks_button()
+		_check_zone_banner_transition()
+
+
+func _detect_player_zone() -> String:
+	var p: Vector2 = aji_saka.global_position
+	if p.x >= 960.0 and p.x <= 1660.0 and p.y >= 640.0 and p.y <= 1160.0:
+		return "alun_alun"
+	if p.y < 600.0:
+		return "hutan_utara"
+	if p.x < 780.0 and p.y >= 600.0 and p.y <= 1300.0:
+		return "pantai_barat"
+	if p.y > 1220.0:
+		return "reruntuhan_selatan"
+	if p.x > 1860.0 and p.y >= 680.0 and p.y <= 1100.0:
+		return "dermaga_timur"
+	return _current_zone_id
+
+
+func _check_zone_banner_transition() -> void:
+	if aksara_panel.visible or dialogue_panel.visible or level_complete_panel.visible:
+		return
+	var next_zone: String = _detect_player_zone()
+	if next_zone.is_empty() or next_zone == _current_zone_id:
+		return
+	_current_zone_id = next_zone
+	match next_zone:
+		"alun_alun":
+			hud.show_notification("✦ Alun-Alun Prasasti Majethi ✦", 2.2)
+		"hutan_utara":
+			hud.show_notification("✦ Zona Utara: Hutan Bambu ✦", 2.2)
+		"pantai_barat":
+			hud.show_notification("✦ Zona Barat: Pantai & Dermaga Tua ✦", 2.2)
+		"reruntuhan_selatan":
+			hud.show_notification("✦ Zona Selatan: Reruntuhan Candi ✦", 2.2)
+		"dermaga_timur":
+			hud.show_notification("✦ Dermaga Timur Majethi ✦", 2.2)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -169,18 +202,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			_reset_unlocked_push_blocks()
 			return
 
-	if _player_near_reset_stone and event.is_action_pressed("interact"):
-		get_viewport().set_input_as_handled()
-		if aji_saka.has_method("mark_interact_consumed"):
-			aji_saka.call("mark_interact_consumed")
-		_reset_unlocked_push_blocks()
-
 
 func _refresh_reset_blocks_button() -> void:
 	if reset_blocks_button == null:
 		return
-	var modal_open: bool = aksara_panel.visible or dialogue_panel.visible or level_complete_panel.visible or hud.call("is_info_popup_open")
-	reset_blocks_button.visible = (not modal_open) and (_activated_plates < _total_plates)
+	var modal_open: bool = aksara_panel.visible or dialogue_panel.visible or level_complete_panel.visible or bool(hud.call("is_info_popup_open"))
+	if hud.has_method("is_any_panel_open"):
+		modal_open = modal_open or bool(hud.call("is_any_panel_open"))
+	var tree_paused: bool = get_tree() != null and get_tree().paused
+	reset_blocks_button.visible = (not modal_open) and (not tree_paused) and (_activated_plates < _total_plates)
 
 
 func _reset_unlocked_push_blocks() -> void:
@@ -357,20 +387,6 @@ func _on_heal_item_collected(_healed: bool, message: String) -> void:
 func _on_clue_opened(title: String, clue_text: String, _sign_node: Node) -> void:
 	GameManager.register_clue_read("l1_clue_hub")
 	hud.call("show_info_popup", title, clue_text)
-
-
-func _on_reset_zone_body_entered(body: Node2D) -> void:
-	if not body.is_in_group("player"):
-		return
-	_player_near_reset_stone = true
-	_on_interactable_nearby_changed(true, "[E] atau [R] Reset Posisi Balok Batu", block_reset_zone.get_instance_id())
-
-
-func _on_reset_zone_body_exited(body: Node2D) -> void:
-	if not body.is_in_group("player"):
-		return
-	_player_near_reset_stone = false
-	_on_interactable_nearby_changed(false, "", block_reset_zone.get_instance_id())
 
 
 func _on_checkpoint_retry_requested() -> void:

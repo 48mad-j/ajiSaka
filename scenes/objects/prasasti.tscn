@@ -10,7 +10,7 @@ radius = 92.0
 size = Vector2(64, 48)
 
 [node name="Prasasti" type="Area2D"]
-z_index = 1
+z_index = 0
 collision_layer = 4
 collision_mask = 2
 script = ExtResource("1_script")

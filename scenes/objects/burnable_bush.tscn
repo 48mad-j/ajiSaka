@@ -9,7 +9,7 @@ size = Vector2(76, 62)
 radius = 64.0
 
 [node name="BurnableBush" type="StaticBody2D"]
-z_index = 1
+z_index = 0
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1_script")

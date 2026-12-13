@@ -7,6 +7,7 @@ const BLOCKING_MODAL_NAMES: PackedStringArray = [
 	"AksaraPanel",
 	"DialoguePanel",
 	"SettingsPanel",
+	"CreditsPanel",
 	"LevelCompletePanel",
 	"BossIntroPanel",
 	"InfoOverlay"

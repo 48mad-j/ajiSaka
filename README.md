@@ -6,7 +6,7 @@
 **Game Edukasi 2D Action-Puzzle Adventure untuk Mengenal & Menguasai 20 Aksara Jawa Nglegena (Ha–Nga)** — dibuat dengan **Godot Engine 4.7.2** untuk Android & PC.
 
 🌐 **Halaman Resmi & Unduh APK:** [https://48mad-j.github.io/ajiSaka/](https://48mad-j.github.io/ajiSaka/)  
-📥 **Direct Download APK (v1.0.0):** [AjiSaka_Misteri_Aksara_Medangkamulan.apk](https://github.com/48mad-j/ajiSaka/releases/download/1.0.0/AjiSaka_Misteri_Aksara_Medangkamulan.apk)  
+📥 **Direct Download APK (v1.1.0):** [AjiSaka_Misteri_Aksara_Medangkamulan.apk](https://github.com/48mad-j/ajiSaka/releases/latest/download/AjiSaka_Misteri_Aksara_Medangkamulan.apk)  
 📦 **Semua Rilis:** [GitHub Releases](https://github.com/48mad-j/ajiSaka/releases)
 
 ![Layar Judul Aji Saka: Misteri Aksara Medangkamulan](docs/assets/preview_title.png)
@@ -24,7 +24,7 @@
 ---
 
 ## Cara Instal di HP Android
-1. Buka halaman resmi [https://48mad-j.github.io/ajiSaka/](https://48mad-j.github.io/ajiSaka/) atau unduh langsung [APK v1.0.0](https://github.com/48mad-j/ajiSaka/releases/download/1.0.0/AjiSaka_Misteri_Aksara_Medangkamulan.apk).
+1. Buka halaman resmi [https://48mad-j.github.io/ajiSaka/](https://48mad-j.github.io/ajiSaka/) atau unduh langsung [APK v1.1.0](https://github.com/48mad-j/ajiSaka/releases/latest/download/AjiSaka_Misteri_Aksara_Medangkamulan.apk).
 2. Buka file `.apk` dari notifikasi unduhan atau *File Manager*.
 3. Izinkan *Install unknown apps / Sumber tidak dikenal*, lalu ketuk **Install**.
 4. Mainkan dalam orientasi **Landscape** (100% gratis & offline, minimum Android 8.0 ARM64).

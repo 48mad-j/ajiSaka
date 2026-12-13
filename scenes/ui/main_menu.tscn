@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://bnxtdg110ibci"]
+[gd_scene load_steps=22 format=3 uid="uid://bnxtdg110ibci"]
 
 [ext_resource type="Script" uid="uid://b2vlm7568b8wc" path="res://scripts/main_menu.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/title_live_wallpaper.tscn" id="2_wallpaper"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://c78p8nyb8y4bb" path="res://assets/sprites/ui/ui_button_pressed.png" id="6_btn_press"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="7_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/encyclopedia_panel.tscn" id="8_encyclopedia"]
+[ext_resource type="PackedScene" path="res://scenes/ui/credits_panel.tscn" id="9_credits"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tap"]
 
@@ -363,11 +364,11 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_action_bar")
 
 [node name="ButtonRow" type="HBoxContainer" parent="ActionMenuDock/ActionVBox/ActionBarPanel"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="StartButton" type="Button" parent="ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow" unique_id=677794182]
-custom_minimum_size = Vector2(226, 52)
+custom_minimum_size = Vector2(208, 52)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
@@ -379,7 +380,7 @@ theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
 text = "Mulai Petualangan"
 
 [node name="ContinueButton" type="Button" parent="ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow"]
-custom_minimum_size = Vector2(150, 52)
+custom_minimum_size = Vector2(134, 52)
 layout_mode = 2
 disabled = true
 mouse_default_cursor_shape = 2
@@ -394,7 +395,7 @@ theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
 text = "Lanjutkan"
 
 [node name="EncyclopediaButton" type="Button" parent="ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow"]
-custom_minimum_size = Vector2(166, 52)
+custom_minimum_size = Vector2(152, 52)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.88, 0.98, 0.88, 1)
@@ -406,7 +407,7 @@ theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
 text = "Ensiklopedia"
 
 [node name="InstructionsButton" type="Button" parent="ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow" unique_id=1477972046]
-custom_minimum_size = Vector2(142, 52)
+custom_minimum_size = Vector2(128, 52)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
@@ -417,8 +418,20 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
 theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
 text = "Petunjuk"
 
+[node name="CreditsButton" type="Button" parent="ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow"]
+custom_minimum_size = Vector2(116, 52)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.68, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
+text = "Kredit"
+
 [node name="QuitButton" type="Button" parent="ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow" unique_id=162981412]
-custom_minimum_size = Vector2(124, 52)
+custom_minimum_size = Vector2(114, 52)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.84, 1)
@@ -428,6 +441,26 @@ theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_hover")
 theme_override_styles/hover = SubResource("StyleBoxTexture_btn_hover")
 theme_override_styles/focus = SubResource("StyleBoxTexture_btn_hover")
 text = "Keluar"
+
+[node name="CreditsCornerButton" type="Button" parent="."]
+visible = false
+texture_filter = 1
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -158.0
+offset_top = 28.0
+offset_right = -100.0
+offset_bottom = 86.0
+grow_horizontal = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_gear_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_gear_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_gear_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_gear_hover")
+icon_alignment = 1
 
 [node name="SettingsCornerButton" type="Button" parent="." unique_id=1116928979]
 visible = false
@@ -518,6 +551,8 @@ layout_mode = 1
 
 [node name="EncyclopediaPanel" parent="." instance=ExtResource("8_encyclopedia")]
 pause_tree_when_open = false
+
+[node name="CreditsPanel" parent="." instance=ExtResource("9_credits")]
 
 [node name="IntroFadeOverlay" type="ColorRect" parent="."]
 layout_mode = 1

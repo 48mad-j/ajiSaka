@@ -7,7 +7,7 @@
 size = Vector2(46, 46)
 
 [node name="PushBlock" type="CharacterBody2D"]
-z_index = 2
+z_index = 0
 collision_layer = 16
 collision_mask = 19
 motion_mode = 1

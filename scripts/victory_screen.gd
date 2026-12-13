@@ -40,7 +40,9 @@ const AKSARA_ROWS: Array[Dictionary] = [
 @onready var status_label: Label = $CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/SummaryRow/GameScoreBox/VBoxContainer/StatusLabel
 @onready var play_again_button: Button = $CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/ButtonRow/PlayAgainButton
 @onready var hanacaraka_song_button: Button = $CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/ButtonRow/HanacarakaSongButton
+@onready var credits_button: Button = $CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/ButtonRow/CreditsButton
 @onready var main_menu_button: Button = $CenterContainer/VictoryPanel/MarginContainer/VBoxContainer/ButtonRow/MainMenuButton
+@onready var credits_panel: CanvasLayer = $CreditsPanel
 
 
 func _ready() -> void:
@@ -54,7 +56,10 @@ func _ready() -> void:
 
 	play_again_button.pressed.connect(_on_play_again_pressed)
 	hanacaraka_song_button.pressed.connect(_on_hanacaraka_song_pressed)
+	credits_button.pressed.connect(_on_credits_pressed)
 	main_menu_button.pressed.connect(_on_main_menu_pressed)
+	if credits_panel != null:
+		credits_panel.connect("panel_closed", _on_credits_closed)
 	if AudioManager != null:
 		AudioManager.aksara_voice_started.connect(_on_voice_state_changed)
 		AudioManager.aksara_voice_finished.connect(_on_voice_state_changed)
@@ -235,6 +240,18 @@ func _refresh_hanacaraka_song_button() -> void:
 		hanacaraka_song_button.text = "■ Hentikan Hanacaraka"
 	else:
 		hanacaraka_song_button.text = "▶ Putar Lagu Hanacaraka"
+
+
+func _on_credits_pressed() -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx("pickup")
+	if credits_panel != null and credits_panel.has_method("open_panel"):
+		credits_panel.call("open_panel")
+
+
+func _on_credits_closed() -> void:
+	if credits_button != null:
+		credits_button.grab_focus()
 
 
 func _on_main_menu_pressed() -> void:

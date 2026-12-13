@@ -8,6 +8,7 @@
 *.keystore
 *.jks
 export_credentials.cfg
+export_presets.cfg
 
 # Temporary plugin update cache
 addons/.godot_ai_update/

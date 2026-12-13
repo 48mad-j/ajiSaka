@@ -301,7 +301,7 @@ func _setup_scene_stage(scene_num: int) -> void:
 			# SC-09: Pendopo Keraton Damai (Cerah penuh)
 			_build_stage_tilemap(TILESET_ISTANA_TEX, 1)
 			stage_tint.color = Color(1.0, 1.0, 1.0, 1.0)
-			scene_badge_label.text = "Epilog (SC-09) — Pendopo Keraton Damai"
+			scene_badge_label.text = "Epilog — Pendopo Keraton Damai"
 
 			aji_saka_actor.visible = true
 			aji_saka_actor.position = Vector2(930.0, 495.0)
@@ -319,7 +319,7 @@ func _setup_scene_stage(scene_num: int) -> void:
 			# SC-10: Pulau Majethi — Dora & Sembada
 			_build_stage_tilemap(TILESET_MAJETHI_TEX, 2)
 			stage_tint.color = Color(0.96, 0.82, 0.64, 1.0)
-			scene_badge_label.text = "Epilog (SC-10) — Pertemuan Dora & Sembada di Majethi"
+			scene_badge_label.text = "Epilog — Pertemuan Dora & Sembada di Majethi"
 
 			aji_saka_actor.visible = false
 			dora_actor.visible = true
@@ -337,7 +337,7 @@ func _setup_scene_stage(scene_num: int) -> void:
 			# SC-11: Visual Puitis Ramah Anak (Siluet Gelap + Ascending Light tanpa darah)
 			stage_tilemap.clear()
 			stage_tint.color = Color(1.0, 1.0, 1.0, 1.0)
-			scene_badge_label.text = "Epilog (SC-11) — Kesetiaan Amanah (Cahaya Keabadian)"
+			scene_badge_label.text = "Epilog — Kesetiaan Amanah (Cahaya Keabadian)"
 
 			aji_saka_actor.visible = false
 			dora_actor.visible = true
@@ -361,7 +361,7 @@ func _setup_scene_stage(scene_num: int) -> void:
 			# SC-12: Refleksi Hanacaraka
 			_build_stage_tilemap(TILESET_ISTANA_TEX, 1)
 			stage_tint.color = Color(1.0, 0.96, 0.88, 1.0)
-			scene_badge_label.text = "Epilog (SC-12) — Lahirnya 20 Aksara Jawa (Hanacaraka)"
+			scene_badge_label.text = "Epilog — Lahirnya 20 Aksara Jawa (Hanacaraka)"
 
 			aji_saka_actor.visible = true
 			aji_saka_actor.position = Vector2(970.0, 520.0)

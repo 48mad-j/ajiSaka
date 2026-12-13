@@ -38,14 +38,17 @@ const LOADING_BAR_DURATION: float = 0.8
 @onready var continue_button: Button = $ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow/ContinueButton
 @onready var encyclopedia_button: Button = $ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow/EncyclopediaButton
 @onready var instructions_button: Button = $ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow/InstructionsButton
+@onready var credits_button: Button = $ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow/CreditsButton
 @onready var quit_button: Button = $ActionMenuDock/ActionVBox/ActionBarPanel/ButtonRow/QuitButton
 
+@onready var credits_corner_button: Button = $CreditsCornerButton
 @onready var settings_corner_button: Button = $SettingsCornerButton
 
 @onready var instructions_overlay: ColorRect = $InstructionsOverlay
 @onready var close_instructions_button: Button = $InstructionsOverlay/CenterContainer/InstructionsPanel/MarginContainer/VBoxContainer/CloseInstructionsButton
 @onready var settings_panel: Control = $SettingsPanel
 @onready var encyclopedia_panel: CanvasLayer = $EncyclopediaPanel
+@onready var credits_panel: CanvasLayer = $CreditsPanel
 @onready var intro_fade_overlay: ColorRect = $IntroFadeOverlay
 
 var current_phase: TitlePhase = TitlePhase.INTRO_ANIM
@@ -68,6 +71,7 @@ func _ready() -> void:
 	GameManager.set_state(GameManager.GameState.PLAYING)
 
 	_setup_settings_gear_icon()
+	_setup_credits_info_icon()
 
 	# Initial states before Phase 1 starts
 	instructions_overlay.visible = false
@@ -91,6 +95,10 @@ func _ready() -> void:
 	action_menu_dock.visible = false
 	action_menu_dock.modulate.a = 0.0
 
+	credits_corner_button.visible = false
+	credits_corner_button.modulate.a = 0.0
+	credits_corner_button.mouse_filter = Control.MOUSE_FILTER_STOP
+
 	settings_corner_button.visible = false
 	settings_corner_button.modulate.a = 0.0
 	settings_corner_button.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -101,12 +109,14 @@ func _ready() -> void:
 	# Signals
 	tap_catcher.pressed.connect(_on_tap_catcher_activated)
 	tap_catcher.gui_input.connect(_on_tap_catcher_gui_input)
+	credits_corner_button.pressed.connect(_on_credits_pressed)
 	settings_corner_button.pressed.connect(_on_settings_pressed)
 
 	start_button.pressed.connect(_on_start_pressed)
 	continue_button.pressed.connect(_on_continue_pressed)
 	encyclopedia_button.pressed.connect(_on_encyclopedia_pressed)
 	instructions_button.pressed.connect(_on_instructions_pressed)
+	credits_button.pressed.connect(_on_credits_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	close_instructions_button.pressed.connect(_on_close_instructions_pressed)
 
@@ -114,6 +124,8 @@ func _ready() -> void:
 	if encyclopedia_panel != null:
 		encyclopedia_panel.set("allow_shortcut_toggle", false)
 		encyclopedia_panel.connect("panel_closed", _on_encyclopedia_closed)
+	if credits_panel != null:
+		credits_panel.connect("panel_closed", _on_credits_closed)
 	if SaveManager != null and not SaveManager.save_recovery_notice.is_connected(_on_save_recovery_notice):
 		SaveManager.save_recovery_notice.connect(_on_save_recovery_notice)
 
@@ -161,6 +173,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _handle_back_action() -> bool:
+	if credits_panel != null and bool(credits_panel.call("is_panel_open")):
+		credits_panel.call("close_panel", true)
+		return true
 	if instructions_overlay.visible:
 		_on_close_instructions_pressed()
 		return true
@@ -180,6 +195,8 @@ func _is_any_modal_open() -> bool:
 	if settings_panel.visible or instructions_overlay.visible:
 		return true
 	if encyclopedia_panel != null and bool(encyclopedia_panel.call("is_panel_open")):
+		return true
+	if credits_panel != null and bool(credits_panel.call("is_panel_open")):
 		return true
 	return false
 
@@ -247,9 +264,12 @@ func _enter_phase_2_loading_and_tap() -> void:
 	tap_catcher.mouse_filter = Control.MOUSE_FILTER_STOP
 	action_menu_dock.visible = false
 
-	# Reveal top-right Settings gear button smoothly
+	# Reveal top-right Credits ("i") & Settings gear buttons smoothly
+	credits_corner_button.visible = true
 	settings_corner_button.visible = true
 	var gear_tw: Tween = create_tween()
+	gear_tw.set_parallel(true)
+	gear_tw.tween_property(credits_corner_button, "modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	gear_tw.tween_property(settings_corner_button, "modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 	# Show short 0.8s loading progress bar, then cross-fade to "Tap di mana saja untuk memulai"
@@ -439,6 +459,21 @@ func _on_settings_closed() -> void:
 		settings_corner_button.release_focus()
 
 
+func _on_credits_pressed() -> void:
+	if current_phase == TitlePhase.INTRO_ANIM:
+		return
+	AudioManager.play_sfx("pickup")
+	if credits_panel != null and credits_panel.has_method("open_panel"):
+		credits_panel.call("open_panel")
+
+
+func _on_credits_closed() -> void:
+	if current_phase == TitlePhase.ACTION_MENU:
+		credits_button.grab_focus()
+	else:
+		credits_corner_button.release_focus()
+
+
 func _on_quit_pressed() -> void:
 	get_tree().quit()
 
@@ -476,6 +511,13 @@ func _apply_safe_margins() -> void:
 		settings_corner_button.offset_top = top_settings_m
 		settings_corner_button.offset_bottom = top_settings_m + 58.0
 
+	if credits_corner_button != null:
+		var credits_right: float = right_m + 58.0 + 14.0
+		credits_corner_button.offset_left = -(credits_right + 58.0)
+		credits_corner_button.offset_right = -credits_right
+		credits_corner_button.offset_top = top_settings_m
+		credits_corner_button.offset_bottom = top_settings_m + 58.0
+
 	if title_header_anchor != null and not _title_bob_enabled:
 		title_header_anchor.offset_top = _title_base_top
 		title_header_anchor.offset_bottom = _title_base_top + 224.0
@@ -498,6 +540,61 @@ func _setup_settings_gear_icon() -> void:
 	settings_corner_button.icon = _make_pixel_gear_texture()
 	settings_corner_button.text = ""
 	settings_corner_button.tooltip_text = "Pengaturan Audio & Kontrol"
+
+
+func _setup_credits_info_icon() -> void:
+	if credits_corner_button == null:
+		return
+	credits_corner_button.icon = _make_pixel_info_texture()
+	credits_corner_button.text = ""
+	credits_corner_button.tooltip_text = "Kredit & Tim Pengembang"
+
+
+func _make_pixel_info_texture() -> ImageTexture:
+	var s: int = 32
+	var img: Image = Image.create(s, s, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.0, 0.0, 0.0, 0.0))
+
+	var col_gold: Color = Color(1.0, 0.89, 0.48, 1.0)
+	var col_hi: Color = Color(1.0, 0.97, 0.76, 1.0)
+	var col_outline: Color = Color(0.16, 0.1, 0.07, 1.0)
+	var center: Vector2 = Vector2(15.5, 15.5)
+
+	var mask: PackedByteArray = PackedByteArray()
+	mask.resize(s * s)
+	for y: int in range(s):
+		for x: int in range(s):
+			var d: Vector2 = Vector2(float(x), float(y)) - center
+			var r: float = d.length()
+			# Outer circle ring + crisp pixel letter "i" inside
+			var in_ring: bool = (r <= 12.2 and r >= 9.6)
+			var in_dot: bool = (x >= 14 and x <= 17 and y >= 8 and y <= 11)
+			var in_stem: bool = (x >= 14 and x <= 17 and y >= 14 and y <= 22)
+			var in_serif_top: bool = (x >= 12 and x <= 17 and y >= 14 and y <= 15)
+			var in_serif_bot: bool = (x >= 12 and x <= 19 and y >= 21 and y <= 22)
+			var inside: bool = in_ring or in_dot or in_stem or in_serif_top or in_serif_bot
+			mask[y * s + x] = 1 if inside else 0
+
+	for y: int in range(s):
+		for x: int in range(s):
+			if mask[y * s + x] == 1:
+				var is_top_left: bool = (x + y < 30)
+				img.set_pixel(x, y, col_hi if is_top_left and y < 14 else col_gold)
+			else:
+				var adj: bool = false
+				for oy: int in range(-1, 2):
+					for ox: int in range(-1, 2):
+						var nx: int = x + ox
+						var ny: int = y + oy
+						if nx >= 0 and nx < s and ny >= 0 and ny < s and mask[ny * s + nx] == 1:
+							adj = true
+							break
+					if adj:
+						break
+				if adj:
+					img.set_pixel(x, y, col_outline)
+
+	return ImageTexture.create_from_image(img)
 
 
 func _make_pixel_gear_texture() -> ImageTexture:

@@ -534,8 +534,16 @@ func set_mute(muted: bool) -> void:
 	audio_settings_changed.emit()
 
 
+func is_desktop_platform() -> bool:
+	return OS.has_feature("windows") or OS.has_feature("macos") or OS.has_feature("linuxbsd") or OS.has_feature("linux")
+
+
 func is_mobile_platform() -> bool:
-	return DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios")
+	if OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios"):
+		return true
+	if is_desktop_platform():
+		return false
+	return DisplayServer.is_touchscreen_available()
 
 
 func set_show_mobile_controls(enabled: bool) -> void:
@@ -604,7 +612,11 @@ func load_audio_settings() -> void:
 		bgm_volume = clampf(float(cfg.get_value("audio", "bgm_volume", DEFAULT_BGM_VOLUME)), 0.0, 1.0)
 		sfx_volume = clampf(float(cfg.get_value("audio", "sfx_volume", DEFAULT_SFX_VOLUME)), 0.0, 1.0)
 		is_muted = bool(cfg.get_value("audio", "muted", false))
-		show_mobile_controls = bool(cfg.get_value("controls", "show_mobile_controls", default_mobile))
+		if default_mobile:
+			show_mobile_controls = bool(cfg.get_value("controls", "show_mobile_controls", true))
+		else:
+			# Auto-hide touch controls on PC/Windows at startup (still toggleable live in SettingsPanel for PC testing)
+			show_mobile_controls = false
 	else:
 		master_volume = DEFAULT_MASTER_VOLUME
 		bgm_volume = DEFAULT_BGM_VOLUME

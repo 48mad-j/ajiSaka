@@ -4,6 +4,7 @@ const MODAL_NODE_NAMES: PackedStringArray = [
 	"AksaraPanel",
 	"DialoguePanel",
 	"SettingsPanel",
+	"CreditsPanel",
 	"LevelCompletePanel",
 	"BossIntroPanel",
 	"InfoOverlay",
@@ -11,23 +12,25 @@ const MODAL_NODE_NAMES: PackedStringArray = [
 ]
 
 # Ergonomic Thumb-Arc Layout Constants (16:9 PC & 20:9 Android Landscape)
-const LEFT_EDGE_MARGIN: float = 82.0        # 75-90 px from left edge
-const LEFT_BOTTOM_MARGIN: float = 66.0      # 60-72 px from bottom edge
-const RIGHT_EDGE_MARGIN: float = 86.0       # AKSI: 80-95 px from right edge
-const RIGHT_BOTTOM_MARGIN: float = 66.0     # AKSI: 60-72 px from bottom edge
+const LEFT_EDGE_MARGIN: float = 122.0       # 115-130 px from left edge
+const LEFT_BOTTOM_MARGIN: float = 92.0      # 85-100 px from bottom edge
+const RIGHT_EDGE_MARGIN: float = 108.0      # AKSI: 105-120 px from right edge
+const RIGHT_BOTTOM_MARGIN: float = 86.0     # AKSI: 80-95 px from bottom edge
 
-const JOYSTICK_DIAMETER: int = 152          # Radius = 76 px (comfortable 72-80 px)
-const JOYSTICK_RADIUS: float = 76.0
-const KNOB_DIAMETER: int = 62
-const MAX_KNOB_OFFSET: float = 54.0
+const JOYSTICK_DIAMETER: int = 160          # Outer ring diameter 155-165 px (radius 80)
+const JOYSTICK_RADIUS: float = 80.0
+const KNOB_DIAMETER: int = 62               # Knob ~62 px
+const MAX_KNOB_OFFSET: float = 56.0
 const JOYSTICK_DEADZONE: float = 0.15
-const JOYSTICK_HIT_RADIUS: float = 104.0
+const JOYSTICK_HIT_RADIUS: float = 112.0
 
-const INTERACT_DIAMETER: int = 88           # Primary AKSI diameter ~88 px
-const DASH_DIAMETER: int = 72               # Secondary DASH diameter ~72 px
-# RightActionAnchor (172x118): DASH at (0,0) -> 186px from right, 112px from bottom;
-# AKSI at (84,30) -> 86px from right, 66px from bottom; edge-to-edge gap = 19.5 px!
-const RIGHT_ANCHOR_SIZE: Vector2 = Vector2(172.0, 118.0)
+const INTERACT_DIAMETER: int = 100          # Primary AKSI diameter 96-104 px
+const DASH_DIAMETER: int = 80               # Secondary DASH diameter 76-82 px
+# RightActionAnchor (212x100):
+# DASH at (0,2) -> 240px from right, 104px from bottom (within 225-240 & 95-110);
+# AKSI at (112,0) -> 108px from right, 86px from bottom (within 105-120 & 80-95);
+# Clear edge-to-edge gap = 32.3 px (within 30-36 px)!
+const RIGHT_ANCHOR_SIZE: Vector2 = Vector2(212.0, 100.0)
 
 const REST_ALPHA: float = 0.75
 const PRESSED_ALPHA: float = 1.0
@@ -184,10 +187,10 @@ func _update_responsive_margins() -> void:
 			extra_right = clampf(float(win_size.x - safe_rect.end.x) * scale_x, 0.0, 72.0)
 			extra_bottom = clampf(float(win_size.y - safe_rect.end.y) * scale_y, 0.0, 48.0)
 
-	var left_m: float = maxf(LEFT_EDGE_MARGIN, extra_left + 44.0)
-	var left_bottom_m: float = maxf(LEFT_BOTTOM_MARGIN, extra_bottom + 36.0)
-	var right_m: float = maxf(RIGHT_EDGE_MARGIN, extra_right + 46.0)
-	var right_bottom_m: float = maxf(RIGHT_BOTTOM_MARGIN, extra_bottom + 36.0)
+	var left_m: float = maxf(LEFT_EDGE_MARGIN, extra_left + 72.0)
+	var left_bottom_m: float = maxf(LEFT_BOTTOM_MARGIN, extra_bottom + 62.0)
+	var right_m: float = maxf(RIGHT_EDGE_MARGIN, extra_right + 68.0)
+	var right_bottom_m: float = maxf(RIGHT_BOTTOM_MARGIN, extra_bottom + 56.0)
 
 	if left_pad_anchor != null:
 		left_pad_anchor.offset_left = left_m

@@ -43,7 +43,7 @@ size = Vector2(210, 880)
 size = Vector2(144, 100)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_tree"]
-radius = 28.0
+radius = 16.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_well"]
 radius = 30.0
@@ -106,6 +106,7 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [node name="Level2Medangkamulan" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource("1_script")
 
 [node name="WorldModulate" type="CanvasModulate" parent="."]
@@ -204,80 +205,88 @@ position = Vector2(1952, 1520)
 shape = SubResource("RectangleShape2D_river_half")
 
 [node name="VillageHouses" type="Node2D" parent="."]
+y_sort_enabled = true
 
 [node name="House1" type="StaticBody2D" parent="VillageHouses"]
-position = Vector2(250, 620)
+position = Vector2(250, 670)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageHouses/House1"]
+position = Vector2(0, -50)
 texture = ExtResource("10_joglo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageHouses/House1"]
-position = Vector2(0, 14)
+position = Vector2(0, -36)
 shape = SubResource("RectangleShape2D_house")
 
 [node name="House2" type="StaticBody2D" parent="VillageHouses"]
-position = Vector2(520, 720)
+position = Vector2(520, 770)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageHouses/House2"]
+position = Vector2(0, -50)
 texture = ExtResource("10_joglo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageHouses/House2"]
-position = Vector2(0, 14)
+position = Vector2(0, -36)
 shape = SubResource("RectangleShape2D_house")
 
 [node name="House3" type="StaticBody2D" parent="VillageHouses"]
-position = Vector2(250, 1380)
+position = Vector2(250, 1430)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageHouses/House3"]
+position = Vector2(0, -50)
 texture = ExtResource("10_joglo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageHouses/House3"]
-position = Vector2(0, 14)
+position = Vector2(0, -36)
 shape = SubResource("RectangleShape2D_house")
 
 [node name="House4" type="StaticBody2D" parent="VillageHouses"]
-position = Vector2(520, 1340)
+position = Vector2(520, 1390)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageHouses/House4"]
+position = Vector2(0, -50)
 texture = ExtResource("10_joglo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageHouses/House4"]
-position = Vector2(0, 14)
+position = Vector2(0, -36)
 shape = SubResource("RectangleShape2D_house")
 
 [node name="House5" type="StaticBody2D" parent="VillageHouses"]
-position = Vector2(1240, 1450)
+position = Vector2(1240, 1500)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageHouses/House5"]
+position = Vector2(0, -50)
 texture = ExtResource("10_joglo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageHouses/House5"]
-position = Vector2(0, 14)
+position = Vector2(0, -36)
 shape = SubResource("RectangleShape2D_house")
 
 [node name="House6" type="StaticBody2D" parent="VillageHouses"]
-position = Vector2(1540, 620)
+position = Vector2(1540, 670)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageHouses/House6"]
+position = Vector2(0, -50)
 texture = ExtResource("10_joglo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageHouses/House6"]
-position = Vector2(0, 14)
+position = Vector2(0, -36)
 shape = SubResource("RectangleShape2D_house")
 
 [node name="VillageDecor" type="Node2D" parent="."]
+y_sort_enabled = true
 
 [node name="NorthWell" type="StaticBody2D" parent="VillageDecor"]
 position = Vector2(1610, 260)
@@ -308,107 +317,107 @@ horizontal_alignment = 1
 shape = SubResource("CircleShape2D_well")
 
 [node name="TreeNW1" type="StaticBody2D" parent="VillageDecor"]
-position = Vector2(200, 220)
+position = Vector2(200, 251)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeNW1"]
-position = Vector2(0, -24)
+position = Vector2(0, -55)
 texture = ExtResource("19_tree")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeNW1"]
-position = Vector2(0, 14)
+position = Vector2(0, -10)
 shape = SubResource("CircleShape2D_tree")
 
 [node name="TreeNW2" type="StaticBody2D" parent="VillageDecor"]
-position = Vector2(560, 220)
+position = Vector2(560, 251)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeNW2"]
-position = Vector2(0, -24)
+position = Vector2(0, -55)
 texture = ExtResource("19_tree")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeNW2"]
-position = Vector2(0, 14)
+position = Vector2(0, -10)
 shape = SubResource("CircleShape2D_tree")
 
 [node name="TreeN1" type="StaticBody2D" parent="VillageDecor"]
-position = Vector2(940, 180)
+position = Vector2(940, 211)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeN1"]
-position = Vector2(0, -24)
+position = Vector2(0, -55)
 texture = ExtResource("19_tree")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeN1"]
-position = Vector2(0, 14)
+position = Vector2(0, -10)
 shape = SubResource("CircleShape2D_tree")
 
 [node name="TreeN2" type="StaticBody2D" parent="VillageDecor"]
-position = Vector2(1740, 210)
+position = Vector2(1740, 241)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeN2"]
-position = Vector2(0, -24)
+position = Vector2(0, -55)
 texture = ExtResource("19_tree")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeN2"]
-position = Vector2(0, 14)
+position = Vector2(0, -10)
 shape = SubResource("CircleShape2D_tree")
 
 [node name="TreeSW1" type="StaticBody2D" parent="VillageDecor"]
-position = Vector2(200, 1780)
+position = Vector2(200, 1811)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeSW1"]
-position = Vector2(0, -24)
+position = Vector2(0, -55)
 texture = ExtResource("19_tree")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeSW1"]
-position = Vector2(0, 14)
+position = Vector2(0, -10)
 shape = SubResource("CircleShape2D_tree")
 
 [node name="TreeSW2" type="StaticBody2D" parent="VillageDecor"]
-position = Vector2(540, 1780)
+position = Vector2(540, 1811)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeSW2"]
-position = Vector2(0, -24)
+position = Vector2(0, -55)
 texture = ExtResource("19_tree")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeSW2"]
-position = Vector2(0, 14)
+position = Vector2(0, -10)
 shape = SubResource("CircleShape2D_tree")
 
 [node name="TreeS1" type="StaticBody2D" parent="VillageDecor"]
-position = Vector2(960, 1840)
+position = Vector2(960, 1871)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeS1"]
-position = Vector2(0, -24)
+position = Vector2(0, -55)
 texture = ExtResource("19_tree")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeS1"]
-position = Vector2(0, 14)
+position = Vector2(0, -10)
 shape = SubResource("CircleShape2D_tree")
 
 [node name="TreeS2" type="StaticBody2D" parent="VillageDecor"]
-position = Vector2(1740, 1800)
+position = Vector2(1740, 1831)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="VillageDecor/TreeS2"]
-position = Vector2(0, -24)
+position = Vector2(0, -55)
 texture = ExtResource("19_tree")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="VillageDecor/TreeS2"]
-position = Vector2(0, 14)
+position = Vector2(0, -10)
 shape = SubResource("CircleShape2D_tree")
 
 [node name="StartCheckpoint" parent="." instance=ExtResource("4_checkpoint")]
@@ -422,6 +431,7 @@ checkpoint_name = "Checkpoint 2B (Pasar & Sungai)"
 checkpoint_id = "level2_tahap_2b"
 
 [node name="LivingNPCs" type="Node2D" parent="."]
+y_sort_enabled = true
 
 [node name="MbokRandaNpc" parent="LivingNPCs" instance=ExtResource("16_living_npc")]
 position = Vector2(520, 845)
@@ -489,6 +499,7 @@ bush_label = "Semak Berduri Selatan"
 bonus_score = 30
 
 [node name="DestructibleProps" type="Node2D" parent="."]
+y_sort_enabled = true
 
 [node name="PropGuciRumah1" parent="DestructibleProps" instance=ExtResource("23_destructible")]
 position = Vector2(340, 820)
@@ -562,6 +573,7 @@ position = Vector2(1140, 1680)
 position = Vector2(556, 668)
 
 [node name="ClueSigns" type="Node2D" parent="."]
+y_sort_enabled = true
 
 [node name="ClueSignNorth" parent="ClueSigns" instance=ExtResource("17_clue_sign")]
 position = Vector2(1490, 280)
@@ -587,6 +599,7 @@ position = Vector2(740, 1840)
 item_label = "Ramuan Rahasia Selatan"
 
 [node name="Guards" type="Node2D" parent="."]
+y_sort_enabled = true
 
 [node name="GuardPatrol1" parent="Guards" instance=ExtResource("3_guard")]
 position = Vector2(840, 700)

@@ -50,7 +50,7 @@ func _pick_up_by(player: Node2D) -> void:
 	if not bool(player.call("pick_up_torch", self)):
 		return
 	is_carried = true
-	z_index = 5
+	z_index = 2
 	status_label.visible = false
 	player_nearby_changed.emit(false, "")
 	GameManager.play_sfx("pickup")
@@ -60,7 +60,7 @@ func _pick_up_by(player: Node2D) -> void:
 func on_dropped(drop_pos: Vector2) -> void:
 	is_carried = false
 	global_position = drop_pos
-	z_index = 2
+	z_index = 0
 	status_label.visible = true
 	torch_dropped.emit()
 	call_deferred("_refresh_prompt_after_drop")

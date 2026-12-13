@@ -58,6 +58,7 @@ const CUTSCENE_BEATS: Array[Dictionary] = [
 	}
 ]
 
+@onready var sea_tilemap: TileMapLayer = $SeaTileMap
 @onready var stage_tilemap: TileMapLayer = $StageTileMap
 @onready var stage_tint: CanvasModulate = $StageTint
 @onready var cutscene_camera: Camera2D = $CutsceneCamera
@@ -118,7 +119,8 @@ func _ready() -> void:
 	fade_overlay.visible = true
 	fade_overlay.color = Color(0.0, 0.0, 0.0, 1.0)
 	dialogue_label.text = ""
-	continue_hint_label.visible = false
+	continue_hint_label.visible = true
+	continue_hint_label.modulate.a = 0.0
 
 	call_deferred("_begin_cutscene")
 
@@ -131,7 +133,7 @@ func _process(delta: float) -> void:
 			_finish_typewriter()
 		else:
 			dialogue_label.visible_characters = chars_to_show
-	elif not _is_transitioning and not _is_exiting and continue_hint_label.visible:
+	elif not _is_transitioning and not _is_exiting and continue_hint_label.modulate.a > 0.01:
 		_hint_pulse_time += delta
 		continue_hint_label.modulate.a = 0.65 + 0.35 * sin(_hint_pulse_time * 4.2)
 
@@ -189,7 +191,7 @@ func _show_beat(beat_index: int) -> void:
 
 	if target_scene != _current_scene_number:
 		_is_transitioning = true
-		continue_hint_label.visible = false
+		continue_hint_label.modulate.a = 0.0
 		if _current_scene_number != 0:
 			await _fade_screen(1.0, 0.42)
 		if _is_exiting or not is_inside_tree():
@@ -218,10 +220,10 @@ func _setup_scene_stage(scene_num: int) -> void:
 	medangkamulan_props.visible = (scene_num == 2)
 
 	if scene_num == 1:
-		# SC-05: Dermaga Pulau Majethi (Senja Cerah)
+		# Dermaga Pulau Majethi (Senja Cerah)
 		_build_stage_tilemap(TILESET_MAJETHI_TEX, 1)
 		stage_tint.color = Color(1.0, 0.9, 0.72, 1.0)
-		scene_badge_label.text = "Keberangkatan (SC-05) — Dermaga Pulau Majethi"
+		scene_badge_label.text = "Keberangkatan — Dermaga Pulau Majethi"
 
 		sembada_actor.visible = true
 		sembada_actor.position = Vector2(855.0, 492.0)
@@ -231,7 +233,7 @@ func _setup_scene_stage(scene_num: int) -> void:
 		boat_aji_sprite.visible = true
 		boat_dora_sprite.visible = true
 		_boat_base_y = 515.0
-		boat_actor.position = Vector2(1040.0, _boat_base_y)
+		boat_actor.position = Vector2(1140.0, _boat_base_y)
 
 		aji_saka_actor.visible = false
 		dora_actor.visible = false
@@ -239,27 +241,27 @@ func _setup_scene_stage(scene_num: int) -> void:
 		cutscene_camera.position = Vector2(980.0, 505.0)
 		cutscene_camera.zoom = Vector2(1.08, 1.08)
 	else:
-		# SC-06: Perbatasan Medangkamulan (Muram)
+		# Perbatasan Medangkamulan (Muram)
 		_build_stage_tilemap(TILESET_DESA_TEX, 2)
 		stage_tint.color = Color(0.56, 0.60, 0.74, 1.0)
-		scene_badge_label.text = "Kedatangan (SC-06) — Perbatasan Medangkamulan"
+		scene_badge_label.text = "Kedatangan — Perbatasan Medangkamulan"
 
 		sembada_actor.visible = false
 		boat_actor.visible = true
 		boat_aji_sprite.visible = false
 		boat_dora_sprite.visible = false
-		_boat_base_y = 520.0
-		boat_actor.position = Vector2(720.0, _boat_base_y)
+		_boat_base_y = 524.0
+		boat_actor.position = Vector2(610.0, _boat_base_y)
 
 		aji_saka_actor.visible = true
-		aji_saka_actor.position = Vector2(890.0, 505.0)
+		aji_saka_actor.position = Vector2(900.0, 494.0)
 		aji_saka_sprite.frame_coords = Vector2i(0, 2)
 
 		dora_actor.visible = true
-		dora_actor.position = Vector2(810.0, 530.0)
+		dora_actor.position = Vector2(826.0, 534.0)
 		dora_sprite.frame_coords = Vector2i(0, 2)
 
-		cutscene_camera.position = Vector2(960.0, 510.0)
+		cutscene_camera.position = Vector2(910.0, 505.0)
 		cutscene_camera.zoom = Vector2(1.12, 1.12)
 
 
@@ -282,8 +284,8 @@ func _run_beat_action(action_name: String) -> void:
 
 		"boat_land_java":
 			var land_tw: Tween = create_tween()
-			land_tw.tween_property(boat_actor, "position:x", 765.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			_tween_camera(Vector2(980.0, 505.0), Vector2(1.18, 1.18), 1.4)
+			land_tw.tween_property(boat_actor, "position:x", 666.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			_tween_camera(Vector2(930.0, 505.0), Vector2(1.16, 1.16), 1.4)
 
 		"dora_observe_village":
 			dora_emote.call("show_emote", "?", 1.8)
@@ -303,7 +305,8 @@ func _apply_dialogue_box(beat: Dictionary) -> void:
 	_full_text_length = full_text.length()
 	_type_progress = 0.0
 	_is_typing = true
-	continue_hint_label.visible = false
+	continue_hint_label.visible = true
+	continue_hint_label.modulate.a = 0.0
 
 	var portrait_key: String = str(beat.get("portrait", ""))
 	var portrait_tex: Texture2D = null
@@ -366,7 +369,21 @@ func _finish_to_level_2() -> void:
 
 
 func _build_stage_tilemap(tileset_tex: Texture2D, scene_num: int) -> void:
+	sea_tilemap.clear()
 	stage_tilemap.clear()
+
+	# Unified deep-blue ocean water layer (identical tile & color across SC-05 and SC-06, zero checkerboard)
+	var sea_ts: TileSet = TileSet.new()
+	sea_ts.tile_size = Vector2i(64, 64)
+	var sea_atlas: TileSetAtlasSource = TileSetAtlasSource.new()
+	sea_atlas.texture = TILESET_DESA_TEX
+	sea_atlas.texture_region_size = Vector2i(64, 64)
+	sea_atlas.create_tile(Vector2i(0, 1))
+	sea_ts.add_source(sea_atlas, 0)
+	sea_tilemap.tile_set = sea_ts
+	# Neutralize warm StageTint on scene 1 so rendered ocean blue matches scene 2 exactly
+	sea_tilemap.modulate = Color(0.56, 0.6667, 1.0278, 1.0) if scene_num == 1 else Color(1.0, 1.0, 1.0, 1.0)
+
 	var ts: TileSet = TileSet.new()
 	ts.tile_size = Vector2i(64, 64)
 	var atlas: TileSetAtlasSource = TileSetAtlasSource.new()
@@ -380,30 +397,36 @@ func _build_stage_tilemap(tileset_tex: Texture2D, scene_num: int) -> void:
 
 	for x: int in range(34):
 		for y: int in range(19):
-			var tile: Vector2i = Vector2i(0, 0)
 			if scene_num == 1:
-				# Dermaga Timur Majethi: land on west, sandy shore, wooden pier, open sea east
+				# Dermaga Timur Majethi: land on west, sandy shore, wooden pier over uniform deep-blue sea east
 				if x >= 16:
-					tile = Vector2i(3, 1) if (x + y) % 2 == 0 else Vector2i(2, 1)
-				elif x >= 14:
+					sea_tilemap.set_cell(Vector2i(x, y), 0, Vector2i(0, 1))
+					if y >= 7 and y <= 8 and x == 16:
+						stage_tilemap.set_cell(Vector2i(x, y), 0, Vector2i(2, 2))
+					continue
+				var tile: Vector2i = Vector2i(0, 0)
+				if x >= 14:
 					tile = Vector2i(0, 2)
 				else:
 					tile = Vector2i(1, 0) if (x * 5 + y * 7) % 3 == 0 else Vector2i(0, 0)
-				if y >= 7 and y <= 8 and x >= 11 and x <= 16:
+				if y >= 7 and y <= 8 and x >= 11:
 					tile = Vector2i(2, 2) # wooden pier
+				stage_tilemap.set_cell(Vector2i(x, y), 0, tile)
 			else:
-				# Perbatasan Medangkamulan: dark sea west, muddy village road east
+				# Perbatasan Medangkamulan: uniform deep-blue sea west (x <= 11), sandy beach (x 12..13), village east
 				if x <= 11:
-					tile = Vector2i(0, 1)
-				elif x == 12:
-					tile = Vector2i(1, 1)
+					sea_tilemap.set_cell(Vector2i(x, y), 0, Vector2i(0, 1))
+					continue
+				var tile2: Vector2i = Vector2i(0, 0)
+				if x == 12 or x == 13:
+					tile2 = Vector2i(1, 1)
 				elif y <= 3 or y >= 13:
-					tile = Vector2i(3, 2)
+					tile2 = Vector2i(3, 2)
 				elif y >= 7 and y <= 8:
-					tile = Vector2i(2, 0)
+					tile2 = Vector2i(2, 0)
 				else:
-					tile = Vector2i(1, 0) if (x + y) % 4 == 0 else Vector2i(0, 0)
-			stage_tilemap.set_cell(Vector2i(x, y), 0, tile)
+					tile2 = Vector2i(1, 0) if (x + y) % 4 == 0 else Vector2i(0, 0)
+				stage_tilemap.set_cell(Vector2i(x, y), 0, tile2)
 
 
 func _apply_safe_margins() -> void:
