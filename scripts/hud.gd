@@ -8,6 +8,7 @@ const TEX_HEART_FULL: Texture2D = preload("res://assets/sprites/ui/heart_full.pn
 const TEX_HEART_EMPTY: Texture2D = preload("res://assets/sprites/ui/heart_empty.png")
 const SAFE_MARGIN_X: float = 32.0
 const SAFE_MARGIN_Y: float = 28.0
+const COMPASS_TEXT_UPDATE_INTERVAL: float = 0.15
 
 @export var total_lontar_required: int = 3
 
@@ -51,6 +52,9 @@ var _heart_icons: Array[TextureRect] = []
 var _objective_target_node: Node2D = null
 var _objective_target_pos: Vector2 = Vector2.ZERO
 var _has_objective_target: bool = false
+var _cached_player: Node2D = null
+var _compass_text_timer: float = 0.0
+var _last_distance_text: String = ""
 var _info_opened_frame: int = -1
 var _damage_flash_tween: Tween = null
 
@@ -76,21 +80,28 @@ func _ready() -> void:
 		pause_menu.connect("settings_requested", _on_pause_settings_requested)
 		pause_menu.connect("checkpoint_retry_requested", _on_pause_checkpoint_retry_requested)
 
-	GameManager.hp_changed.connect(_on_hp_changed)
-	GameManager.damage_taken.connect(_on_damage_taken)
-	GameManager.score_changed.connect(_on_score_changed)
-	GameManager.lontar_collected.connect(_on_lontar_collected)
-	GameManager.collection_updated.connect(_update_exploration_display)
-	if AksaraLearningManager != null:
+	if not GameManager.hp_changed.is_connected(_on_hp_changed):
+		GameManager.hp_changed.connect(_on_hp_changed)
+	if not GameManager.damage_taken.is_connected(_on_damage_taken):
+		GameManager.damage_taken.connect(_on_damage_taken)
+	if not GameManager.score_changed.is_connected(_on_score_changed):
+		GameManager.score_changed.connect(_on_score_changed)
+	if not GameManager.lontar_collected.is_connected(_on_lontar_collected):
+		GameManager.lontar_collected.connect(_on_lontar_collected)
+	if not GameManager.collection_updated.is_connected(_update_exploration_display):
+		GameManager.collection_updated.connect(_update_exploration_display)
+	if AksaraLearningManager != null and not AksaraLearningManager.score_updated.is_connected(_on_learning_score_updated):
 		AksaraLearningManager.score_updated.connect(_on_learning_score_updated)
-	AudioManager.audio_settings_changed.connect(_update_audio_button_display)
-	if SaveManager != null:
+	if AudioManager != null and not AudioManager.audio_settings_changed.is_connected(_update_audio_button_display):
+		AudioManager.audio_settings_changed.connect(_update_audio_button_display)
+	if SaveManager != null and not SaveManager.save_recovery_notice.is_connected(_on_save_recovery_notice):
 		SaveManager.save_recovery_notice.connect(_on_save_recovery_notice)
 
 	var vp: Viewport = get_viewport()
 	if vp != null and not vp.size_changed.is_connected(_apply_safe_area_margins):
 		vp.size_changed.connect(_apply_safe_area_margins)
 
+	set_process(false)
 	_apply_safe_area_margins()
 	_update_audio_button_display()
 	refresh_all()
@@ -101,13 +112,80 @@ func _ready() -> void:
 			show_notification(pending_recovery, 4.5)
 
 
-func _process(delta: float) -> void:
-	if not compass_panel.visible or not _has_objective_target:
+func _exit_tree() -> void:
+	if _damage_flash_tween != null and _damage_flash_tween.is_valid():
+		_damage_flash_tween.kill()
+	if GameManager != null:
+		if GameManager.hp_changed.is_connected(_on_hp_changed):
+			GameManager.hp_changed.disconnect(_on_hp_changed)
+		if GameManager.damage_taken.is_connected(_on_damage_taken):
+			GameManager.damage_taken.disconnect(_on_damage_taken)
+		if GameManager.score_changed.is_connected(_on_score_changed):
+			GameManager.score_changed.disconnect(_on_score_changed)
+		if GameManager.lontar_collected.is_connected(_on_lontar_collected):
+			GameManager.lontar_collected.disconnect(_on_lontar_collected)
+		if GameManager.collection_updated.is_connected(_update_exploration_display):
+			GameManager.collection_updated.disconnect(_update_exploration_display)
+	if AksaraLearningManager != null and AksaraLearningManager.score_updated.is_connected(_on_learning_score_updated):
+		AksaraLearningManager.score_updated.disconnect(_on_learning_score_updated)
+	if AudioManager != null and AudioManager.audio_settings_changed.is_connected(_update_audio_button_display):
+		AudioManager.audio_settings_changed.disconnect(_update_audio_button_display)
+	if SaveManager != null and SaveManager.save_recovery_notice.is_connected(_on_save_recovery_notice):
+		SaveManager.save_recovery_notice.disconnect(_on_save_recovery_notice)
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe_area_margins):
+		vp.size_changed.disconnect(_apply_safe_area_margins)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_handle_android_back_request()
+
+
+func _handle_android_back_request() -> void:
+	if settings_panel != null and settings_panel.visible:
+		settings_panel.call("close_panel", true)
+		return
+	if encyclopedia_panel != null and bool(encyclopedia_panel.call("is_panel_open")):
+		encyclopedia_panel.call("close_panel")
+		return
+	if inventory_panel != null and bool(inventory_panel.call("is_panel_open")):
+		inventory_panel.call("close_panel")
+		return
+	if info_overlay != null and info_overlay.visible:
+		close_info_popup()
+		return
+	if pause_menu != null and bool(pause_menu.call("is_pause_open")):
+		pause_menu.call("close_pause")
 		return
 
-	var player: Node2D = get_tree().get_first_node_in_group("player") as Node2D
-	if player == null or not is_instance_valid(player):
+	# Close closable scene-level modals (AksaraPanel / DialoguePanel) before toggling Pause
+	var scene_root: Node = get_tree().current_scene if get_tree() != null else null
+	if scene_root != null:
+		var aksara_p: Node = scene_root.find_child("AksaraPanel", true, false)
+		if aksara_p is Control and (aksara_p as Control).visible:
+			if bool(aksara_p.get("allow_close")) and not bool(aksara_p.get("is_solved")):
+				aksara_p.call("close_panel")
+			return
+		var dlg_p: Node = scene_root.find_child("DialoguePanel", true, false)
+		if dlg_p is Control and (dlg_p as Control).visible:
+			if dlg_p.has_method("close_panel"):
+				dlg_p.call("close_panel")
+			return
+
+	if pause_menu != null and pause_menu.has_method("toggle_pause"):
+		pause_menu.call("toggle_pause")
+
+
+func _process(delta: float) -> void:
+	if not compass_panel.visible or not _has_objective_target:
+		set_process(false)
 		return
+
+	if _cached_player == null or not is_instance_valid(_cached_player):
+		_cached_player = get_tree().get_first_node_in_group("player") as Node2D
+		if _cached_player == null or not is_instance_valid(_cached_player):
+			return
 
 	var target_pos: Vector2 = _objective_target_pos
 	if _objective_target_node != null:
@@ -116,18 +194,29 @@ func _process(delta: float) -> void:
 		else:
 			_objective_target_node = null
 
-	var to_target: Vector2 = target_pos - player.global_position
-	var dist_px: float = to_target.length()
-	if dist_px > 6.0:
+	var to_target: Vector2 = target_pos - _cached_player.global_position
+	var dist_sq: float = to_target.length_squared()
+	if dist_sq > 36.0:
 		var desired_angle: float = to_target.angle()
 		arrow_pivot.rotation = lerp_angle(arrow_pivot.rotation, desired_angle, minf(1.0, delta * 14.0))
 
+	_compass_text_timer += delta
+	if _compass_text_timer >= COMPASS_TEXT_UPDATE_INTERVAL:
+		_compass_text_timer = 0.0
+		_refresh_compass_distance_text(to_target, sqrt(dist_sq))
+
+
+func _refresh_compass_distance_text(to_target: Vector2, dist_px: float) -> void:
+	var next_text: String
 	if dist_px < 95.0:
-		distance_label.text = "Tujuan tepat di dekatmu!"
+		next_text = "Tujuan tepat di dekatmu!"
 	else:
 		var steps_m: int = maxi(1, int(round(dist_px / 32.0)))
 		var dir_text: String = _angle_to_compass_name(to_target.angle())
-		distance_label.text = "Jarak ~%d m (%s)" % [steps_m, dir_text]
+		next_text = "Jarak ~%d m (%s)" % [steps_m, dir_text]
+	if next_text != _last_distance_text:
+		_last_distance_text = next_text
+		distance_label.text = next_text
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -165,15 +254,20 @@ func set_objective(label_text: String, target_node_or_pos: Variant) -> void:
 		_has_objective_target = true
 
 	arrow_pivot.visible = _has_objective_target
+	_compass_text_timer = COMPASS_TEXT_UPDATE_INTERVAL
 	if not _has_objective_target:
+		_last_distance_text = ""
 		distance_label.text = ""
 	compass_panel.visible = true
+	set_process(_has_objective_target)
 
 
 func hide_objective() -> void:
 	compass_panel.visible = false
 	_objective_target_node = null
 	_has_objective_target = false
+	_last_distance_text = ""
+	set_process(false)
 
 
 func show_info_popup(title: String, body_text: String, portrait: Texture2D = null) -> void:
@@ -206,6 +300,20 @@ func set_mobile_controls_visible(state: bool) -> void:
 
 func is_info_popup_open() -> bool:
 	return info_overlay.visible
+
+
+func is_any_panel_open() -> bool:
+	if info_overlay != null and info_overlay.visible:
+		return true
+	if settings_panel != null and settings_panel.visible:
+		return true
+	if pause_menu != null and pause_menu.has_method("is_pause_open") and bool(pause_menu.call("is_pause_open")):
+		return true
+	if encyclopedia_panel != null and encyclopedia_panel.has_method("is_panel_open") and bool(encyclopedia_panel.call("is_panel_open")):
+		return true
+	if inventory_panel != null and inventory_panel.has_method("is_panel_open") and bool(inventory_panel.call("is_panel_open")):
+		return true
+	return false
 
 
 func show_interaction_prompt(prompt_text: String = "[E] Berinteraksi") -> void:
@@ -256,7 +364,7 @@ func flash_damage() -> void:
 	_damage_flash_tween = create_tween()
 	_damage_flash_tween.tween_property(damage_flash, "color:a", 0.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_damage_flash_tween.tween_callback(func() -> void:
-		if damage_flash != null:
+		if is_instance_valid(damage_flash):
 			damage_flash.visible = false
 	)
 

@@ -63,6 +63,8 @@ var _aksi_touch_index: int = -1
 var _dash_touch_index: int = -1
 var _joy_vector: Vector2 = Vector2.ZERO
 var _joy_owned_actions: Dictionary = {}
+var _popup_check_timer: float = 0.0
+const POPUP_CHECK_INTERVAL: float = 0.10
 
 
 func _ready() -> void:
@@ -75,25 +77,36 @@ func _ready() -> void:
 		vp.size_changed.connect(_on_viewport_size_changed)
 	_update_responsive_margins()
 
-	AudioManager.mobile_controls_changed.connect(_on_mobile_controls_setting_changed)
+	if AudioManager != null and not AudioManager.mobile_controls_changed.is_connected(_on_mobile_controls_setting_changed):
+		AudioManager.mobile_controls_changed.connect(_on_mobile_controls_setting_changed)
 	call_deferred("_cache_scene_modals")
+	set_process(AudioManager != null and AudioManager.show_mobile_controls)
 	_apply_visibility()
 
 
 func _exit_tree() -> void:
 	_release_all_controls()
+	if AudioManager != null and AudioManager.mobile_controls_changed.is_connected(_on_mobile_controls_setting_changed):
+		AudioManager.mobile_controls_changed.disconnect(_on_mobile_controls_setting_changed)
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_on_viewport_size_changed):
+		vp.size_changed.disconnect(_on_viewport_size_changed)
 
 
 func _process(delta: float) -> void:
-	if not AudioManager.show_mobile_controls:
+	if AudioManager == null or not AudioManager.show_mobile_controls:
 		if visible:
 			_apply_visibility()
+		set_process(false)
 		return
 
-	var blocked: bool = _is_any_blocking_popup_open()
-	if blocked != _popup_hidden:
-		_popup_hidden = blocked
-		_apply_visibility()
+	_popup_check_timer += delta
+	if _popup_check_timer >= POPUP_CHECK_INTERVAL:
+		_popup_check_timer = 0.0
+		var blocked: bool = _is_any_blocking_popup_open()
+		if blocked != _popup_hidden:
+			_popup_hidden = blocked
+			_apply_visibility()
 
 	# Smooth spring-back of joystick knob when released
 	if _joy_touch_index == -1 and joystick_knob != null:
@@ -163,7 +176,9 @@ func refresh_modal_cache() -> void:
 	_apply_visibility()
 
 
-func _on_mobile_controls_setting_changed(_enabled: bool) -> void:
+func _on_mobile_controls_setting_changed(enabled: bool) -> void:
+	set_process(enabled)
+	_popup_check_timer = POPUP_CHECK_INTERVAL
 	_apply_visibility()
 
 

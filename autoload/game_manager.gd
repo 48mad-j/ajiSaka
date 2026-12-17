@@ -65,6 +65,7 @@ var level_stats: Dictionary = {}
 var total_game_overs: int = 0
 var pending_load_from_save: bool = false
 var saved_score_components: Dictionary = {"A": 0.0, "P": 0.0, "E": 0.0, "S": 0.0}
+var _aksara_texture_cache: Dictionary = {}
 
 # Backward-compatible audio property bridges forwarding to AudioManager
 var bgm_volume: float:
@@ -98,11 +99,21 @@ var show_mobile_controls: bool:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if get_tree() != null:
+		get_tree().set_quit_on_go_back(false)
 	if AudioManager != null:
 		if not AudioManager.audio_settings_changed.is_connected(_on_audio_settings_changed):
 			AudioManager.audio_settings_changed.connect(_on_audio_settings_changed)
 		if not AudioManager.mobile_controls_changed.is_connected(_on_mobile_controls_changed):
 			AudioManager.mobile_controls_changed.connect(_on_mobile_controls_changed)
+
+
+func _exit_tree() -> void:
+	if AudioManager != null:
+		if AudioManager.audio_settings_changed.is_connected(_on_audio_settings_changed):
+			AudioManager.audio_settings_changed.disconnect(_on_audio_settings_changed)
+		if AudioManager.mobile_controls_changed.is_connected(_on_mobile_controls_changed):
+			AudioManager.mobile_controls_changed.disconnect(_on_mobile_controls_changed)
 
 
 func _on_audio_settings_changed() -> void:
@@ -220,7 +231,11 @@ func get_aksara_texture_path(aksara_name: String, active: bool = false) -> Strin
 
 func get_aksara_texture(aksara_name: String, active: bool = false) -> Texture2D:
 	var path: String = get_aksara_texture_path(aksara_name, active)
-	return load(path) as Texture2D
+	if _aksara_texture_cache.has(path):
+		return _aksara_texture_cache[path] as Texture2D
+	var tex: Texture2D = load(path) as Texture2D
+	_aksara_texture_cache[path] = tex
+	return tex
 
 
 # --- Game State & Level Flow ---

@@ -28,11 +28,14 @@ func _ready() -> void:
 	mobile_controls_check_button.toggled.connect(_on_mobile_controls_toggled)
 	test_sound_button.pressed.connect(_on_test_sound_pressed)
 	close_save_button.pressed.connect(_on_close_save_pressed)
-	AudioManager.audio_settings_changed.connect(_sync_from_audio_manager)
+	if AudioManager != null and not AudioManager.audio_settings_changed.is_connected(_sync_from_audio_manager):
+		AudioManager.audio_settings_changed.connect(_sync_from_audio_manager)
 	_sync_from_audio_manager()
 
 
 func _exit_tree() -> void:
+	if AudioManager != null and AudioManager.audio_settings_changed.is_connected(_sync_from_audio_manager):
+		AudioManager.audio_settings_changed.disconnect(_sync_from_audio_manager)
 	if _did_pause_tree and get_tree() != null:
 		get_tree().paused = false
 		_did_pause_tree = false

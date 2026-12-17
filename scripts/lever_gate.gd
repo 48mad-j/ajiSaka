@@ -73,7 +73,10 @@ func _apply_state(animated: bool) -> void:
 			tween.set_parallel(true)
 			tween.tween_property(lever_arm, "rotation_degrees", 34.0, 0.22).set_trans(Tween.TRANS_BACK)
 			tween.tween_property(gate_body, "modulate:a", 0.0, 0.35)
-			tween.chain().tween_callback(func() -> void: gate_body.visible = false)
+			tween.chain().tween_callback(func() -> void:
+				if is_instance_valid(gate_body):
+					gate_body.visible = false
+			)
 		else:
 			lever_arm.rotation_degrees = 34.0
 			gate_body.visible = false

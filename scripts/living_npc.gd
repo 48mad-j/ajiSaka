@@ -60,6 +60,15 @@ func _ready() -> void:
 	_start_idle_bob()
 
 
+func _exit_tree() -> void:
+	if _idle_tween != null and _idle_tween.is_valid():
+		_idle_tween.kill()
+	if _ambient_tween != null and _ambient_tween.is_valid():
+		_ambient_tween.kill()
+	if DialogueManager != null and DialogueManager.flag_changed.is_connected(_on_dialogue_flag_changed):
+		DialogueManager.flag_changed.disconnect(_on_dialogue_flag_changed)
+
+
 func _start_idle_bob() -> void:
 	if _idle_tween != null and _idle_tween.is_valid():
 		_idle_tween.kill()
@@ -163,7 +172,7 @@ func _hide_ambient_bubble() -> void:
 	_ambient_tween = create_tween()
 	_ambient_tween.tween_property(ambient_panel, "modulate:a", 0.0, 0.22).set_trans(Tween.TRANS_SINE)
 	_ambient_tween.tween_callback(func() -> void:
-		if not _player_in_ambient:
+		if is_instance_valid(ambient_panel) and not _player_in_ambient:
 			ambient_panel.visible = false
 	)
 

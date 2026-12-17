@@ -35,15 +35,20 @@ func _ready() -> void:
 	hanacaraka_song_button.pressed.connect(_on_hanacaraka_song_pressed)
 
 	if AudioManager != null:
-		AudioManager.aksara_voice_started.connect(_on_voice_state_changed)
-		AudioManager.aksara_voice_finished.connect(_on_voice_state_changed)
+		if not AudioManager.aksara_voice_started.is_connected(_on_voice_state_changed):
+			AudioManager.aksara_voice_started.connect(_on_voice_state_changed)
+		if not AudioManager.aksara_voice_finished.is_connected(_on_voice_state_changed):
+			AudioManager.aksara_voice_finished.connect(_on_voice_state_changed)
 	_refresh_hanacaraka_song_button()
 
 	if GameManager != null:
-		GameManager.lontar_collected.connect(_on_inventory_data_changed_str)
-		GameManager.collection_updated.connect(_on_inventory_data_changed)
+		if not GameManager.lontar_collected.is_connected(_on_inventory_data_changed_str):
+			GameManager.lontar_collected.connect(_on_inventory_data_changed_str)
+		if not GameManager.collection_updated.is_connected(_on_inventory_data_changed):
+			GameManager.collection_updated.connect(_on_inventory_data_changed)
 	if AksaraLearningManager != null:
-		AksaraLearningManager.aksara_progress_changed.connect(_on_aksara_changed)
+		if not AksaraLearningManager.aksara_progress_changed.is_connected(_on_aksara_changed):
+			AksaraLearningManager.aksara_progress_changed.connect(_on_aksara_changed)
 
 
 func _exit_tree() -> void:
@@ -52,6 +57,14 @@ func _exit_tree() -> void:
 			AudioManager.aksara_voice_started.disconnect(_on_voice_state_changed)
 		if AudioManager.aksara_voice_finished.is_connected(_on_voice_state_changed):
 			AudioManager.aksara_voice_finished.disconnect(_on_voice_state_changed)
+	if GameManager != null:
+		if GameManager.lontar_collected.is_connected(_on_inventory_data_changed_str):
+			GameManager.lontar_collected.disconnect(_on_inventory_data_changed_str)
+		if GameManager.collection_updated.is_connected(_on_inventory_data_changed):
+			GameManager.collection_updated.disconnect(_on_inventory_data_changed)
+	if AksaraLearningManager != null:
+		if AksaraLearningManager.aksara_progress_changed.is_connected(_on_aksara_changed):
+			AksaraLearningManager.aksara_progress_changed.disconnect(_on_aksara_changed)
 	if _did_pause_tree and get_tree() != null:
 		get_tree().paused = false
 		_did_pause_tree = false

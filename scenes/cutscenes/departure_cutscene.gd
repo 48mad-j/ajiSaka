@@ -125,6 +125,14 @@ func _ready() -> void:
 	call_deferred("_begin_cutscene")
 
 
+func _exit_tree() -> void:
+	if _camera_tween != null and _camera_tween.is_valid():
+		_camera_tween.kill()
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe_margins):
+		vp.size_changed.disconnect(_apply_safe_margins)
+
+
 func _process(delta: float) -> void:
 	if _is_typing:
 		_type_progress += delta * TYPEWRITER_CPS

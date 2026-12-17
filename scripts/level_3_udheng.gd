@@ -135,6 +135,16 @@ func _ready() -> void:
 		hud.show_notification("Istana Medangkamulan: Lewati prajurit pendopo dengan semak/Dash (Shift/Spasi), lalu hadapi Dewata Cengkar!", 4.8)
 
 
+func _exit_tree() -> void:
+	if _active_tween != null and _active_tween.is_valid():
+		_active_tween.kill()
+	if GameManager != null and GameManager.game_over.is_connected(_on_game_over):
+		GameManager.game_over.disconnect(_on_game_over)
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_boss_ui_safe_margins):
+		vp.size_changed.disconnect(_apply_boss_ui_safe_margins)
+
+
 func _cache_wave_positions() -> void:
 	_wave_base_positions.clear()
 	for wave: Node in waves_root.get_children():
@@ -171,7 +181,8 @@ func _apply_boss_ui_safe_margins() -> void:
 
 
 func _connect_signals() -> void:
-	GameManager.game_over.connect(_on_game_over)
+	if GameManager != null and not GameManager.game_over.is_connected(_on_game_over):
+		GameManager.game_over.connect(_on_game_over)
 
 	start_checkpoint.connect("checkpoint_activated", _on_checkpoint_activated)
 	checkpoint_pendopo.connect("checkpoint_activated", _on_checkpoint_activated)

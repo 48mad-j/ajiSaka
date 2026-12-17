@@ -25,6 +25,7 @@ var _manual_pause_timer: float = 0.0
 var _bottom_hold_timer: float = 0.0
 var _is_pointer_holding: bool = false
 var _is_auto_step: bool = false
+var _last_hint_state: int = -1
 var _fade_tween: Tween = null
 var _reset_tween: Tween = null
 
@@ -48,7 +49,16 @@ func _ready() -> void:
 	var vp: Viewport = get_viewport()
 	if vp != null and not vp.size_changed.is_connected(_apply_safe_margins):
 		vp.size_changed.connect(_apply_safe_margins)
+	set_process(false)
 	_apply_safe_margins()
+
+
+func _exit_tree() -> void:
+	_kill_tween(_fade_tween)
+	_kill_tween(_reset_tween)
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe_margins):
+		vp.size_changed.disconnect(_apply_safe_margins)
 
 
 func _notification(what: int) -> void:
@@ -131,7 +141,9 @@ func open_panel() -> void:
 	root_control.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	_apply_auto_scroll(0.0)
 	call_deferred("_apply_auto_scroll", 0.0)
+	_last_hint_state = -1
 	_update_hint_text(false)
+	set_process(true)
 
 	_fade_tween = create_tween()
 	_fade_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
@@ -153,6 +165,7 @@ func close_panel(play_sfx: bool = true) -> void:
 		AudioManager.play_sfx("pickup")
 
 	root_control.visible = false
+	set_process(false)
 	panel_closed.emit()
 
 
@@ -212,6 +225,8 @@ func _smooth_reset_to_top() -> void:
 	_reset_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_reset_tween.tween_method(_apply_auto_scroll, _scroll_f, 0.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_reset_tween.tween_callback(func() -> void:
+		if not is_instance_valid(self):
+			return
 		_scroll_f = 0.0
 		_start_delay_timer = INITIAL_START_DELAY
 	)
@@ -243,6 +258,10 @@ func _get_max_scroll() -> float:
 func _update_hint_text(is_paused_manual: bool) -> void:
 	if scroll_hint_label == null:
 		return
+	var next_state: int = 1 if is_paused_manual else 0
+	if next_state == _last_hint_state:
+		return
+	_last_hint_state = next_state
 	if is_paused_manual:
 		scroll_hint_label.text = "Gulir manual aktif (jeda otomatis sebentar)  •  Geser layar / Scroll mouse  •  Esc / Tutup"
 	else:

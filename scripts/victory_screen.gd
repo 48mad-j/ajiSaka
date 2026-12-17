@@ -61,10 +61,18 @@ func _ready() -> void:
 	if credits_panel != null:
 		credits_panel.connect("panel_closed", _on_credits_closed)
 	if AudioManager != null:
-		AudioManager.aksara_voice_started.connect(_on_voice_state_changed)
-		AudioManager.aksara_voice_finished.connect(_on_voice_state_changed)
+		if not AudioManager.aksara_voice_started.is_connected(_on_voice_state_changed):
+			AudioManager.aksara_voice_started.connect(_on_voice_state_changed)
+		if not AudioManager.aksara_voice_finished.is_connected(_on_voice_state_changed):
+			AudioManager.aksara_voice_finished.connect(_on_voice_state_changed)
 	_refresh_hanacaraka_song_button()
 	play_again_button.grab_focus()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if credits_panel != null and bool(credits_panel.call("is_panel_open")):
+			credits_panel.call("close_panel", true)
 
 
 func _exit_tree() -> void:

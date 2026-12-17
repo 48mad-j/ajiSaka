@@ -56,13 +56,17 @@ func _ready() -> void:
 	play_audio_button.pressed.connect(_on_play_audio_pressed)
 
 	if AudioManager != null:
-		AudioManager.aksara_voice_started.connect(_on_voice_state_changed)
-		AudioManager.aksara_voice_finished.connect(_on_voice_state_changed)
+		if not AudioManager.aksara_voice_started.is_connected(_on_voice_state_changed):
+			AudioManager.aksara_voice_started.connect(_on_voice_state_changed)
+		if not AudioManager.aksara_voice_finished.is_connected(_on_voice_state_changed):
+			AudioManager.aksara_voice_finished.connect(_on_voice_state_changed)
 	_refresh_hanacaraka_song_button()
 
 	if AksaraLearningManager != null:
-		AksaraLearningManager.aksara_progress_changed.connect(_on_aksara_progress_changed)
-		AksaraLearningManager.all_progress_reset.connect(_on_all_progress_reset)
+		if not AksaraLearningManager.aksara_progress_changed.is_connected(_on_aksara_progress_changed):
+			AksaraLearningManager.aksara_progress_changed.connect(_on_aksara_progress_changed)
+		if not AksaraLearningManager.all_progress_reset.is_connected(_on_all_progress_reset):
+			AksaraLearningManager.all_progress_reset.connect(_on_all_progress_reset)
 
 
 func _exit_tree() -> void:
@@ -71,6 +75,11 @@ func _exit_tree() -> void:
 			AudioManager.aksara_voice_started.disconnect(_on_voice_state_changed)
 		if AudioManager.aksara_voice_finished.is_connected(_on_voice_state_changed):
 			AudioManager.aksara_voice_finished.disconnect(_on_voice_state_changed)
+	if AksaraLearningManager != null:
+		if AksaraLearningManager.aksara_progress_changed.is_connected(_on_aksara_progress_changed):
+			AksaraLearningManager.aksara_progress_changed.disconnect(_on_aksara_progress_changed)
+		if AksaraLearningManager.all_progress_reset.is_connected(_on_all_progress_reset):
+			AksaraLearningManager.all_progress_reset.disconnect(_on_all_progress_reset)
 	if _did_pause_tree and get_tree() != null:
 		get_tree().paused = false
 		_did_pause_tree = false

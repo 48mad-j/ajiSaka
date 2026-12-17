@@ -275,7 +275,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="FireflyParticles" type="GPUParticles2D" parent="FireflyCenterAnchor"]
-amount = 36
+amount = 24
 lifetime = 5.4
 preprocess = 2.6
 

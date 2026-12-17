@@ -121,6 +121,13 @@ func _ready() -> void:
 	load_audio_settings()
 
 
+func _exit_tree() -> void:
+	if _bgm_fade_tween != null and _bgm_fade_tween.is_valid():
+		_bgm_fade_tween.kill()
+	if _bgm_duck_tween != null and _bgm_duck_tween.is_valid():
+		_bgm_duck_tween.kill()
+
+
 func _ensure_audio_buses() -> void:
 	if AudioServer.get_bus_index("BGM") == -1:
 		var bgm_idx: int = AudioServer.bus_count
@@ -325,6 +332,8 @@ func play_bgm(file_base_name: String, fade_duration: float = BGM_FADE_DURATION) 
 		_bgm_fade_tween = create_tween()
 		_bgm_fade_tween.tween_property(bgm_player, "volume_db", BGM_SILENT_DB, clamped_fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		_bgm_fade_tween.tween_callback(func() -> void:
+			if not is_instance_valid(bgm_player):
+				return
 			bgm_player.stop()
 			bgm_player.stream = next_stream
 			bgm_player.volume_db = BGM_SILENT_DB
@@ -356,6 +365,8 @@ func stop_bgm(fade_duration: float = BGM_FADE_DURATION) -> void:
 		_bgm_fade_tween = create_tween()
 		_bgm_fade_tween.tween_property(bgm_player, "volume_db", BGM_SILENT_DB, fade_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		_bgm_fade_tween.tween_callback(func() -> void:
+			if not is_instance_valid(bgm_player):
+				return
 			bgm_player.stop()
 			bgm_player.volume_db = 0.0
 		)

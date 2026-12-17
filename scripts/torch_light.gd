@@ -11,18 +11,26 @@ var _phase_offset: float = 0.0
 var _is_lit: bool = true
 var _ignite_tween: Tween = null
 
+static var _shared_light_tex: GradientTexture2D = null
+
 
 func _ready() -> void:
 	_phase_offset = randf() * TAU
 	color = Color(1.0, 0.7216, 0.3608, 1.0) # #FFB85C warm orange
 	if texture == null:
-		texture = _create_radial_light_texture()
+		texture = _get_shared_radial_light_texture()
 	shadow_enabled = false
 
 	_is_lit = start_lit
 	visible = start_lit
 	enabled = start_lit
 	energy = base_energy if start_lit else 0.0
+	set_process(start_lit)
+
+
+func _exit_tree() -> void:
+	if _ignite_tween != null and _ignite_tween.is_valid():
+		_ignite_tween.kill()
 
 
 func _process(delta: float) -> void:
@@ -42,6 +50,7 @@ func ignite(duration: float = 0.5) -> void:
 	visible = true
 	enabled = true
 	energy = 0.0
+	set_process(true)
 	if _ignite_tween != null and _ignite_tween.is_valid():
 		_ignite_tween.kill()
 	_ignite_tween = create_tween()
@@ -50,6 +59,7 @@ func ignite(duration: float = 0.5) -> void:
 
 func extinguish() -> void:
 	_is_lit = false
+	set_process(false)
 	if _ignite_tween != null and _ignite_tween.is_valid():
 		_ignite_tween.kill()
 	energy = 0.0
@@ -57,7 +67,9 @@ func extinguish() -> void:
 	enabled = false
 
 
-func _create_radial_light_texture() -> GradientTexture2D:
+static func _get_shared_radial_light_texture() -> GradientTexture2D:
+	if _shared_light_tex != null:
+		return _shared_light_tex
 	var grad: Gradient = Gradient.new()
 	grad.set_offset(0, 0.0)
 	grad.set_color(0, Color(1.0, 0.98, 0.92, 1.0))
@@ -72,4 +84,5 @@ func _create_radial_light_texture() -> GradientTexture2D:
 	tex.fill_from = Vector2(0.5, 0.5)
 	tex.fill_to = Vector2(1.0, 0.5)
 	tex.gradient = grad
-	return tex
+	_shared_light_tex = tex
+	return _shared_light_tex

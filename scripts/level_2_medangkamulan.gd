@@ -115,6 +115,11 @@ func _ready() -> void:
 	hud.show_notification("Desa Medangkamulan (2A–2B): Sapa Nyai Sengkeran (Mbok Randa), bebaskan warga (Da–La), lalu buka Jembatan Batu (Pa–Nya)!", 5.0)
 
 
+func _exit_tree() -> void:
+	if GameManager != null and GameManager.game_over.is_connected(_on_game_over):
+		GameManager.game_over.disconnect(_on_game_over)
+
+
 func _build_desa_tilemap() -> void:
 	var ts: TileSet = TileSet.new()
 	ts.tile_size = Vector2i(64, 64)
@@ -176,7 +181,8 @@ func _build_desa_tilemap() -> void:
 
 
 func _connect_signals() -> void:
-	GameManager.game_over.connect(_on_game_over)
+	if GameManager != null and not GameManager.game_over.is_connected(_on_game_over):
+		GameManager.game_over.connect(_on_game_over)
 
 	start_checkpoint.connect("checkpoint_activated", _on_checkpoint_activated)
 	checkpoint_zona_2.connect("checkpoint_activated", _on_checkpoint_activated)

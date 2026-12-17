@@ -188,7 +188,7 @@ polygon = PackedVector2Array(-92, 0, -48, -420, 48, -420, 92, 0)
 z_index = 4
 position = Vector2(970, 515)
 emitting = false
-amount = 42
+amount = 26
 lifetime = 3.2
 
 [node name="Actors" type="Node2D" parent="."]

@@ -139,6 +139,18 @@ func _ready() -> void:
 	call_deferred("_start_phase_1_intro")
 
 
+func _exit_tree() -> void:
+	_kill_tween(_phase_tween)
+	_kill_tween(_intro_fade_tween)
+	_kill_tween(_loading_tween)
+	_kill_tween(_action_tween)
+	if SaveManager != null and SaveManager.save_recovery_notice.is_connected(_on_save_recovery_notice):
+		SaveManager.save_recovery_notice.disconnect(_on_save_recovery_notice)
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe_margins):
+		vp.size_changed.disconnect(_apply_safe_margins)
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_handle_back_action()
@@ -300,7 +312,7 @@ func _show_tap_prompt() -> void:
 	var prompt_tw: Tween = create_tween()
 	prompt_tw.tween_property(tap_prompt_label, "modulate:a", 1.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	prompt_tw.tween_callback(func() -> void:
-		if current_phase == TitlePhase.LOADING_AND_TAP:
+		if is_instance_valid(self) and current_phase == TitlePhase.LOADING_AND_TAP:
 			_tap_prompt_ready = true
 	)
 
@@ -335,7 +347,7 @@ func _enter_phase_3_action_menu() -> void:
 	_action_tween.tween_property(action_menu_dock, "offset_bottom", _action_dock_base_bottom, 0.36).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_action_tween.tween_property(action_menu_dock, "offset_top", _action_dock_base_bottom - 138.0, 0.36).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_action_tween.chain().tween_callback(func() -> void:
-		if current_phase == TitlePhase.ACTION_MENU and not _is_any_modal_open():
+		if is_instance_valid(self) and is_instance_valid(start_button) and current_phase == TitlePhase.ACTION_MENU and not _is_any_modal_open():
 			start_button.grab_focus()
 	)
 
@@ -354,6 +366,8 @@ func _return_to_phase_2_from_action_menu() -> void:
 	_action_tween.tween_property(action_menu_dock, "offset_bottom", _action_dock_base_bottom + 36.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_action_tween.tween_property(action_menu_dock, "offset_top", _action_dock_base_bottom + 36.0 - 138.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_action_tween.chain().tween_callback(func() -> void:
+		if not is_instance_valid(self) or not is_instance_valid(action_menu_dock):
+			return
 		action_menu_dock.visible = false
 		bottom_phase2_dock.visible = true
 		loading_box.visible = false

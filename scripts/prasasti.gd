@@ -23,8 +23,14 @@ var _pulse_time: float = 0.0
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
-	GameManager.lontar_collected.connect(_on_lontar_collected)
+	if GameManager != null and not GameManager.lontar_collected.is_connected(_on_lontar_collected):
+		GameManager.lontar_collected.connect(_on_lontar_collected)
 	_refresh_visual_state()
+
+
+func _exit_tree() -> void:
+	if GameManager != null and GameManager.lontar_collected.is_connected(_on_lontar_collected):
+		GameManager.lontar_collected.disconnect(_on_lontar_collected)
 
 
 func _process(delta: float) -> void:
@@ -35,6 +41,7 @@ func _process(delta: float) -> void:
 		aura_circle.color = Color(1.0, 0.85, 0.3, 0.24 + 0.12 * sin(_pulse_time * 4.5))
 	else:
 		aura_circle.color = Color(0.6, 0.65, 0.65, 0.12)
+		set_process(false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -130,14 +137,18 @@ func _refresh_visual_state() -> void:
 		prasasti_sprite.texture = TEX_ACTIVE
 		status_label.text = "Prasasti Majethi\n[Terbuka]"
 		status_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.68, 1.0))
+		set_process(true)
 	elif is_ready_to_open():
 		prasasti_sprite.texture = TEX_ACTIVE
 		status_label.text = "Prasasti Majethi\n[Siap Dibuka]"
 		status_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.45, 1.0))
+		set_process(true)
 	else:
 		prasasti_sprite.texture = TEX_INACTIVE
 		status_label.text = "Prasasti Majethi\n(Plate: %d/%d)" % [active_plates_count, required_plates]
 		status_label.add_theme_color_override("font_color", Color(0.92, 0.92, 0.86, 1.0))
+		aura_circle.color = Color(0.6, 0.65, 0.65, 0.12)
+		set_process(false)
 
 
 func _on_lontar_collected(_aksara_name: String) -> void:

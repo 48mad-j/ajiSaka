@@ -14,7 +14,13 @@ func _ready() -> void:
 	root_control.visible = false
 	retry_button.pressed.connect(_on_retry_pressed)
 	main_menu_button.pressed.connect(_on_main_menu_pressed)
-	GameManager.game_over.connect(_on_game_over)
+	if GameManager != null and not GameManager.game_over.is_connected(_on_game_over):
+		GameManager.game_over.connect(_on_game_over)
+
+
+func _exit_tree() -> void:
+	if GameManager != null and GameManager.game_over.is_connected(_on_game_over):
+		GameManager.game_over.disconnect(_on_game_over)
 
 
 func _on_game_over() -> void:

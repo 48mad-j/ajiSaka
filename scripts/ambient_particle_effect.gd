@@ -3,15 +3,17 @@ extends GPUParticles2D
 @export_enum("Firefly", "Leaf", "Smoke") var effect_kind: String = "Firefly"
 
 static var _texture_cache: Dictionary = {}
+static var _firefly_material: CanvasItemMaterial = null
 
 
 func _ready() -> void:
 	if texture == null:
 		texture = _get_or_create_texture(effect_kind)
 	if effect_kind == "Firefly" and material == null:
-		var mat: CanvasItemMaterial = CanvasItemMaterial.new()
-		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-		material = mat
+		if _firefly_material == null:
+			_firefly_material = CanvasItemMaterial.new()
+			_firefly_material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		material = _firefly_material
 	emitting = true
 
 
