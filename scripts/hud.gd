@@ -164,9 +164,14 @@ func _handle_android_back_request() -> void:
 	if scene_root != null:
 		var aksara_p: Node = scene_root.find_child("AksaraPanel", true, false)
 		if aksara_p is Control and (aksara_p as Control).visible:
-			if bool(aksara_p.get("allow_close")) and not bool(aksara_p.get("is_solved")):
-				aksara_p.call("close_panel")
-			return
+			if int(aksara_p.get("current_mode")) == 0:
+				aksara_p.call("_on_recognition_continue_pressed")
+				return
+			if bool(aksara_p.get("allow_close")):
+				if not bool(aksara_p.get("is_solved")):
+					aksara_p.call("close_panel")
+				return
+			# Boss Dock Mode (allow_close == false): fall through to toggle PauseMenu, matching PC Esc.
 		var dlg_p: Node = scene_root.find_child("DialoguePanel", true, false)
 		if dlg_p is Control and (dlg_p as Control).visible:
 			if dlg_p.has_method("close_panel"):
@@ -282,6 +287,8 @@ func show_info_popup(title: String, body_text: String, portrait: Texture2D = nul
 	_info_opened_frame = Engine.get_process_frames()
 	info_overlay.visible = true
 	hide_interaction_prompt()
+	if mobile_controls != null and mobile_controls.has_method("sync_popup_visibility"):
+		mobile_controls.call("sync_popup_visibility")
 	info_close_button.grab_focus()
 	info_popup_opened.emit()
 
@@ -290,6 +297,8 @@ func close_info_popup() -> void:
 	if not info_overlay.visible:
 		return
 	info_overlay.visible = false
+	if mobile_controls != null and mobile_controls.has_method("sync_popup_visibility"):
+		mobile_controls.call("sync_popup_visibility")
 	info_popup_closed.emit()
 
 

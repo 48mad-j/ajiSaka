@@ -84,6 +84,7 @@ func _ready() -> void:
 				start_checkpoint.call("_refresh_visual")
 		else:
 			start_checkpoint.call("activate", true)
+		_restore_saved_level3_world_state()
 	else:
 		GameManager.start_level(3)
 		GameManager.level3_udheng_progress = 0
@@ -143,6 +144,20 @@ func _exit_tree() -> void:
 	var vp: Viewport = get_viewport()
 	if vp != null and vp.size_changed.is_connected(_apply_boss_ui_safe_margins):
 		vp.size_changed.disconnect(_apply_boss_ui_safe_margins)
+
+
+func _restore_saved_level3_world_state() -> void:
+	var stats_entry: Variant = GameManager.level_stats.get(3, null)
+	if not (stats_entry is Dictionary):
+		return
+	var entry: Dictionary = stats_entry as Dictionary
+	var clues_arr: Array = entry.get("clues_read", []) as Array
+	var secrets_arr: Array = entry.get("secrets_found", []) as Array
+	if clues_arr.has("l3_clue_palace") and clue_sign_palace != null and clue_sign_palace.has_method("restore_read_state"):
+		clue_sign_palace.call("restore_read_state")
+	if secrets_arr.has("l3_heal_palace") and heal_item_palace != null:
+		heal_item_palace.queue_free()
+		heal_item_palace = null
 
 
 func _cache_wave_positions() -> void:
@@ -210,6 +225,7 @@ func _connect_signals() -> void:
 	boss_controller.connect("phase_cleared", _on_boss_phase_cleared)
 	boss_controller.connect("boss_defeated", _on_boss_defeated)
 
+	aksara_panel.connect("puzzle_answer_locked", _on_counter_answer_locked)
 	aksara_panel.connect("puzzle_solved", _on_counter_solved)
 	aksara_panel.connect("puzzle_wrong", _on_counter_wrong)
 
@@ -561,6 +577,10 @@ func _on_boss_puzzle_timed_out(phase_index: int) -> void:
 	], 3.0)
 
 
+func _on_counter_answer_locked() -> void:
+	boss_controller.call("lock_puzzle_timer_on_solve")
+
+
 func _on_counter_solved(_ignored_score: int, _mistakes: int) -> void:
 	aksara_panel.visible = false
 	boss_controller.call("on_puzzle_solved")
@@ -608,6 +628,7 @@ func _on_boss_phase_cleared(new_udheng_progress: int, phase_data: Dictionary) ->
 
 
 func _on_boss_defeated() -> void:
+	GameManager.set_state(GameManager.GameState.CUTSCENE)
 	_set_udheng_seal_active(false)
 	dodge_zone_border.visible = false
 	aksara_panel.visible = false
@@ -682,6 +703,11 @@ func _on_game_over() -> void:
 
 
 func _on_retry_requested() -> void:
+	_intro_token += 1
+	_in_boss_intro = false
+	boss_intro_panel.visible = false
+	_set_udheng_seal_active(false)
+	hud.call("close_info_popup")
 	if world_modulate != null:
 		world_modulate.color = PALACE_MODULATE_COLOR
 	aksara_panel.call("set_input_locked", true)

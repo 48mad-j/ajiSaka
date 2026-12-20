@@ -91,6 +91,7 @@ var _attack_sub_step: int = 0
 var _attack_sub_total: int = 0
 var _attack_sub_timer: float = 0.0
 var _waiting_push_anim: bool = false
+var _puzzle_timer_locked: bool = false
 var _preview_nodes: Array[Node] = []
 var _telegraph_dirs: Array[Vector2] = []
 var _telegraph_circles: Array[Vector2] = []
@@ -117,6 +118,7 @@ func get_state_name() -> String:
 func reset_to_idle(preserve_progress: int = 0) -> void:
 	udheng_progress = clampi(preserve_progress, 0, PHASE_CONFIGS.size() - 1)
 	_waiting_push_anim = false
+	_puzzle_timer_locked = false
 	clear_all_hazards()
 	if _boss_emote != null:
 		_boss_emote.call("hide_emote")
@@ -134,6 +136,7 @@ func retry_current_phase() -> void:
 	# WAJIB (GDD Revisi 4 Bab 10): pertahankan udheng_progress / fase aktif, JANGAN reset ke Fase 1
 	udheng_progress = clampi(udheng_progress, 0, PHASE_CONFIGS.size() - 1)
 	_waiting_push_anim = false
+	_puzzle_timer_locked = false
 	clear_all_hazards()
 	vulnerable_seal_changed.emit(false)
 	_enter_telegraph_state()
@@ -141,6 +144,7 @@ func retry_current_phase() -> void:
 
 func halt_for_game_over() -> void:
 	_waiting_push_anim = false
+	_puzzle_timer_locked = false
 	clear_all_hazards()
 	if _boss_emote != null:
 		_boss_emote.call("hide_emote")
@@ -160,6 +164,7 @@ func enter_puzzle_state() -> bool:
 
 	puzzle_time_remaining = PUZZLE_TIME_LIMIT
 	_waiting_push_anim = false
+	_puzzle_timer_locked = false
 	_set_state(BossState.PUZZLE)
 
 	var phase_data: Dictionary = get_active_phase_data()
@@ -184,11 +189,17 @@ func on_puzzle_wrong() -> void:
 	_play_boss_cast_pulse()
 
 
+func lock_puzzle_timer_on_solve() -> void:
+	if state == BossState.PUZZLE:
+		_puzzle_timer_locked = true
+
+
 func on_puzzle_solved() -> void:
 	if state != BossState.PUZZLE or _waiting_push_anim:
 		return
 
 	_waiting_push_anim = true
+	_puzzle_timer_locked = true
 	var cleared_data: Dictionary = get_active_phase_data()
 	udheng_progress = mini(PHASE_CONFIGS.size(), udheng_progress + 1)
 	if GameManager != null:
@@ -395,7 +406,7 @@ func _enter_vulnerable_state() -> void:
 
 
 func _process_puzzle(delta: float) -> void:
-	if _waiting_push_anim:
+	if _waiting_push_anim or _puzzle_timer_locked:
 		return
 	puzzle_time_remaining = maxf(0.0, puzzle_time_remaining - delta)
 	var phase_num: int = int(get_active_phase_data()["phase"])
@@ -579,18 +590,21 @@ func _spawn_preview_lane(origin: Vector2, dir_vec: Vector2, length: float, width
 	var rect: ColorRect = ColorRect.new()
 	rect.position = Vector2(0.0, -width * 0.5)
 	rect.size = Vector2(length, width)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rect.color = Color(0.96, 0.16, 0.14, 0.26)
 	holder.add_child(rect)
 
 	var border_top: ColorRect = ColorRect.new()
 	border_top.position = Vector2(0.0, -width * 0.5)
 	border_top.size = Vector2(length, 3.0)
+	border_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	border_top.color = Color(1.0, 0.42, 0.28, 0.85)
 	holder.add_child(border_top)
 
 	var border_bot: ColorRect = ColorRect.new()
 	border_bot.position = Vector2(0.0, width * 0.5 - 3.0)
 	border_bot.size = Vector2(length, 3.0)
+	border_bot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	border_bot.color = Color(1.0, 0.42, 0.28, 0.85)
 	holder.add_child(border_bot)
 
@@ -634,7 +648,10 @@ func _pick_fair_circle_centers(count: int, radius: float) -> Array[Vector2]:
 
 	var min_spacing: float = radius * 2.15
 	for _idx: int in range(1, count):
-		var chosen: Vector2 = clamped_player + Vector2(160.0, 0.0)
+		var chosen: Vector2 = Vector2(
+			clampf(clamped_player.x + (160.0 if clamped_player.x < 1420.0 else -160.0), DODGE_AREA_MIN.x, DODGE_AREA_MAX.x),
+			clampf(clamped_player.y, DODGE_AREA_MIN.y, DODGE_AREA_MAX.y)
+		)
 		for _attempt: int in range(18):
 			var cand: Vector2 = Vector2(
 				randf_range(DODGE_AREA_MIN.x, DODGE_AREA_MAX.x),

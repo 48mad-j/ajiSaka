@@ -878,7 +878,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.76, 0.84, 0.78, 1)
 theme_override_font_sizes/font_size = 16
-text = "Sisa HP: 3/3  |  Mural Dibaca: 2/2  |  Kesalahan: 0  |  Lontar: 3/3"
+text = "Sisa HP: 5/5  |  Mural Dibaca: 2/2  |  Kesalahan: 0  |  Lontar: 3/3"
 horizontal_alignment = 1
 
 [node name="Level3StatusLabel" type="Label" parent="OverlayLayer/LevelCompletePanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]

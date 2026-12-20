@@ -81,7 +81,8 @@ func open_pause() -> void:
 		3: "Level 3 — Istana Medangkamulan"
 	}
 	var lvl_title: String = str(level_names.get(GameManager.current_level, "Level %d" % GameManager.current_level))
-	subtitle_label.text = "%s  |  HP: %d/%d  |  Skor: %d" % [lvl_title, GameManager.hp, GameManager.max_hp, GameManager.score]
+	var final_s: int = int(round(AksaraLearningManager.get_final_score())) if AksaraLearningManager != null else 0
+	subtitle_label.text = "%s  |  HP: %d/%d  |  Skor: %d/100" % [lvl_title, GameManager.hp, GameManager.max_hp, final_s]
 
 	root_control.visible = true
 	if get_tree() != null and not get_tree().paused:

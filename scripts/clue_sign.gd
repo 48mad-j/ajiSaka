@@ -37,6 +37,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	clue_opened.emit(title, clue_text, self)
 
 
+func restore_read_state() -> void:
+	has_been_read = true
+	_refresh_visual()
+
+
 func _refresh_visual() -> void:
 	var display_label: String = world_label if not world_label.is_empty() else title
 	if has_been_read:

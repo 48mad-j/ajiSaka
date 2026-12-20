@@ -461,8 +461,8 @@ position = Vector2(480, 1140)
 title = "Prasasti Peringatan Istana"
 clue_text = "Peringatan bagi Penantang Prabu Dewata Cengkar:
 
-1. FASE DODGE (Pola 1-2-3): Perhatikan penanda bahaya merah di lantai! Hindari Gelombang 1 (2 jalur api), Gelombang 2 (lingkaran ledakan), dan Gelombang 3 (3 jalur menyebar) menggunakan WASD/D-Pad + DASH!
-2. FASE COUNTER (20 Detik): Setelah Gelombang 3, Raja akan kelelahan! Susun 4 baris Aksara Jawa (Ha-Ka, Da-La, Pa-Nya, Ma-Nga) untuk membentangkan Kain Udheng hingga Raja jatuh ke Laut Selatan!
+1. FASE TELEGRAPH & SERANGAN (4 Fase): Perhatikan penanda bahaya merah di lantai! Hindari proyektil, jalur api, dan kejut lantai menggunakan WASD/D-Pad + DASH!
+2. SEGEL UDHENG & PUZZLE (25 Detik): Saat Raja kelelahan, Segel Udheng akan menyala terang! Dekati segel lalu tekan [E / AKSI] dan susun 4 baris Aksara Jawa (Ha-Ka, Da-La, Pa-Nya, Ma-Nga) untuk membentangkan Kain Udheng hingga Raja jatuh ke Laut Selatan!
 
 Tips: Cek Taman Utara untuk Ramuan Pemulih sebelum memasuki arena!"
 
@@ -955,7 +955,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.78, 0.56, 1)
 theme_override_font_sizes/font_size = 14
-text = "Prabu Dewata Cengkar — Ronde 1/4"
+text = "Prabu Dewata Cengkar — Fase 1/4"
 
 [node name="TimerLabel" type="Label" parent="BossUILayer/BossTimerPanel/HBoxContainer/VBoxContainer/HeaderRow"]
 layout_mode = 2

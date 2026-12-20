@@ -8,6 +8,7 @@ const BLOCKING_MODAL_NAMES: PackedStringArray = [
 	"DialoguePanel",
 	"SettingsPanel",
 	"CreditsPanel",
+	"InstructionsOverlay",
 	"LevelCompletePanel",
 	"BossIntroPanel",
 	"InfoOverlay"
@@ -394,7 +395,7 @@ func _has_visible_blocking_node(node: Node) -> bool:
 			return true
 		if ctrl.name == "RootControl" and ctrl.get_parent() != null:
 			var p_name: String = ctrl.get_parent().name
-			if (p_name == "GameOverPanel" or p_name == "PauseMenu" or p_name == "InventoryPanel") and ctrl.visible:
+			if (p_name == "GameOverPanel" or p_name == "PauseMenu" or p_name == "InventoryPanel" or p_name == "CreditsPanel") and ctrl.visible:
 				return true
 	for child: Node in node.get_children():
 		if _has_visible_blocking_node(child):

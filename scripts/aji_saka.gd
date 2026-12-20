@@ -157,7 +157,11 @@ func drop_carried_torch() -> bool:
 	if not is_carrying_torch():
 		return false
 	var drop_dir: Vector2 = facing_direction.normalized() if not facing_direction.is_zero_approx() else Vector2.DOWN
-	var drop_pos: Vector2 = global_position + drop_dir * 38.0
+	var drop_pos: Vector2 = global_position + Vector2(0.0, 12.0)
+	if not test_move(global_transform, drop_dir * 38.0):
+		drop_pos = global_position + drop_dir * 38.0
+	elif not test_move(global_transform, drop_dir * 18.0):
+		drop_pos = global_position + drop_dir * 18.0
 	var torch_ref: Node2D = carried_torch
 	carried_torch = null
 	if torch_ref.has_method("on_dropped"):
@@ -392,13 +396,16 @@ func shake_camera(intensity: float = 10.0, duration: float = 0.5) -> void:
 
 func respawn_at_checkpoint(target_pos: Vector2) -> void:
 	global_position = target_pos
+	_reset_push_state()
 	velocity = Vector2.ZERO
 	_move_velocity = Vector2.ZERO
 	_knockback_velocity = Vector2.ZERO
 	is_dashing = false
 	_dash_timer = 0.0
+	dash_cooldown_timer = 0.0
 	visual_node.scale = Vector2.ONE
 	reset_stealth()
+	_sync_carried_torch_position()
 
 
 func apply_physical_damage(source_pos: Vector2, amount: int = 1) -> bool:

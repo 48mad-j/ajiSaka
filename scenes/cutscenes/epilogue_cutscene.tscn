@@ -162,6 +162,7 @@ offset_left = -200.0
 offset_top = -120.0
 offset_right = 2400.0
 offset_bottom = 1320.0
+mouse_filter = 2
 color = Color(0.08, 0.07, 0.16, 1)
 
 [node name="HorizonGlow" type="ColorRect" parent="StageProps/PoeticStage"]
@@ -169,6 +170,7 @@ offset_left = -200.0
 offset_top = 420.0
 offset_right = 2400.0
 offset_bottom = 620.0
+mouse_filter = 2
 color = Color(0.32, 0.24, 0.2, 0.45)
 
 [node name="DarkGround" type="ColorRect" parent="StageProps/PoeticStage"]
@@ -176,6 +178,7 @@ offset_left = -200.0
 offset_top = 528.0
 offset_right = 2400.0
 offset_bottom = 1320.0
+mouse_filter = 2
 color = Color(0.04, 0.03, 0.08, 1)
 
 [node name="LightPillar" type="Polygon2D" parent="StageProps/PoeticStage"]
@@ -354,6 +357,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_scroll_overlay")
 
 [node name="VBox" type="VBoxContainer" parent="CutsceneUI/RootControl/HanacarakaScrollPanel"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 8
 alignment = 1
 

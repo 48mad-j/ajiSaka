@@ -9,6 +9,7 @@ const PORTRAIT_DORA: Texture2D = preload("res://assets/sprites/portraits/dora_po
 const PORTRAIT_SEMBADA: Texture2D = preload("res://assets/sprites/portraits/sembada_portrait.png")
 
 const TYPEWRITER_CPS: float = 58.0
+const ADVANCE_DEBOUNCE_MSEC: int = 150
 const SAFE_MARGIN_X: float = 32.0
 const SAFE_MARGIN_Y: float = 28.0
 
@@ -101,6 +102,7 @@ var _is_typing: bool = false
 var _type_progress: float = 0.0
 var _full_text_length: int = 0
 var _hint_pulse_time: float = 0.0
+var _last_advance_msec: int = 0
 var _boat_bob_time: float = 0.0
 var _boat_base_y: float = 515.0
 var _camera_tween: Tween = null
@@ -159,10 +161,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_handle_advance_input()
 		return
 
+	if event is InputEventScreenTouch:
+		var st: InputEventScreenTouch = event as InputEventScreenTouch
+		if st.pressed:
+			if skip_button != null and skip_button.visible and skip_button.get_global_rect().has_point(st.position):
+				return
+			get_viewport().set_input_as_handled()
+			_handle_advance_input()
+		return
+
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			if skip_button.get_global_rect().has_point(mb.position):
+			if skip_button != null and skip_button.visible and skip_button.get_global_rect().has_point(mb.position):
 				return
 			get_viewport().set_input_as_handled()
 			_handle_advance_input()
@@ -175,6 +186,10 @@ func _begin_cutscene() -> void:
 func _handle_advance_input() -> void:
 	if _is_exiting or _is_transitioning:
 		return
+	var now_msec: int = Time.get_ticks_msec()
+	if now_msec - _last_advance_msec < ADVANCE_DEBOUNCE_MSEC:
+		return
+	_last_advance_msec = now_msec
 	if _is_typing:
 		_finish_typewriter()
 		return

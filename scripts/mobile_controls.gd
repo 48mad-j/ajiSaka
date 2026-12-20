@@ -176,9 +176,17 @@ func refresh_modal_cache() -> void:
 	_apply_visibility()
 
 
+func sync_popup_visibility() -> void:
+	var blocked: bool = _is_any_blocking_popup_open()
+	if blocked != _popup_hidden:
+		_popup_hidden = blocked
+		_apply_visibility()
+
+
 func _on_mobile_controls_setting_changed(enabled: bool) -> void:
 	set_process(enabled)
-	_popup_check_timer = POPUP_CHECK_INTERVAL
+	_popup_check_timer = 0.0
+	_popup_hidden = _is_any_blocking_popup_open()
 	_apply_visibility()
 
 
@@ -548,6 +556,7 @@ func _collect_modals_recursive(node: Node) -> void:
 			or ctrl.get_parent().name == "PauseMenu"
 			or ctrl.get_parent().name == "EncyclopediaPanel"
 			or ctrl.get_parent().name == "InventoryPanel"
+			or ctrl.get_parent().name == "CreditsPanel"
 		):
 			_tracked_modals.append(ctrl)
 	for child: Node in node.get_children():

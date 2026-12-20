@@ -79,10 +79,15 @@ func _ready() -> void:
 				start_checkpoint.call("_refresh_visual")
 		else:
 			start_checkpoint.call("activate", true)
+		if bool(DialogueManager.get_flag("level2_villager_rescued", false)):
+			_villager_rescued = true
+		if bool(DialogueManager.get_flag("level2_bridge_unlocked", false)):
+			_bridge_unlocked = true
 		if bool(DialogueManager.get_flag("warga_obor_lit", false)):
 			_brazier_quest_completed = true
 		if bool(DialogueManager.get_flag("level2_gate_opened", false)):
 			_gate_unlocked = true
+		_restore_saved_level2_world_state()
 	else:
 		GameManager.start_level(2)
 		GameManager.configure_level_collection(2, 3, 2, 3, true)
@@ -100,6 +105,17 @@ func _ready() -> void:
 		warga_petani_1.call("set_mission_completed", true)
 		warga_petani_1.call("clear_emote")
 		warga_desa_2.call("set_mission_completed", true)
+		if ancient_brazier_desa != null and ancient_brazier_desa.has_method("restore_lit_visual"):
+			ancient_brazier_desa.call("restore_lit_visual")
+	if _villager_rescued:
+		villager_cage_visual.visible = false
+		villager_status_label.text = "Warga Selamat!\nTerima kasih!"
+		villager_status_label.add_theme_color_override("font_color", Color(0.56, 1.0, 0.68, 1.0))
+	if _bridge_unlocked:
+		stone_bridge.call("unlock_bridge")
+	if _gate_unlocked:
+		penjaga_gerbang_npc.call("set_mission_completed", true)
+		penjaga_gerbang_npc.call("clear_emote")
 
 	hud.refresh_all()
 
@@ -118,6 +134,25 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if GameManager != null and GameManager.game_over.is_connected(_on_game_over):
 		GameManager.game_over.disconnect(_on_game_over)
+
+
+func _restore_saved_level2_world_state() -> void:
+	var stats_entry: Variant = GameManager.level_stats.get(2, null)
+	if not (stats_entry is Dictionary):
+		return
+	var entry: Dictionary = stats_entry as Dictionary
+	var clues_arr: Array = entry.get("clues_read", []) as Array
+	var secrets_arr: Array = entry.get("secrets_found", []) as Array
+	if clues_arr.has("l2_mural_north") and clue_sign_north != null and clue_sign_north.has_method("restore_read_state"):
+		clue_sign_north.call("restore_read_state")
+	if clues_arr.has("l2_mural_south") and clue_sign_south != null and clue_sign_south.has_method("restore_read_state"):
+		clue_sign_south.call("restore_read_state")
+	if secrets_arr.has("l2_bush_south") and burnable_bush_desa != null:
+		burnable_bush_desa.queue_free()
+		burnable_bush_desa = null
+	if secrets_arr.has("l2_heal_south") and heal_item_south != null:
+		heal_item_south.queue_free()
+		heal_item_south = null
 
 
 func _build_desa_tilemap() -> void:
@@ -742,4 +777,8 @@ func _on_main_menu_pressed() -> void:
 
 
 func _on_replay_pressed() -> void:
+	DialogueManager.clear_flag("level2_villager_rescued")
+	DialogueManager.clear_flag("level2_bridge_unlocked")
+	DialogueManager.clear_flag("level2_gate_opened")
+	DialogueManager.clear_flag("warga_obor_lit")
 	get_tree().change_scene_to_file(LEVEL_2_SCENE_PATH)

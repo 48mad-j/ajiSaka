@@ -62,8 +62,10 @@ func _exit_tree() -> void:
 
 
 func _notification(what: int) -> void:
+	# Only handle Android Back internally when running standalone; MainMenu & VictoryScreen own their Back stack.
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and root_control != null and root_control.visible:
-		close_panel(true)
+		if get_tree() != null and get_parent() == get_tree().root:
+			close_panel(true)
 
 
 func _unhandled_input(event: InputEvent) -> void:

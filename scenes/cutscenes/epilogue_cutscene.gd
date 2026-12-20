@@ -9,6 +9,7 @@ const PORTRAIT_DORA: Texture2D = preload("res://assets/sprites/portraits/dora_po
 const PORTRAIT_SEMBADA: Texture2D = preload("res://assets/sprites/portraits/sembada_portrait.png")
 
 const TYPEWRITER_CPS: float = 56.0
+const ADVANCE_DEBOUNCE_MSEC: int = 150
 const SAFE_MARGIN_X: float = 32.0
 const SAFE_MARGIN_Y: float = 28.0
 
@@ -132,6 +133,7 @@ var _waiting_empathy_choice: bool = false
 var _type_progress: float = 0.0
 var _full_text_length: int = 0
 var _hint_pulse_time: float = 0.0
+var _last_advance_msec: int = 0
 var _camera_tween: Tween = null
 
 
@@ -198,7 +200,7 @@ func _configure_ascending_light_particles() -> void:
 	mat.scale_max = 1.45
 	mat.color = Color(1.0, 0.94, 0.62, 0.95)
 	ascending_particles.process_material = mat
-	ascending_particles.amount = 42
+	ascending_particles.amount = 26
 	ascending_particles.lifetime = 3.2
 	ascending_particles.emitting = false
 
@@ -225,13 +227,30 @@ func _unhandled_input(event: InputEvent) -> void:
 		_handle_advance_input()
 		return
 
-	if event is InputEventMouseButton:
-		var mb: InputEventMouseButton = event as InputEventMouseButton
-		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			if skip_button.get_global_rect().has_point(mb.position):
+	if event is InputEventScreenTouch:
+		var st: InputEventScreenTouch = event as InputEventScreenTouch
+		if st.pressed:
+			if _is_point_on_ui_button(st.position):
 				return
 			get_viewport().set_input_as_handled()
 			_handle_advance_input()
+		return
+
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			if _is_point_on_ui_button(mb.position):
+				return
+			get_viewport().set_input_as_handled()
+			_handle_advance_input()
+
+
+func _is_point_on_ui_button(point: Vector2) -> bool:
+	if skip_button != null and skip_button.visible and skip_button.get_global_rect().has_point(point):
+		return true
+	if empathy_choice_box != null and empathy_choice_box.visible and empathy_choice_box.get_global_rect().has_point(point):
+		return true
+	return false
 
 
 func _begin_cutscene() -> void:
@@ -241,6 +260,10 @@ func _begin_cutscene() -> void:
 func _handle_advance_input() -> void:
 	if _is_exiting or _is_transitioning or _waiting_empathy_choice:
 		return
+	var now_msec: int = Time.get_ticks_msec()
+	if now_msec - _last_advance_msec < ADVANCE_DEBOUNCE_MSEC:
+		return
+	_last_advance_msec = now_msec
 	if _is_typing:
 		_finish_typewriter()
 		return
@@ -430,6 +453,7 @@ func _on_empathy_choice_selected(choice_idx: int) -> void:
 	if not _waiting_empathy_choice:
 		return
 	_waiting_empathy_choice = false
+	_last_advance_msec = Time.get_ticks_msec()
 	empathy_choice_box.visible = false
 	AudioManager.play_sfx("correct")
 	DialogueManager.set_flag("epilogue_empathy_reflected", true)

@@ -6,6 +6,7 @@ enum PanelMode {
 	APPLICATION
 }
 
+signal puzzle_answer_locked()
 signal puzzle_solved(earned_score: int, mistakes: int)
 signal puzzle_wrong(remaining_hp: int)
 signal recognition_completed(aksara_name: String)
@@ -557,6 +558,8 @@ func _evaluate_answer() -> void:
 	if selected_sequence == target_sequence:
 		is_solved = true
 		is_locked = true
+		puzzle_answer_locked.emit()
+		var solve_token: int = _reset_token
 		hint_button.disabled = true
 		reset_button.disabled = true
 		close_button.disabled = true
@@ -587,7 +590,7 @@ func _evaluate_answer() -> void:
 		feedback_label.add_theme_color_override("font_color", Color(0.42, 0.96, 0.54, 1.0))
 
 		await get_tree().create_timer(solve_delay_seconds).timeout
-		if not is_inside_tree():
+		if not is_inside_tree() or solve_token != _reset_token:
 			return
 		if hide_on_solve:
 			visible = false

@@ -160,6 +160,10 @@ func _try_damage_player(body: Node2D) -> void:
 	if _has_damaged_player or not body.is_in_group("player"):
 		return
 
+	var can_move_val: Variant = body.get("can_move")
+	if can_move_val is bool and not can_move_val:
+		return
+
 	var is_inv_val: Variant = body.get("is_invincible")
 	if is_inv_val is bool and is_inv_val:
 		return

@@ -77,6 +77,15 @@ func light_brazier() -> void:
 	tween.tween_property(flame_group, "scale", Vector2.ONE, 0.12)
 
 
+func restore_lit_visual() -> void:
+	is_lit = true
+	flame_group.visible = true
+	flame_group.scale = Vector2.ONE
+	if torch_light != null and torch_light.has_method("ignite"):
+		torch_light.call("ignite", 0.05)
+	_refresh_label()
+
+
 func _refresh_label() -> void:
 	if is_lit:
 		status_label.text = "%s\n[Menyala]" % brazier_name

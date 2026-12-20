@@ -51,6 +51,7 @@ func _ready() -> void:
 		else:
 			GameManager.set_checkpoint(aji_saka.global_position, "level1_start", false)
 		_remove_already_collected_lontars()
+		_restore_saved_level1_world_state()
 	else:
 		GameManager.start_level(1)
 		GameManager.configure_level_collection(1, 3, 2, 3, true)
@@ -83,6 +84,23 @@ func _remove_already_collected_lontars() -> void:
 		var aksara_val: Variant = lontar.get("aksara_name")
 		if aksara_val is String and GameManager.collected_lontar.has(aksara_val):
 			lontar.queue_free()
+
+
+func _restore_saved_level1_world_state() -> void:
+	var stats_entry: Variant = GameManager.level_stats.get(1, null)
+	if not (stats_entry is Dictionary):
+		return
+	var entry: Dictionary = stats_entry as Dictionary
+	var clues_arr: Array = entry.get("clues_read", []) as Array
+	var secrets_arr: Array = entry.get("secrets_found", []) as Array
+	if clues_arr.has("l1_clue_hub") and clue_sign_hub != null and clue_sign_hub.has_method("restore_read_state"):
+		clue_sign_hub.call("restore_read_state")
+	if secrets_arr.has("l1_bush_north") and burnable_bush_north != null:
+		burnable_bush_north.queue_free()
+		burnable_bush_north = null
+	if secrets_arr.has("l1_heal_north") and heal_item_north != null:
+		heal_item_north.queue_free()
+		heal_item_north = null
 
 
 func _connect_signals() -> void:
@@ -372,6 +390,7 @@ func _on_lontar_picked_up(aksara_name: String) -> void:
 		hud.hide_interaction_prompt()
 		hud.call("set_mobile_controls_visible", false)
 		aksara_panel.call("open_recognition", aksara_name, "Tahap 1 — Gulungan Lontar '%s' Ditemukan!" % aksara_name)
+		_refresh_reset_blocks_button()
 
 
 func _on_candi_gate_opened() -> void:
@@ -399,12 +418,14 @@ func _on_checkpoint_retry_requested() -> void:
 
 func _on_info_popup_opened() -> void:
 	aji_saka.set_movement_enabled(false)
+	_refresh_reset_blocks_button()
 
 
 func _on_info_popup_closed() -> void:
 	if not aksara_panel.visible and not dialogue_panel.visible and not level_complete_panel.visible:
 		aji_saka.set_movement_enabled(true)
 		_refresh_prompt()
+	_refresh_reset_blocks_button()
 
 
 func _on_torch_picked_up() -> void:
@@ -457,6 +478,7 @@ func _on_dialogue_panel_closed() -> void:
 		aji_saka.set_movement_enabled(true)
 		hud.call("set_mobile_controls_visible", true)
 		_refresh_prompt()
+	_refresh_reset_blocks_button()
 
 
 func _on_pressure_plate_activated(is_active: bool) -> void:
@@ -502,6 +524,7 @@ func _on_aksara_panel_requested() -> void:
 	hud.hide_interaction_prompt()
 	hud.call("set_mobile_controls_visible", false)
 	aksara_panel.open_panel()
+	_refresh_reset_blocks_button()
 
 
 func _on_aksara_panel_closed() -> void:
@@ -509,6 +532,8 @@ func _on_aksara_panel_closed() -> void:
 		aji_saka.set_movement_enabled(true)
 		hud.call("set_mobile_controls_visible", true)
 		prasasti.refresh_prompt_if_nearby()
+		_refresh_prompt()
+	_refresh_reset_blocks_button()
 
 
 func _on_aksara_puzzle_solved(_earned_score: int, mistakes: int) -> void:
