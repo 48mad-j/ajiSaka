@@ -144,6 +144,20 @@ code {
   box-shadow: 0 12px 32px rgba(255, 213, 97, 0.48);
 }
 
+.btn-pc {
+  background: linear-gradient(180deg, #384e84 0%, #273763 54%, #1a2547 100%);
+  color: #f9f3e3;
+  border-color: rgba(146, 198, 255, 0.72);
+  box-shadow: 0 8px 24px rgba(32, 62, 128, 0.38);
+}
+
+.btn-pc:hover {
+  transform: translateY(-2px);
+  border-color: #cde6ff;
+  color: #ffffff;
+  box-shadow: 0 12px 30px rgba(90, 152, 238, 0.44);
+}
+
 .btn-outline {
   background: rgba(24, 19, 43, 0.72);
   color: var(--text-main);
@@ -328,6 +342,14 @@ code {
   flex-direction: column;
   align-items: center;
   gap: 14px;
+}
+
+.cta-primary-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
 }
 
 .cta-secondary {
@@ -659,6 +681,45 @@ code {
   margin: 0;
   font-size: 0.92rem;
   color: var(--text-muted);
+}
+
+.install-column {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.install-subheading {
+  font-size: 1.12rem;
+  color: var(--gold);
+  margin: 0 0 12px;
+}
+
+.pc-install-box {
+  background: rgba(24, 29, 58, 0.76);
+  border: 1px solid rgba(146, 198, 255, 0.4);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.pc-install-box h3 {
+  font-size: 1.08rem;
+  color: #b8dcff;
+  margin: 0 0 10px;
+}
+
+.pc-steps-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.pc-steps-list strong {
+  color: var(--text-main);
 }
 
 .specs-card {

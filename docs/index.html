@@ -97,6 +97,14 @@
           },
           {
             "@type": "Question",
+            "name": "Apakah game Aji Saka tersedia untuk PC Windows selain Android?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ya, tersedia paket portabel Windows 64-bit (ZIP). Cukup ekstrak file ZIP lalu jalankan AjiSaka_Misteri_Aksara_Medangkamulan.exe; jika Windows SmartScreen muncul, pilih More info lalu Run anyway."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "Bagaimana jika salah menjawab teka-teki aksara saat bermain?",
             "acceptedAnswer": {
               "@type": "Answer",
@@ -148,7 +156,7 @@
 
         <div class="badge-row">
           <span class="pill pill-gold">Rilis v1.2.0</span>
-          <span class="pill">Android APK</span>
+          <span class="pill">Android APK &amp; Windows PC</span>
           <span class="pill">100% Gratis &amp; Offline</span>
         </div>
 
@@ -162,19 +170,35 @@
         </p>
 
         <div class="cta-group">
-          <a
-            href="https://github.com/48mad-j/ajiSaka/releases/latest/download/AjiSaka_Misteri_Aksara_Medangkamulan.apk"
-            class="btn btn-gold btn-lg btn-download"
-            id="primaryDownloadBtn"
-            download
-          >
-            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span>Download APK Android (v1.2.0)</span>
-          </a>
+          <div class="cta-primary-row">
+            <a
+              href="https://github.com/48mad-j/ajiSaka/releases/latest/download/AjiSaka_Misteri_Aksara_Medangkamulan.apk"
+              class="btn btn-gold btn-lg btn-download"
+              id="primaryDownloadBtn"
+              download
+            >
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Download APK Android (v1.2.0)</span>
+            </a>
+
+            <a
+              href="https://github.com/48mad-j/ajiSaka/releases/latest/download/AjiSaka_Misteri_Aksara_Medangkamulan_Windows_x64.zip"
+              class="btn btn-pc btn-lg btn-download"
+              id="pcDownloadBtn"
+              download
+            >
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+              <span>Download PC Windows (v1.2.0)</span>
+            </a>
+          </div>
 
           <div class="cta-secondary">
             <a
@@ -188,11 +212,14 @@
             <button type="button" class="btn btn-outline" id="copyLinkBtn">
               Salin Link APK
             </button>
+            <button type="button" class="btn btn-outline" id="copyPcLinkBtn">
+              Salin Link PC
+            </button>
           </div>
         </div>
 
         <p class="hero-meta">
-          File: <code>AjiSaka_Misteri_Aksara_Medangkamulan.apk</code> • Android 8.0+ (ARM64) • Landscape Full-Screen
+          Android: <code>AjiSaka_Misteri_Aksara_Medangkamulan.apk</code> (8.0+ ARM64) • PC: <code>AjiSaka_Misteri_Aksara_Medangkamulan_Windows_x64.zip</code> (Windows 10/11 64-bit)
         </p>
       </div>
     </section>
@@ -348,49 +375,63 @@
       <div class="container">
         <div class="section-head">
           <span class="section-kicker">Panduan Cepat</span>
-          <h2 class="section-title">Cara Menginstal APK di HP Android</h2>
+          <h2 class="section-title">Cara Menginstal di Android &amp; PC Windows</h2>
         </div>
 
         <div class="install-layout">
-          <ol class="steps-list">
-            <li>
-              <span class="step-num">1</span>
-              <div>
-                <strong>Unduh File APK</strong>
-                <p>Tekan tombol <em>Download APK Android (v1.2.0)</em> di halaman ini hingga file selesai terunduh di HP Anda.</p>
-              </div>
-            </li>
-            <li>
-              <span class="step-num">2</span>
-              <div>
-                <strong>Buka File dari Browser / File Manager</strong>
-                <p>Ketuk notifikasi unduhan selesai atau buka folder <code>Download</code> lalu pilih <code>AjiSaka_Misteri_Aksara_Medangkamulan.apk</code>.</p>
-              </div>
-            </li>
-            <li>
-              <span class="step-num">3</span>
-              <div>
-                <strong>Izinkan Pemasangan Aplikasi</strong>
-                <p>Jika Android menampilkan peringatan <em>Install unknown apps / Sumber tidak dikenal</em>, pilih <strong>Izinkan (Allow)</strong> lalu ketuk <strong>Install</strong>.</p>
-              </div>
-            </li>
-            <li>
-              <span class="step-num">4</span>
-              <div>
-                <strong>Mainkan dalam Mode Landscape</strong>
-                <p>Buka ikon <strong>Aji Saka</strong> di beranda HP Anda. Game berjalan offline 100% dan mendukung layar penuh 16:9 hingga 21:9.</p>
-              </div>
-            </li>
-          </ol>
+          <div class="install-column">
+            <div>
+              <h3 class="install-subheading">📱 Instalasi di HP Android (APK)</h3>
+              <ol class="steps-list">
+                <li>
+                  <span class="step-num">1</span>
+                  <div>
+                    <strong>Unduh File APK</strong>
+                    <p>Tekan tombol <em>Download APK Android (v1.2.0)</em> di halaman ini hingga file selesai terunduh di HP Anda.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="step-num">2</span>
+                  <div>
+                    <strong>Buka File dari Browser / File Manager</strong>
+                    <p>Ketuk notifikasi unduhan selesai atau buka folder <code>Download</code> lalu pilih <code>AjiSaka_Misteri_Aksara_Medangkamulan.apk</code>.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="step-num">3</span>
+                  <div>
+                    <strong>Izinkan Pemasangan Aplikasi</strong>
+                    <p>Jika Android menampilkan peringatan <em>Install unknown apps / Sumber tidak dikenal</em>, pilih <strong>Izinkan (Allow)</strong> lalu ketuk <strong>Install</strong>.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="step-num">4</span>
+                  <div>
+                    <strong>Mainkan dalam Mode Landscape</strong>
+                    <p>Buka ikon <strong>Aji Saka</strong> di beranda HP Anda. Game berjalan offline 100% dan mendukung layar penuh 16:9 hingga 21:9.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+
+            <div class="pc-install-box">
+              <h3>💻 Cara Memainkan di PC (Windows 64-bit)</h3>
+              <ol class="pc-steps-list">
+                <li><strong>Unduh &amp; Ekstrak ZIP:</strong> Unduh <code>AjiSaka_Misteri_Aksara_Medangkamulan_Windows_x64.zip</code>, klik kanan lalu pilih <em>Extract All...</em></li>
+                <li><strong>Jalankan Game:</strong> Buka <code>AjiSaka_Misteri_Aksara_Medangkamulan.exe</code>. Jika muncul peringatan <em>Windows SmartScreen</em>, klik <strong>More info → Run anyway</strong>.</li>
+                <li><strong>Kontrol Keyboard PC:</strong> Gerak <code>WASD</code>/Panah, Interaksi <code>E</code>, Dash <code>Shift</code>/<code>Spasi</code>, Ensiklopedia <code>Tab</code>, Inventaris <code>I</code>, Pause <code>Esc</code>.</li>
+              </ol>
+            </div>
+          </div>
 
           <aside class="specs-card">
             <h3>Informasi Rilis &amp; Kebutuhan</h3>
             <dl class="specs-list">
               <div><dt>Versi</dt><dd>1.2.0</dd></div>
-              <div><dt>Platform</dt><dd>Android (APK)</dd></div>
-              <div><dt>Minimum OS</dt><dd>Android 8.0 (Oreo) / lebih baru</dd></div>
-              <div><dt>Arsitektur</dt><dd>ARMv7 &amp; ARM64 (<code>armeabi-v7a</code>, <code>arm64-v8a</code>)</dd></div>
-              <div><dt>Orientasi</dt><dd>Landscape Full-Screen</dd></div>
+              <div><dt>Platform</dt><dd>Android (APK) &amp; Windows (x64)</dd></div>
+              <div><dt>Minimum OS</dt><dd>Android 8.0+ / Windows 10–11 (64-bit)</dd></div>
+              <div><dt>Arsitektur</dt><dd>ARMv7, ARM64, &amp; x86_64</dd></div>
+              <div><dt>Orientasi</dt><dd>Landscape Full-Screen / 1280×720+</dd></div>
               <div><dt>Koneksi</dt><dd>Offline (tanpa internet)</dd></div>
               <div><dt>Engine</dt><dd>Godot Engine 4.7.2</dd></div>
             </dl>
@@ -400,6 +441,13 @@
               download
             >
               ⬇ Download APK v1.2.0 Sekarang
+            </a>
+            <a
+              href="https://github.com/48mad-j/ajiSaka/releases/latest/download/AjiSaka_Misteri_Aksara_Medangkamulan_Windows_x64.zip"
+              class="btn btn-pc btn-full"
+              download
+            >
+              ⬇ Download PC Windows v1.2.0 (.zip)
             </a>
             <a
               href="https://github.com/48mad-j/ajiSaka"
@@ -439,6 +487,11 @@
           </details>
 
           <details class="faq-item">
+            <summary>Apakah game Aji Saka tersedia untuk PC Windows selain Android?</summary>
+            <p>Ya, tersedia paket portabel Windows 64-bit (<code>.zip</code>). Ekstrak file ZIP lalu jalankan <code>AjiSaka_Misteri_Aksara_Medangkamulan.exe</code>; jika Windows SmartScreen muncul, pilih <strong>More info → Run anyway</strong>.</p>
+          </details>
+
+          <details class="faq-item">
             <summary>Bagaimana jika salah menjawab teka-teki aksara saat bermain?</summary>
             <p>Kesalahan saat menyusun puzzle aksara tidak pernah mengurangi HP pemain. Game secara otomatis memberikan Petunjuk Bertahap 3 Tingkat agar proses belajar tetap nyaman.</p>
           </details>
@@ -458,6 +511,7 @@
         <a href="https://github.com/48mad-j/ajiSaka" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
         <a href="https://github.com/48mad-j/ajiSaka/releases" target="_blank" rel="noopener noreferrer">Semua Rilis</a>
         <a href="https://github.com/48mad-j/ajiSaka/releases/latest/download/AjiSaka_Misteri_Aksara_Medangkamulan.apk" download>Direct APK</a>
+        <a href="https://github.com/48mad-j/ajiSaka/releases/latest/download/AjiSaka_Misteri_Aksara_Medangkamulan_Windows_x64.zip" download>Direct PC (ZIP)</a>
       </div>
     </div>
   </footer>

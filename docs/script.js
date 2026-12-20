@@ -1,5 +1,7 @@
 const APK_DOWNLOAD_URL =
   "https://github.com/48mad-j/ajiSaka/releases/latest/download/AjiSaka_Misteri_Aksara_Medangkamulan.apk";
+const PC_DOWNLOAD_URL =
+  "https://github.com/48mad-j/ajiSaka/releases/latest/download/AjiSaka_Misteri_Aksara_Medangkamulan_Windows_x64.zip";
 
 const AKSARA_LIST = [
   { name: "Ha", file: "aksara_01_ha_active.png", row: 1, meaning: "Ada utusan", note: "Dibaca 'ho' atau 'a' lembut (konsonan h ringan / vokal terbuka ala Jawa).", desc: "Aksara pembuka Hanacaraka; melambangkan awal kisah dua utusan setia Aji Saka." },
@@ -82,23 +84,34 @@ function initAksaraShowcase() {
   selectAksara(0);
 }
 
-function initCopyLink() {
-  const btn = document.getElementById("copyLinkBtn");
-  if (!btn) return;
-  btn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(APK_DOWNLOAD_URL);
-      showToast("Link unduh APK berhasil disalin!");
-    } catch {
+function copyTextWithToast(url, successMsg) {
+  navigator.clipboard.writeText(url).then(
+    () => showToast(successMsg),
+    () => {
       const ta = document.createElement("textarea");
-      ta.value = APK_DOWNLOAD_URL;
+      ta.value = url;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand("copy");
       document.body.removeChild(ta);
-      showToast("Link unduh APK berhasil disalin!");
+      showToast(successMsg);
     }
-  });
+  );
+}
+
+function initCopyLink() {
+  const btn = document.getElementById("copyLinkBtn");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      copyTextWithToast(APK_DOWNLOAD_URL, "Link unduh APK Android berhasil disalin!");
+    });
+  }
+  const pcBtn = document.getElementById("copyPcLinkBtn");
+  if (pcBtn) {
+    pcBtn.addEventListener("click", () => {
+      copyTextWithToast(PC_DOWNLOAD_URL, "Link unduh PC Windows (ZIP) berhasil disalin!");
+    });
+  }
 }
 
 function initLightbox() {
